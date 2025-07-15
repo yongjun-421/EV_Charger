@@ -1,0 +1,37 @@
+import { View, TextInput, Text, SafeAreaView, ScrollView, Pressable, Dimensions, Image} from 'react-native';
+import { Feather } from '@expo/vector-icons';
+const screenHeight = Dimensions.get('window').height;
+
+const Map = () => {
+    return (
+        <>
+            <SafeAreaView className="flex-1">
+                <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: screenHeight }} >
+                    <Pressable onPress={() => { }}>
+                        <View className='shadow-lg rounded-lg mb-2'>
+                            <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5]'>
+                                <View className='flex-row justify-between mb-2'>
+                                    <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
+                                    <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                                </View>
+                                <View className='flex-row justify-between'>
+                                    <Text className='font-semibold'>[Address]</Text>
+                                    <Image
+                                        source={{ uri: 'https://picsum.photos/250?image=9' }}
+                                        style={{ width: 99, height: 55 }}/>
+                                </View>
+                                
+                            </View>
+                            <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
+                                <Text>Type 2 (cable)</Text>
+                                <Text>1/3</Text>
+                            </View>
+                        </View>
+                    </Pressable>
+                </ScrollView>
+            </SafeAreaView>
+        </>
+    );
+};
+
+export default Map;
