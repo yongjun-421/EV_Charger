@@ -10,20 +10,29 @@ const fabRadius = 35;
 
 const getPath = () => {
   const centerX = width / 2;
-  const curveWidth = 110;
+  const curveWidth = 100;
   const left = centerX - curveWidth / 2;
   const right = centerX + curveWidth / 2;
-
+  //adjust here for bottom nav bar curve
   return `
     M0,0
     H${left}
-    C${left + 10},0 ${left + 15},40 ${centerX},40
-    C${right - 15},40 ${right - 10},0 ${right},0
+    C${left + 9},-2 ${left - 1},42 ${centerX},43
+    C${right - 0},42 ${right - 10},2 ${right},0
     H${width}
     V${height}
     H0
     Z
   `;
+  //original value
+    // M0,0
+    // H${left}
+    // C${left + 10},0 ${left + 15},40 ${centerX},40
+    // C${right - 15},40 ${right - 10},0 ${right},0
+    // H${width}
+    // V${height}
+    // H0
+    // Z
 };
 
 export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {

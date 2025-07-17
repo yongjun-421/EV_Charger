@@ -14,11 +14,12 @@ const TabsLayout = () => {
         }}
         
         >
-        <Tabs.Screen name="index" options={{ title: 'Welcome, [User]' }} />
-        <Tabs.Screen name="map/map" options={{ title: 'Map' }} />
-        <Tabs.Screen name="qr" options={{ title: 'Scan QR' }} />
-        <Tabs.Screen name="tripPlanner" options={{ title: 'Trip Planner' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+            <Tabs.Screen name="index" options={{ title: 'Welcome, [User]' }} />
+            <Tabs.Screen name="map/map" options={{ title: 'Map' }} />
+            <Tabs.Screen name="qr" options={{ title: 'Scan QR' }} />
+            <Tabs.Screen name="tripPlanner" options={{ title: 'Trip Planner' }} />
+            <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+            <Tabs.Screen name="chargerDetail" options={{ headerShown: false}} />
         </Tabs>
     );
 }

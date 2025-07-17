@@ -7,8 +7,8 @@ const App = ()=> {
     <>
     {/* the home dashboard */}
       <View className="flex-1">
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: screenHeight }} >
-          <View className='w-full flew-[0.25] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
+        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: (screenHeight+100) }} >
+          <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold'>Charging time</Text>
@@ -35,26 +35,56 @@ const App = ()=> {
               <Text className='text-2xl font-semibold text-[#4CAF50]'>All Favorites</Text>
             </TouchableOpacity>
           </View>
-          <View className='w-full h-[0.25] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-            <Pressable onPress={() => {}}>
+          <View className='w-full flex-[0.01] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
+            
+            <Pressable onPress={() => router.push({pathname:"/chargerDetail"})}>
               <View className='shadow-lg rounded-lg mb-2'>
-                <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5]'><Text className='font-semibold'>TARUMT Parking Lot</Text></View>
+                <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] '><Text className='font-semibold'>TARUMT Parking Lot</Text></View>
                 <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
                   <Text>Type 2 (cable)</Text>
                   <Text>1/3</Text>
                   </View>
               </View>
             </Pressable>
+            <View className='flex-1 items-center justify-center mt-14 mb-14'>
+              <Text className='text-gray-500'>No favorites added yet.</Text>
+            </View>
+
           </View>
+          {/* Session */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
-          <View className='w-full h-[0.25] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'></View>
-          <Text className="text-3xl font-bold text-gray-800">Welcome to My App!</Text>
-          <Link href="/map/map">Go to Map</Link>
-          <Pressable onPress={() => router.push({pathname:"/map/map"})}>
-            <Text>Go to Map with Param</Text>
-          </Pressable>
+          <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+            <View className='flex-1 items-center justify-center mt-14 mb-14'>
+              <Text className='text-gray-500'>No favorites added yet.</Text>
+            </View>
+          </View>
+          {/* Reservation */}
+          <View className='w-full flex-row justify-between mb-2'>
+            <Text className='text-2xl font-semibold'>Reservation</Text>
+            <TouchableOpacity onPress={() => router.push({pathname:"../favorites"})}>
+              <Text className='text-2xl font-semibold text-[#4CAF50]'>All Reservation</Text>
+            </TouchableOpacity>
+          </View>
+          <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+            <Pressable onPress={() => {}}>
+              <View className='shadow-lg rounded-lg mb-2'>
+                <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
+                  <Text className='font-semibold'>TARUMT Parking Lot</Text>
+                  <Text>Bay [i]</Text>
+                </View>
+                <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
+                  <Text>[Date]</Text>
+                  <Text>[Time Duration]</Text>
+                </View>
+              </View>
+            </Pressable>
+            <View className='flex-1 items-center justify-center mt-14 mb-14'>
+              <Text className='text-gray-500'>No Reservation.</Text>
+            </View>
+          </View>
+          
         </ScrollView>
       </View>
     </>
