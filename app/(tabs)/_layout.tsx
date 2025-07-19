@@ -19,7 +19,7 @@ const TabsLayout = () => {
             <Tabs.Screen name="qr" options={{ title: 'Scan QR' }} />
             <Tabs.Screen name="tripPlanner" options={{ title: 'Trip Planner' }} />
             <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
-            <Tabs.Screen name="chargerDetail" options={{ headerShown: false}} />
+            <Tabs.Screen name="station" options={{ headerShown: false}} />
         </Tabs>
     );
 }

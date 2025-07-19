@@ -7,7 +7,7 @@ const App = ()=> {
     <>
     {/* the home dashboard */}
       <View className="flex-1">
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: (screenHeight+100) }} >
+        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80, }} >
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
@@ -37,7 +37,7 @@ const App = ()=> {
           </View>
           <View className='w-full flex-[0.01] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             
-            <Pressable onPress={() => router.push({pathname:"/chargerDetail"})}>
+            <Pressable onPress={() => router.push({pathname:"/station"})}>
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] '><Text className='font-semibold'>TARUMT Parking Lot</Text></View>
                 <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
