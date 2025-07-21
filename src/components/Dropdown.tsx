@@ -19,13 +19,13 @@ import React, { useState } from 'react';
     const [isFocus, setIsFocus] = useState(false);
 
     const renderLabel = () => {
-      if (value || isFocus) {
-        return (
-          <Text style={[styles.label, isFocus && { color: 'blue' }]}>
-            Dropdown label
-          </Text>
-        );
-      }
+      // if (value || isFocus) {
+      //   return (
+      //     <Text style={[styles.label, isFocus && { color: 'blue' }]}>
+      //       Dropdown label
+      //     </Text>
+      //   );
+      // }
       return null;
     };
 
@@ -37,7 +37,6 @@ import React, { useState } from 'react';
           placeholderStyle={styles.placeholderStyle}
           selectedTextStyle={styles.selectedTextStyle}
           inputSearchStyle={styles.inputSearchStyle}
-          iconStyle={styles.iconStyle}
           data={data}
           search
           maxHeight={300}
@@ -52,14 +51,14 @@ import React, { useState } from 'react';
             setValue(item.value);
             setIsFocus(false);
           }}
-          renderLeftIcon={() => (
-            <AntDesign
-              style={styles.icon}
-              color={isFocus ? 'blue' : 'black'}
-              name="Safety"
-              size={20}
-            />
-          )}
+          // renderLeftIcon={() => (
+          //   // <AntDesign
+          //   //   style={styles.icon}
+          //   //   color={isFocus ? 'blue' : 'black'}
+          //   //   name="Safety"
+          //   //   size={20}
+          //   // />
+          // )}
         />
       </View>
     );
@@ -69,8 +68,7 @@ import React, { useState } from 'react';
 
   const styles = StyleSheet.create({
     container: {
-      backgroundColor: 'white',
-      padding: 16,
+
     },
     dropdown: {
       height: 50,
@@ -96,10 +94,6 @@ import React, { useState } from 'react';
     },
     selectedTextStyle: {
       fontSize: 16,
-    },
-    iconStyle: {
-      width: 20,
-      height: 20,
     },
     inputSearchStyle: {
       height: 40,

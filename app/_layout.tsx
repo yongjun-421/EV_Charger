@@ -5,6 +5,7 @@ const RootLayout = () => {
         <Stack>
             <Stack.Screen name='(tabs)' options={{headerShown:false,}}/>
             <Stack.Screen name='favorites' options={{headerTitle: 'Favorites'}}/> 
+            <Stack.Screen name='reservations' options={{headerTitle: 'Reservations'}}/>
         </Stack>
     );
 }

@@ -1,11 +1,16 @@
-import { View, Text } from 'react-native';
-
+import { View, Text, TouchableOpacity } from 'react-native';
+import {Link, router} from 'expo-router';
+import Camera from '~/components/Camera';
 const Qr = () => {
+
   return (
     <>
-      <View className="flex-1 items-center justify-center bg-gray-100">
-        <Text className="text-3xl font-bold text-gray-800">Scan QR screen</Text>
-        <Text className="text-lg text-gray-600">This is where the map will be displayed.</Text>
+      <View className="flex-1 items-center">
+        <Camera />
+        <TouchableOpacity className='mt-4 mb-14'>
+          <Text>Flash</Text>
+        </TouchableOpacity>
+        <Text className="">Can't Scan QR?</Text>
       </View>
     </>
   );

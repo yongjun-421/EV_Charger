@@ -57,7 +57,7 @@ const App = ()=> {
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
-              <Text className='text-gray-500'>No favorites added yet.</Text>
+              <Text className='text-gray-500'>No ongoing session.</Text>
             </View>
           </View>
           {/* Reservation */}
