@@ -1,5 +1,6 @@
 import { View, TextInput, Text, SafeAreaView, ScrollView, Pressable, Dimensions, Image} from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
 const screenHeight = Dimensions.get('window').height;
 
 const Map = () => {
@@ -7,7 +8,7 @@ const Map = () => {
         <>
             <SafeAreaView className="flex-1">
                 <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: screenHeight }} >
-                    <Pressable onPress={() => { }}>
+                    <Pressable onPress={() => router.push({pathname:"/station"})}>
                         <View className='shadow-lg rounded-lg mb-2'>
                             <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5]'>
                                 <View className='flex-row justify-between mb-2'>

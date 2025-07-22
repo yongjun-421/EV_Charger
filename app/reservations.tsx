@@ -1,13 +1,66 @@
-import { View, TextInput, Text, Image, TouchableOpacity, Pressable } from 'react-native';
+import { View, TextInput, Text, Image, TouchableOpacity, Pressable, Platform} from 'react-native';
+import {useState} from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
 
 const Reservation = () => {
     const bays = [
-        { type: 'Type 2', status: 'Available', watt: '22kW' },
-        { type: 'Type 2', status: 'Occupied', watt: '11kW' },
-        { type: 'Type 2', status: 'Reserved', watt: '10kW' },
+        { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' },
+        { id: 2,type: 'Type 2', status: 'Occupied', watt: '11kW' },
+        { id: 3,type: 'Type 2', status: 'Reserved', watt: '10kW' },
     ];
+    const today = new Date();
+
+    const minTime = new Date();
+    minTime.setHours(9);
+    minTime.setMinutes(0);
+
+    const maxTime = new Date();
+    maxTime.setHours(17);
+    maxTime.setMinutes(0);
+    const [timeSlot, setTimeSlot]= useState({
+        date: new Date(),
+        startTime: null,
+        endTime: null 
+    });
+
+    const [showPicker, setShowPicker] = useState(false);
+    const [showStartTime, setShowStartTime] = useState(false);
+    const [showEndTime, setShowEndTime] = useState(false);
+    const onChange = (event, selectedDate) => {
+        if (event.type === 'set' && selectedDate) {
+            setTimeSlot(prev => ({
+                ...prev,
+                date: selectedDate,
+            }));
+        }
+        if (Platform.OS === 'android') {
+            setShowPicker(false);
+        }
+    };
+    const onChangeStartTime = (event, selectedTime) => {
+        if (event.type === 'set' && selectedTime) {
+            setTimeSlot(prev => ({
+                ...prev,
+                startTime: selectedTime,
+            }));
+        }
+        if (Platform.OS === 'android') {
+            setShowStartTime(false);
+        }
+    };
+    const onChangeEndTime = (event, selectedTime) => {
+        if (event.type === 'set' && selectedTime) {
+            setTimeSlot(prev => ({
+                ...prev,
+                endTime: selectedTime,
+            }));
+        }
+        if (Platform.OS === 'android') {
+            setShowEndTime(false);
+        }
+    };
     return (
         <View className='flex-1 items-center p-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
@@ -23,12 +76,21 @@ const Reservation = () => {
             </View>
             <View className='flex flex-row justify-start items-start w-full'>
                 <View className='mr-2'>
-                    <Icon name="heart" size={40} color="#4CAF50" />
+                    <Icon name="calendar" size={40} color="#000" />
                 </View>
                 <View className='flex flex-col'>
                     <Text>Date</Text>
-                    <TouchableOpacity>
-                        <Text className='text-[#4CAF50] font-semibold text-xl'>DD/MM/YYYY</Text>
+                    {showPicker && (
+                        <DateTimePicker
+                        value={timeSlot.date}
+                        mode="date" 
+                        display="default" 
+                        onChange={onChange}
+                        minimumDate={today}
+                        />
+                    )}
+                    <TouchableOpacity onPress={() => setShowPicker(true)}>
+                        <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.date.toDateString()}</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -36,24 +98,44 @@ const Reservation = () => {
             <View className='flex flex-row w-full mb-4'>
                 <View className='flex flex-row w-[47%]'>
                     <View className='mr-2'>
-                        <Icon name="heart" size={40} color="#4CAF50" />
+                        <Icon name="clock-o" size={40} color="#00" />
                     </View>
                     <View className='flex flex-col'>
                         <Text>Start Time</Text>
-                        <TouchableOpacity>
-                            <Text className='text-[#4CAF50] font-semibold text-xl'>--:--</Text>
+                        {showStartTime && (
+                        <DateTimePicker
+                            value={timeSlot.startTime || new Date()}
+                            mode="time" 
+                            display="default" 
+                            onChange={onChangeStartTime}
+                            minimumDate={minTime}   
+                            maximumDate={maxTime} 
+                            />
+                        )}
+                        <TouchableOpacity onPress={() => setShowStartTime(true)}>
+                            <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.startTime?.toLocaleTimeString() || '--:--'}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
                 <View className="w-px bg-gray-300 mx-4 h-full" />
                 <View className='flex flex-row'>
                     <View className='mr-2'>
-                        <Icon name="heart" size={40} color="#4CAF50" />
+                        <Icon name="clock-o" size={40} color="#000" />
                     </View>
                     <View className='flex flex-col w-[48%]'>
                         <Text>End Time</Text>
-                        <TouchableOpacity>
-                            <Text className='text-[#4CAF50] font-semibold text-xl'>--:--</Text>
+                        {showEndTime && (
+                        <DateTimePicker
+                            value={timeSlot.endTime || new Date()}
+                            mode="time" 
+                            display="default" 
+                            onChange={onChangeEndTime}
+                            minimumDate={minTime}   
+                            maximumDate={maxTime} 
+                            />
+                        )}
+                        <TouchableOpacity onPress={() => setShowEndTime(true)}>
+                            <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.endTime?.toLocaleTimeString() || '--:--'}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -63,7 +145,7 @@ const Reservation = () => {
             </View>
             {bays.map((bay, i) => (
                 <Pressable>
-                    <View key={i} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+                    <View key={bay.id} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                         <View className='flex flex-row '>
                             <View className='w-[10%] flex justify-center '>
                                 <Icon name="heart-o" size={24} color="#000" />
