@@ -63,12 +63,12 @@ const App = ()=> {
           {/* Reservation */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Reservation</Text>
-            <TouchableOpacity onPress={() => router.push({pathname:"../favorites"})}>
+            <TouchableOpacity onPress={() => router.push({pathname:"../reservation/reservation_history"})}>
               <Text className='text-2xl font-semibold text-[#4CAF50]'>All Reservation</Text>
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-            <Pressable onPress={() => {}}>
+            <Pressable onPress={() => router.push({pathname:"../reservation/reservation_detail"})}>
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
                   <Text className='font-semibold'>TARUMT Parking Lot</Text>
