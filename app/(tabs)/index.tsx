@@ -1,5 +1,6 @@
 import { View, Text, Pressable, SafeAreaView, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import {Link, router} from 'expo-router';
+import CircularProgress from 'react-native-circular-progress-indicator';
 const screenHeight = Dimensions.get('window').height;
 
 const App = ()=> {
@@ -12,6 +13,9 @@ const App = ()=> {
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold'>Charging time</Text>
+                <TouchableOpacity onPress={() => router.push({pathname:"../faq"})}>
+                <Text className='text-2xl font-semibold text-[#4CAF50]'>Faq</Text>
+                </TouchableOpacity>
                 <Text className='font-bold text-[#4CAF50] text-3xl'>0 m</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
@@ -57,6 +61,24 @@ const App = ()=> {
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
+              <CircularProgress
+                value={20}
+                maxValue={100}
+                radius={80}
+                valuePrefix={'$'}
+                valueSuffix={'%'}
+                progressValueColor={'#4CAF50'}
+                activeStrokeColor={'#4CAF50'}
+                inActiveStrokeColor={'#D9D9D9'}
+                inActiveStrokeOpacity={1}
+                inActiveStrokeWidth={30}
+                activeStrokeWidth={20}
+                title={20+'kWh'}
+                titleColor={'#4CAF50'}
+                subtitle={'banana'}
+                titleStyle={{fontWeight: 'bold'}}
+                strokeLinecap={'round'}
+              />
               <Text className='text-gray-500'>No ongoing session.</Text>
             </View>
           </View>
