@@ -1,17 +1,22 @@
 import { View, Text, Pressable, SafeAreaView, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
-import {Link, router} from 'expo-router';
+import { Link, router } from 'expo-router';
+import CircularProgress from 'react-native-circular-progress-indicator';
+import Icon from 'react-native-vector-icons/FontAwesome';
 const screenHeight = Dimensions.get('window').height;
 
-const App = ()=> {
+const App = () => {
   return (
     <>
-    {/* the home dashboard */}
+      {/* the home dashboard */}
       <View className="flex-1">
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80, }} >
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold'>Charging time</Text>
+                <TouchableOpacity onPress={() => router.push({ pathname: "../faq" })}>
+                  <Text className='text-2xl font-semibold text-[#4CAF50]'>Faq</Text>
+                </TouchableOpacity>
                 <Text className='font-bold text-[#4CAF50] text-3xl'>0 m</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
@@ -31,19 +36,19 @@ const App = ()=> {
           {/* Favorites */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Favorites</Text>
-            <TouchableOpacity onPress={() => router.push({pathname:"../favorites"})}>
+            <TouchableOpacity onPress={() => router.push({ pathname: "../favorites" })}>
               <Text className='text-2xl font-semibold text-[#4CAF50]'>All Favorites</Text>
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.01] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-            
-            <Pressable onPress={() => router.push({pathname:"/station"})}>
+
+            <Pressable onPress={() => router.push({ pathname: "/station" })}>
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] '><Text className='font-semibold'>TARUMT Parking Lot</Text></View>
                 <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
                   <Text>Type 2 (cable)</Text>
                   <Text>1/3</Text>
-                  </View>
+                </View>
               </View>
             </Pressable>
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
@@ -56,6 +61,54 @@ const App = ()=> {
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+            <TouchableOpacity>
+              <View className='flex-row '>
+                <CircularProgress
+                  value={22}
+                  maxValue={100}
+                  radius={80}
+                  valuePrefix={'$'}
+                  valueSuffix={'%'}
+                  progressValueColor={'#4CAF50'}
+                  activeStrokeColor={'#4CAF50'}
+                  inActiveStrokeColor={'#D9D9D9'}
+                  inActiveStrokeOpacity={1}
+                  inActiveStrokeWidth={30}
+                  activeStrokeWidth={20}
+                  title={22 + 'kWh'}
+                  titleColor={'#4CAF50'}
+                  subtitle={'consumed'}
+                  progressValueFontSize={30}
+                  titleFontSize={15}
+                  subtitleFontSize={10}
+                  titleStyle={{ fontWeight: 'bold' }}
+                  strokeLinecap={'round'}
+                />
+                <View className='flex-col ml-4'>
+                  <View className='mb-2'>
+                    <View className='flex-row items-center font-medium'>
+                      <Icon name='clock-o' size={20} />
+                      <Text className='ml-2 text-lg'>Charging time</Text>
+                    </View>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
+                  </View>
+                  <View className='mb-2'>
+                    <View className='flex-row items-center'>
+                      <Icon name='money' size={20} />
+                      <Text className='ml-2 text-lg'>Cost est.</Text>
+                    </View>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
+                  </View>
+                  <View className=''>
+                    <View className='flex-row items-center'>
+                      <Icon name='bolt' size={20} />
+                      <Text className='ml-2 text-lg'>Charging watt</Text>
+                    </View>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
+                  </View>
+                </View>
+              </View>
+            </TouchableOpacity>
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No ongoing session.</Text>
             </View>
@@ -63,12 +116,12 @@ const App = ()=> {
           {/* Reservation */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Reservation</Text>
-            <TouchableOpacity onPress={() => router.push({pathname:"../favorites"})}>
+            <TouchableOpacity onPress={() => router.push({ pathname: "../reservation/reservation_history" })}>
               <Text className='text-2xl font-semibold text-[#4CAF50]'>All Reservation</Text>
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-            <Pressable onPress={() => {}}>
+            <Pressable onPress={() => router.push({ pathname: "../reservation/reservation_detail" })}>
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
                   <Text className='font-semibold'>TARUMT Parking Lot</Text>
@@ -84,7 +137,7 @@ const App = ()=> {
               <Text className='text-gray-500'>No Reservation.</Text>
             </View>
           </View>
-          
+
         </ScrollView>
       </View>
     </>

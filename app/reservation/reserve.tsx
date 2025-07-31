@@ -4,11 +4,11 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
 
-const Reservation = () => {
+const Reserve = () => {
     const bays = [
         { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' },
-        { id: 2,type: 'Type 2', status: 'Occupied', watt: '11kW' },
-        { id: 3,type: 'Type 2', status: 'Reserved', watt: '10kW' },
+        { id: 2, type: 'Type 2', status: 'Occupied', watt: '11kW' },
+        { id: 3, type: 'Type 2', status: 'Reserved', watt: '10kW' },
     ];
     const today = new Date();
 
@@ -61,6 +61,8 @@ const Reservation = () => {
             setShowEndTime(false);
         }
     };
+    const [selectedBay, setSelectedBay] = useState(null);
+
     return (
         <View className='flex-1 items-center p-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
@@ -144,8 +146,8 @@ const Reservation = () => {
                 <Text className='text-2xl font-semibold'>Select Connector</Text>
             </View>
             {bays.map((bay, i) => (
-                <Pressable>
-                    <View key={bay.id} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+                <Pressable key={bay.id} onPress={() => setSelectedBay(i)}>
+                    <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border ${selectedBay === i ? 'border-[#4CAF50]' : 'border-gray-300'}`}>
                         <View className='flex flex-row '>
                             <View className='w-[10%] flex justify-center '>
                                 <Icon name="heart-o" size={24} color="#000" />
@@ -169,4 +171,4 @@ const Reservation = () => {
     );
 };
 
-export default Reservation;
+export default Reserve;

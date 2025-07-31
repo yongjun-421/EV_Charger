@@ -12,6 +12,8 @@ export default function Camera() {
   const qrLock = useRef(false);
   const appState = useRef(AppState.currentState);
 
+  const [torchOn, setTorchOn] = useState(false);
+
   useEffect(() => {
     const subscription = AppState.addEventListener("change",(nextAppState) =>{
         if(
@@ -59,13 +61,19 @@ export default function Camera() {
                 await Linking.openURL(data);
             }, 500);
         }
-      }}>
+      }}
+      enableTorch={torchOn}
+      >
         {/* <View style={styles.buttonContainer}>
           <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
             <Text style={styles.text}>Flip Camera</Text>
           </TouchableOpacity>
         </View> */}
       </CameraView>
+
+      <TouchableOpacity className='mt-4 mb-14 items-center' onPress = {()=>setTorchOn(!torchOn)}>
+        <Text>Flash</Text>
+      </TouchableOpacity>
     </View>
   );
 }
