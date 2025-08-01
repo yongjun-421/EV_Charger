@@ -31,7 +31,7 @@ const Station = () => {
   };
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [value, onChangeText] = React.useState('');
+  const [value, onChangeText] = useState('');
   return (
     <>
       <View className='flex-1'>

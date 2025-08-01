@@ -1,10 +1,20 @@
+import React, { useState } from 'react';
 import { View, Text, Pressable, SafeAreaView, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { Link, router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import ReviewModal from '~/components/Modal/ReviewModal';
 const screenHeight = Dimensions.get('window').height;
 
 const App = () => {
+  const [modalVisibile,setModalVisible] = useState(false);
+  const openModal = () => {
+    setModalVisible(true);
+  }
+  const closeModal = () => {
+    setModalVisible(false);
+  }
+
   return (
     <>
       {/* the home dashboard */}
@@ -56,6 +66,10 @@ const App = () => {
             </View>
 
           </View>
+          <TouchableOpacity onPress={openModal} className='w-full flex-row justify-between mb-2'>
+            <ReviewModal showModal={modalVisibile} closeModal={closeModal} />
+            <Text>TEst</Text>
+          </TouchableOpacity>
           {/* Session */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
