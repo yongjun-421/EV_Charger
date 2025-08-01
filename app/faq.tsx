@@ -44,8 +44,8 @@ const FAQ = () => {
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
             <SearchBar onSearch={setSearchQuery} />
             {filteredItems.map((faq, i) => (
-                <View key={faq.id} className='flex bg-[#F5F5F5] w-full border  rounded-xl shadow-xl mb-4 border-gray-300'>
-                    <View className="p-4">
+                <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
+                    <View className="p-4 rounded-xl border border-gray-300 bg-[#F5F5F5]">
                         <Pressable className='flex-row items-center justify-between' onPress={() => (toggleFAQ(faq.id))}>
                             <Text className='text-xl font-semibold w-[90%]'>
                                 {faq.question}
@@ -54,15 +54,13 @@ const FAQ = () => {
                         </Pressable>
                     </View>
                     {selectedFAQ === faq.id && (
-                        <View className='border-t border-gray-300 p-4 w-full'>
+                        <View className='p-4 w-full bg-[#F5F5F5] rounded-b-xl'>
                             <Text className='text-base text-gray-600'>
                                 {faq.answer}
                             </Text>
                         </View>
                     )}
                 </View>
-
-
             ))}
         </ScrollView>
     );
