@@ -1,11 +1,14 @@
 import{Stack} from 'expo-router';
 import { TouchableOpacity, Text } from 'react-native';
 import { router} from 'expo-router';
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
+
+
 const RootLayout = () => {
     return (
         <Stack>
             <Stack.Screen name='(tabs)' options={{headerShown:false,}}/>
-            <Stack.Screen name='favorites' options={{headerTitle: 'Favorites'}}/> 
+            <Stack.Screen name='favorites' options={{headerTitle: 'Favorites'}}/>
             <Stack.Screen name='reservation/reserve' options={{headerTitle: 'Reservations'}}/>
             <Stack.Screen name='reservation/reservation_history' options={{headerTitle: 'Reservation History'}}/>
             <Stack.Screen name='reservation/reservation_detail' options={{headerTitle: 'Reservation Detail'}}/>
@@ -14,7 +17,7 @@ const RootLayout = () => {
                 headerTitle: 'FAQs',
                 headerRight: () =>(
                     <TouchableOpacity onPress={() => router.push({pathname : '/live_chat'})}>
-                        <Text>Chat</Text>
+                        <MaterialIcons name='support-agent' size={24} color={'#212121'}/>
                     </TouchableOpacity>
                 ),
                 }}/>
@@ -22,4 +25,6 @@ const RootLayout = () => {
     );
 }
 
+
 export default RootLayout;
+

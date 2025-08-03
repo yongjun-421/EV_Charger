@@ -1,10 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import { View, KeyboardAvoidingView, Platform, TextInput, Pressable, Text, ScrollView } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import SearchBar from '~/components/SearchBar';
+import apiClient from '~/api/client';
+
 
 const FAQ = () => {
+    // const [test, setTest] = useState(''); // Example state variable, can be removed if not needed
+    // useEffect(() => {
+    //     // Fetch FAQs from the API if needed
+    //     apiClient.get('/test')
+    //         .then(response => {
+    //             setTest(response.data.message); // Assuming the response contains the FAQs
+    //             // Handle the response data if needed  
+    //         })
+    //         .catch(error => {
+    //             console.error('Error fetching FAQs:', error);
+    //         });
+    // }, []);
     const faqs = [
         { id: 1, question: "How to initiate a charging session?", answer: "Scan the QR code on the charger with our app and follow the on-screen instructions to begin." },
         { id: 2, question: "What payment methods are accepted?", answer: "We accept major credit cards (Visa, MasterCard, Amex) and digital wallets like Apple Pay and Google Pay through the app." },
@@ -26,6 +40,7 @@ const FAQ = () => {
         }
     };
 
+
     const [searchQuery, setSearchQuery] = useState('');
     const [allItems, setAllItems] = useState(faqs);
     const [filteredItems, setFilteredItems] = useState([]);
@@ -40,8 +55,15 @@ const FAQ = () => {
         }
     }, [searchQuery, allItems]);
 
+
     return (
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
+            {/* {test && (
+                <View className='bg-[#F5F5F5] p-4 rounded-lg shadow-lg mb-4'>
+                    <Text className='text-lg font-semibold'>Test Message:{test}</Text>
+                </View>
+            )} */}
+           
             <SearchBar onSearch={setSearchQuery} />
             {filteredItems.map((faq, i) => (
                 <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
@@ -66,4 +88,6 @@ const FAQ = () => {
     );
 }
 
+
 export default FAQ;
+

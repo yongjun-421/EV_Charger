@@ -4,20 +4,24 @@ import React, { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Button from '../../src/components/Button';
 import Dropdown from '../../src/components/Dropdown';
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
+
 
 const screenHeight = Dimensions.get('window').height;
 const screenWidth = Dimensions.get('window').width;
 
-
 const Station = () => {
 
+
   var i = 3;
+
 
   const bays = [
     { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' },
     { id: 2, type: 'Type 2', status: 'Occupied', watt: '11kW' },
     { id: 3, type: 'Type 2', status: 'Reserved', watt: '10kW' },
   ];
+
 
   const reviews = [
     { id: 1, name: 'Jason', comment: 'best', rating: 5 },
@@ -26,9 +30,11 @@ const Station = () => {
   ];
   const [isFavorited, setIsFavorited] = useState(false);
 
+
   const toggleFavorite = () => {
     setIsFavorited(prev => !prev);
   };
+
 
   const [modalVisible, setModalVisible] = useState(false);
   const [value, onChangeText] = useState('');
@@ -39,7 +45,7 @@ const Station = () => {
           <View className='mt-14 relative'>
             <TouchableOpacity className='absolute top-1 left-1 z-10 m-4' onPress={() => router.push({ pathname: "/" })}>
               <View className='border border-white/30 rounded-full w-11 h-11 bg-white/30 justify-center items-center'>
-                <Icon name="arrow-left" size={24} color="#F5F5F5" className="absolute top-2 left-2 z-10" />
+                <MaterialIcons name="arrow-back" size={24} color="#F5F5F5" className="absolute top-2 left-2 z-10" />
               </View>
             </TouchableOpacity>
             <Image source={{ uri: 'https://picsum.photos/250?image=10' }}
@@ -68,6 +74,7 @@ const Station = () => {
               </View>
             </View>
 
+
             <View className='mb-2'><Text className='text-2xl font-semibold'>Connector</Text></View>
             {bays.map((bay, i) => (
               <View key={i} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
@@ -78,7 +85,7 @@ const Station = () => {
                   <View className='w-[90%] flex flex-col '>
                     <View className='flex flex-row justify-between '>
                       <Text className='font-semibold'>{bay.type}</Text>
-                      <Text className={`ml-auto font-semibold 
+                      <Text className={`ml-auto font-semibold
                           ${bay.status === 'Available' ? 'text-[#4CAF50]'
                           : bay.status === 'Occupied' ? 'text-[#FFB300]' : 'text-[#F44336]'}`}>
                         {bay.status}
@@ -157,6 +164,7 @@ const Station = () => {
               </View>
             </Modal>
 
+
             <View className='w-full flex-row justify-center gap-4'>
               <Button title="Report a Problem" onPress={() => setModalVisible(true)} className='w-[48%] rounded-lg bg-[#FFB300]' />
               <Button title="Live Chat" onPress={() => router.push({ pathname: '/live_chat' })} className='w-[48%] rounded-lg bg-[#FFB300]' />
@@ -168,4 +176,6 @@ const Station = () => {
   );
 }
 
+
 export default Station;
+

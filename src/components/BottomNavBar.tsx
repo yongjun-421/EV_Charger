@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Svg, { Path } from 'react-native-svg';
-import { Feather } from '@expo/vector-icons';
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
 import Icon from 'react-native-vector-icons/FontAwesome';
 
 const { width } = Dimensions.get('window');
@@ -68,16 +68,16 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
         </TouchableOpacity>
 
         {/* Center FAB: QR */}
-        <View style={styles.fabWrapper}>
+        <View style={styles.fabWrapper} className=''>
           <TouchableOpacity
             onPress={() => navigation.navigate('qr')}
             style={[
               styles.fab,
               { backgroundColor: state.index === 2 ? '#4CAF50' : '#4CAF50' },
             ]}
-            
+            className='align-items-center justify-center'
           >
-            <Feather name="camera" size={28} color="#212121" />
+            <MaterialIcons name="qr-code-scanner" size={46} color="#212121"/>
           </TouchableOpacity>
         </View>
 

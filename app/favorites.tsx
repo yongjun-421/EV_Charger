@@ -1,5 +1,5 @@
 import { View, TextInput, Text, SafeAreaView, ScrollView, Pressable, Dimensions, Image} from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
 import { router } from 'expo-router';
 const screenHeight = Dimensions.get('window').height;
 
@@ -13,7 +13,10 @@ const Map = () => {
                             <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5]'>
                                 <View className='flex-row justify-between mb-2'>
                                     <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
-                                    <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                                    <View className='flex-row items-center'>
+                                        <MaterialCommunityIcons name="star" size={22} color="#FFB300" />
+                                        <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                                    </View>
                                 </View>
                                 <View className='flex-row justify-between'>
                                     <Text className='font-semibold'>[Address]</Text>
