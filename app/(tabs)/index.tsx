@@ -152,11 +152,11 @@ const App = () => {
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
                   <Text className='font-semibold'>TARUMT Parking Lot</Text>
-                  <Text>Bay [i]</Text>
+                  <Text>Bay 1</Text>
                 </View>
                 <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
-                  <Text>[Date]</Text>
-                  <Text>[Time Duration]</Text>
+                  <Text>31/8/2025</Text>
+                  <Text>2:00pm - 3:00pm</Text>
                 </View>
               </View>
             </Pressable>

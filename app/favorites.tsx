@@ -19,10 +19,13 @@ const Map = () => {
                                     </View>
                                 </View>
                                 <View className='flex-row justify-between'>
-                                    <Text className='font-semibold'>[Address]</Text>
+                                    <View className='flex-col w-[70%]'>
+                                    <Text className=''>Bangunan Tan Sri Khaw Kai Boh (Block A), Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur, Federal Territory of Kuala Lumpur</Text>
+                                    </View>
                                     <Image
                                         source={{ uri: 'https://picsum.photos/250?image=9' }}
-                                        style={{ width: 99, height: 55 }}/>
+                                        
+                                        className='rounded-lg w-[30%]  h-full'/>
                                 </View>
                                 
                             </View>

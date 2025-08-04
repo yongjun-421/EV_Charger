@@ -67,13 +67,14 @@ const Reserve = () => {
         <View className='flex-1 items-center p-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex-row justify-between mb-2'>
-                    <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
-                </View>
-                <View className='flex-row justify-between'>
-                    <Text className='font-semibold'>[Address]</Text>
+                    <View className='flex-col w-[70%]'>
+                        <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
+                        <Text className=''>Bangunan Tan Sri Khaw Kai Boh (Block A), Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur, Federal Territory of Kuala Lumpur</Text>
+
+                    </View>
                     <Image
                         source={{ uri: 'https://picsum.photos/250?image=9' }}
-                        style={{ width: 99, height: 55 }} />
+                        className='rounded-lg w-[30%] h-full' />
                 </View>
             </View>
             <View className='flex flex-row justify-start items-start w-full'>

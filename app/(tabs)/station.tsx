@@ -54,7 +54,7 @@ const Station = () => {
           <View className='flex-1 mx-4 mt-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300 '>
               <Text className='font-semibold text-2xl '>Tarumt Parking Lot</Text>
-              <Text className='mb-2'>[Address]</Text>
+              <Text className='mb-2'>Bangunan Tan Sri Khaw Kai Boh (Block A), Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur, Federal Territory of Kuala Lumpur</Text>
               <View className='flex flex-row justify-between mx-10 mt-auto'>
                 <TouchableOpacity>
                   <Icon name="location-arrow" size={40} color="#4CAF50" />
@@ -77,7 +77,7 @@ const Station = () => {
 
             <View className='mb-2'><Text className='text-2xl font-semibold'>Connector</Text></View>
             {bays.map((bay, i) => (
-              <View key={i} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+              <View key={`charger-${i}`} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex flex-row '>
                   <View className='w-[10%] flex justify-center '>
                     <Icon name="heart-o" size={24} color="#000" />
@@ -103,7 +103,7 @@ const Station = () => {
           <View className='mx-4'><Text className='text-2xl font-semibold'>Review</Text></View>
           <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} className='flex-1 p-4'>
             {reviews.map((review, i) => (
-              <View key={i} className='w-80 bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300 mr-2'>
+              <View key={`review-${i}`} className='w-80 bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300 mr-2'>
                 <View className='flex flex-row mb-2'>
                   <View className='mr-2'>
                     <Image

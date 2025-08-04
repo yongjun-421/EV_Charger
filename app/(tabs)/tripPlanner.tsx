@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-
+import NewTrip from '~/components/trip/NewTrip';
+import PreviousTrip from '~/components/trip/PreviousTrip';
 import '../../global.css';
 
 const TripPlanner = () => {
@@ -23,13 +24,9 @@ const TripPlanner = () => {
           </View>
         </View>
         {currentTab === 0 ? (
-          <View className=''>
-            <Text className="text-2xl font-bold text-gray-800">New Trip Content</Text>
-            </View>
+          <NewTrip/>
             ) : (
-              <View className=''>
-                <Text className="text-2xl font-bold text-gray-800">Previous Trip Content</Text>
-          </View>
+          <PreviousTrip/>
         )}
       </View>
     </>
