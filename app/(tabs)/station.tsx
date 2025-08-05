@@ -79,10 +79,10 @@ const Station = () => {
             {bays.map((bay, i) => (
               <View key={`charger-${i}`} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex flex-row '>
-                  <View className='w-[10%] flex justify-center '>
-                    <Icon name="heart-o" size={24} color="#000" />
-                  </View>
-                  <View className='w-[90%] flex flex-col '>
+                        <View className='w-[13%] flex justify-center '>
+                            <MaterialIcons name="cable" size={30} color="#000"/>
+                        </View>
+                        <View className='w-[87%] flex flex-col '>
                     <View className='flex flex-row justify-between '>
                       <Text className='font-semibold'>{bay.type}</Text>
                       <Text className={`ml-auto font-semibold
@@ -113,7 +113,9 @@ const Station = () => {
                   <View className='flex flex-col'>
                     <View className='flex flex-row'>
                       {[1, 2, 3, 4, 5].map(i => (
-                        <Icon
+                        
+                        <MaterialCommunityIcons
+                          key={`star-${i}`}
                           name="star"
                           size={24}
                           color={i < review.rating ? '#FFB300' : '#D9D9D9'}
@@ -142,7 +144,7 @@ const Station = () => {
                 <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 m-4 border border-gray-300'>
                   <View className='flex ml-auto '>
                     <Pressable onPress={() => setModalVisible(false)}>
-                      <Icon name="close" size={24} color="rgba(0,0,0,0.5)" />
+                      <MaterialIcons name="close" size={24} color="rgba(0,0,0,0.5)" />
                     </Pressable>
                   </View>
                   <Text className='font-semibold mb-2 text-xl'>Select a Problem</Text>

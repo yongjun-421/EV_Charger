@@ -34,9 +34,7 @@ const NewTrip = () => {
         setWaypoints(updatedWaypoints);
     };
 
-    /**
-     * Renders a single waypoint item.
-     */
+    // Render each waypoint input
     const renderWaypoint = ({ item }) => (
         <View className="flex-row items-center mb-4">
             <MaterialIcons name='location-on' size={34} className="mr-2 mb-4" color={item.id === 1 ? '#81C784' : '#F44336'} />

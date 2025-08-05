@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
 
 const Reservation_Detail = () => {
     const bay = { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' };
@@ -63,13 +64,14 @@ const Reservation_Detail = () => {
         <View className='flex-1 items-center p-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex-row justify-between mb-2'>
-                    <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
-                </View>
-                <View className='flex-row justify-between'>
-                    <Text className='font-semibold'>[Address]</Text>
+                    <View className='flex-col w-[70%]'>
+                        <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
+                        <Text className=''>Bangunan Tan Sri Khaw Kai Boh (Block A), Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur, Federal Territory of Kuala Lumpur</Text>
+
+                    </View>
                     <Image
                         source={{ uri: 'https://picsum.photos/250?image=9' }}
-                        style={{ width: 99, height: 55 }} />
+                        className='rounded-lg w-[30%] h-full' />
                 </View>
             </View>
             <View className='flex flex-row justify-start items-start w-full'>
@@ -144,10 +146,10 @@ const Reservation_Detail = () => {
             <Pressable key={bay.id}>
                 <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border  border-[#4CAF50]`}>
                     <View className='flex flex-row '>
-                        <View className='w-[10%] flex justify-center '>
-                            <Icon name="heart-o" size={24} color="#000" />
+                        <View className='w-[13%] flex justify-center '>
+                            <MaterialIcons name="cable" size={30} color="#000"/>
                         </View>
-                        <View className='w-[90%] flex flex-col '>
+                        <View className='w-[87%] flex flex-col '>
                             <View className='flex flex-row justify-between '>
                                 <Text className='font-semibold'>{bay.type}</Text>
                             </View>
@@ -171,7 +173,7 @@ const Reservation_Detail = () => {
                     <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 m-4 border border-gray-300'>
                         <View className='flex ml-auto '>
                             <Pressable onPress={() => setModalVisible(false)}>
-                                <Icon name="close" size={24} color="rgba(0,0,0,0.5)" />
+                                <MaterialIcons name="close" size={24} color="rgba(0,0,0,0.5)" />
                             </Pressable>
                         </View>
                         <View className='flex justify-center items-center'>

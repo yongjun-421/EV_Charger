@@ -3,7 +3,7 @@ import {useState} from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
-
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
 const Reserve = () => {
     const bays = [
         { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' },
@@ -150,10 +150,10 @@ const Reserve = () => {
                 <Pressable key={bay.id} onPress={() => setSelectedBay(i)}>
                     <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border ${selectedBay === i ? 'border-[#4CAF50]' : 'border-gray-300'}`}>
                         <View className='flex flex-row '>
-                            <View className='w-[10%] flex justify-center '>
-                                <Icon name="heart-o" size={24} color="#000" />
-                            </View>
-                            <View className='w-[90%] flex flex-col '>
+                        <View className='w-[13%] flex justify-center '>
+                            <MaterialIcons name="cable" size={30} color="#000"/>
+                        </View>
+                        <View className='w-[87%] flex flex-col '>
                                 <View className='flex flex-row justify-between '>
                                     <Text className='font-semibold'>{bay.type}</Text>
                                 </View>

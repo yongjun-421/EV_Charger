@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { router } from 'expo-router';
 import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, Alert, Modal, TextInput, Pressable } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome';
 import Button from '../Button';
-import { Ionicons } from '@expo/vector-icons'; 
+import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
 
 const ReviewModal = ({showModal, closeModal}) => {
     const [reviewText, setReviewText] = useState('');
@@ -27,7 +26,7 @@ const ReviewModal = ({showModal, closeModal}) => {
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 m-4 border border-gray-300'>
                 <View className='flex ml-auto '>
                     <Pressable onPress={() => closeModal()}>
-                        <Icon name="close" size={24} color="rgba(0,0,0,0.5)" />
+                        <MaterialIcons name="close" size={24} color="rgba(0,0,0,0.5)" />
                     </Pressable>
                 </View>
                 <View className='flex items-center '>
@@ -36,7 +35,7 @@ const ReviewModal = ({showModal, closeModal}) => {
                 <View className='flex flex-row justify-center mb-4'>
                     {Array.from({ length: 5 }).map((_, index) => (
                         <TouchableOpacity key={index} onPress={() => setStarRating(index + 1)}>
-                            <Ionicons name={starRating > index ? 'star' : 'star-outline'} size={32} color={starRating > index ? '#FFB300' : 'rgba(0,0,0,0.5)'} className='mx-2'/>
+                            <MaterialIcons name={starRating > index ? 'star' : 'star-outline'} size={32} color={starRating > index ? '#FFB300' : 'rgba(0,0,0,0.5)'} className='mx-2'/>
                         </TouchableOpacity>
                     ))}
                 </View>
