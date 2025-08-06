@@ -1,55 +1,7 @@
 import React from 'react';
 import { View, Text, SafeAreaView, ScrollView } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-
-// --- Mock Data ---
-// We create an array of trip objects. This simulates fetching data from an API.
-const tripData = [
-  {
-    id: 1,
-    vehicleName: 'Xiaomi SU7',
-    licensePlate: 'SYA 9626',
-    batteryInfo: '101 kWh (Type 2, CCS 2)',
-    tripDuration: '2h 45m',
-    waypoints: [
-      { name: 'TARUMT', charge: '100%', position: 0, type: 'start' },
-      { name: 'Charging', charge: '25mins', position: 50, type: 'charge' },
-      { name: 'Ipoh', charge: '19%', position: 100, type: 'end' },
-    ],
-  },
-  {
-    id: 2,
-    vehicleName: 'Tesla Model 3',
-    licensePlate: 'EV 1234',
-    batteryInfo: '75 kWh (Type 2, CCS 2)',
-    tripDuration: '1h 15m',
-    waypoints: [
-      { name: 'KLCC', charge: '95%', position: 0, type: 'start' },
-      { name: 'Genting', charge: '40%', position: 100, type: 'end' },
-    ],
-  },
-  {
-    id: 3,
-    vehicleName: 'BYD Atto 3',
-    licensePlate: 'BYD 888',
-    batteryInfo: '60.5 kWh (Type 2, CCS 2)',
-    tripDuration: '4h 5m',
-    waypoints: [
-        { name: 'Penang', charge: '98%', position: 0, type: 'start' },
-        { name: 'Shell RR', charge: '15mins', position: 33, type: 'charge' },
-        { name: 'Tapah', charge: '30mins', position: 66, type: 'charge' },
-        { name: 'Seremban', charge: '15%', position: 100, type: 'end' },
-    ],
-  },
-  // You can add more trip objects here to make the list longer
-];
-
-// Duplicate the data to fulfill the "loop 5 times" request
-const repeatedTripData = Array.from({ length: 5 }, (_, i) => ({
-    ...tripData[i % tripData.length], // Cycle through mock data
-    id: `trip-${i}`,
-}));
-
+import { tripData } from '../../models/TripModel'; 
 
 const TripCard = ({ trip }) => {
     // Function to determine icon color based on waypoint type
@@ -125,7 +77,7 @@ const PreviousTrip = () => {
     <SafeAreaView className="flex-1">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100, }} >
         <View className="p-4">
-            {repeatedTripData.map((trip) => (
+            {tripData.map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
             ))}
         </View>

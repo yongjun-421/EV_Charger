@@ -1,79 +1,42 @@
-import { View, TextInput, Text, Image, TouchableOpacity, Pressable, Platform} from 'react-native';
 import {useState} from 'react';
+import { View, Text, Image, TouchableOpacity, Pressable, Platform} from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
-import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
+import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
+import { stationInfo } from '../../src/models/ReservationModel';
 const Reserve = () => {
-    const bays = [
-        { id: 1, type: 'Type 2', status: 'Available', watt: '22kW' },
-        { id: 2, type: 'Type 2', status: 'Occupied', watt: '11kW' },
-        { id: 3, type: 'Type 2', status: 'Reserved', watt: '10kW' },
-    ];
-    const today = new Date();
-
-    const minTime = new Date();
-    minTime.setHours(9);
-    minTime.setMinutes(0);
-
-    const maxTime = new Date();
-    maxTime.setHours(17);
-    maxTime.setMinutes(0);
-    const [timeSlot, setTimeSlot]= useState({
-        date: new Date(),
-        startTime: null,
-        endTime: null 
-    });
-
+    const {
+        timeSlot,
+        selectedBay,
+        bays,
+        today,
+        minTime,
+        maxTime,
+        handleDateChange,
+        handleStartTimeChange,
+        handleEndTimeChange,
+        handleBaySelection,
+        handleReserve,
+    } = useReserveViewModel();
+    
+    // UI state for showing/hiding pickers is still handled in the View as it's purely a UI concern
     const [showPicker, setShowPicker] = useState(false);
     const [showStartTime, setShowStartTime] = useState(false);
     const [showEndTime, setShowEndTime] = useState(false);
-    const onChange = (event, selectedDate) => {
-        if (event.type === 'set' && selectedDate) {
-            setTimeSlot(prev => ({
-                ...prev,
-                date: selectedDate,
-            }));
-        }
-        if (Platform.OS === 'android') {
-            setShowPicker(false);
-        }
-    };
-    const onChangeStartTime = (event, selectedTime) => {
-        if (event.type === 'set' && selectedTime) {
-            setTimeSlot(prev => ({
-                ...prev,
-                startTime: selectedTime,
-            }));
-        }
-        if (Platform.OS === 'android') {
-            setShowStartTime(false);
-        }
-    };
-    const onChangeEndTime = (event, selectedTime) => {
-        if (event.type === 'set' && selectedTime) {
-            setTimeSlot(prev => ({
-                ...prev,
-                endTime: selectedTime,
-            }));
-        }
-        if (Platform.OS === 'android') {
-            setShowEndTime(false);
-        }
-    };
-    const [selectedBay, setSelectedBay] = useState(null);
 
     return (
         <View className='flex-1 items-center p-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex-row justify-between mb-2'>
                     <View className='flex-col w-[70%]'>
-                        <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
-                        <Text className=''>Bangunan Tan Sri Khaw Kai Boh (Block A), Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur, Federal Territory of Kuala Lumpur</Text>
+                        <Text className='font-semibold text-xl'>{stationInfo.name}</Text>
+                        <Text className=''>{stationInfo.address}</Text>
 
                     </View>
                     <Image
-                        source={{ uri: 'https://picsum.photos/250?image=9' }}
+                        source={{ uri: stationInfo.image }}
                         className='rounded-lg w-[30%] h-full' />
                 </View>
             </View>
@@ -88,7 +51,10 @@ const Reserve = () => {
                         value={timeSlot.date}
                         mode="date" 
                         display="default" 
-                        onChange={onChange}
+                        onChange={(event, selectedDate) => {
+                                handleDateChange(event, selectedDate);
+                                if (Platform.OS === 'android') setShowPicker(false);
+                            }}
                         minimumDate={today}
                         />
                     )}
@@ -110,7 +76,10 @@ const Reserve = () => {
                             value={timeSlot.startTime || new Date()}
                             mode="time" 
                             display="default" 
-                            onChange={onChangeStartTime}
+                            onChange={(event, selectedTime) => {
+                                    handleStartTimeChange(event, selectedTime);
+                                    if (Platform.OS === 'android') setShowStartTime(false);
+                                }}
                             minimumDate={minTime}   
                             maximumDate={maxTime} 
                             />
@@ -132,7 +101,10 @@ const Reserve = () => {
                             value={timeSlot.endTime || new Date()}
                             mode="time" 
                             display="default" 
-                            onChange={onChangeEndTime}
+                            onChange={(event, selectedTime) => {
+                                    handleEndTimeChange(event, selectedTime);
+                                    if (Platform.OS === 'android') setShowEndTime(false);
+                                }}
                             minimumDate={minTime}   
                             maximumDate={maxTime} 
                             />
@@ -147,7 +119,7 @@ const Reserve = () => {
                 <Text className='text-2xl font-semibold'>Select Connector</Text>
             </View>
             {bays.map((bay, i) => (
-                <Pressable key={bay.id} onPress={() => setSelectedBay(i)}>
+                <Pressable key={bay.id} onPress={() => handleBaySelection(i)}>
                     <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border ${selectedBay === i ? 'border-[#4CAF50]' : 'border-gray-300'}`}>
                         <View className='flex flex-row '>
                         <View className='w-[13%] flex justify-center '>

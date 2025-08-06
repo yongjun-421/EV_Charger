@@ -4,6 +4,7 @@ import { WebView } from 'react-native-webview';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import SearchBar from '~/components/SearchBar';
 import apiClient from '~/api/client';
+import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 
 
 const FAQ = () => {
@@ -19,18 +20,6 @@ const FAQ = () => {
     //             console.error('Error fetching FAQs:', error);
     //         });
     // }, []);
-    const faqs = [
-        { id: 1, question: "How to initiate a charging session?", answer: "Scan the QR code on the charger with our app and follow the on-screen instructions to begin." },
-        { id: 2, question: "What payment methods are accepted?", answer: "We accept major credit cards (Visa, MasterCard, Amex) and digital wallets like Apple Pay and Google Pay through the app." },
-        { id: 3, question: "What should I do if the charger isn't working?", answer: "First, ensure the cable is securely plugged into both the charger and your vehicle. If the issue persists, please contact support through the app with the specific charger ID." },
-        { id: 4, question: "How can I stop the charging session?", answer: "You can stop the session at any time from within the app. Alternatively, you can unlock your vehicle, which will also terminate the charging process." },
-        { id: 5, question: "How is charging cost calculated?", answer: "Pricing is based on the amount of energy consumed (per kWh) and the time the vehicle is plugged in. You can see the specific rates in the app before starting a session." },
-        { id: 6, question: "Can I reserve a charger in advance?", answer: "Currently, all our chargers are available on a first-come, first-served basis to ensure fairness. You can check for available chargers in real-time using the app's map." },
-        { id: 7, question: "Where can I view my charging history and receipts?", answer: "All your past charging sessions and detailed receipts are available in the 'History' section of your account profile in the app." },
-        { id: 8, question: "What do the different colors on the charger's LED light mean?", answer: "Blue indicates the charger is available. Green means a charging session is in progress. Red signifies a fault or error with the station." },
-        { id: 9, question: "Is it safe to charge my vehicle in the rain?", answer: "Yes, our chargers are industry-certified and designed to be weatherproof, making them completely safe to use in all weather conditions, including rain and snow." },
-        { id: 10, question: "How do I update my payment information?", answer: "You can add, remove, or update your payment methods at any time in the 'Wallet' or 'Payment' section of your app's settings." }
-    ];
     const [selectedFAQ, setSelectedFAQ] = useState(null);
     const toggleFAQ = (id) => {
         if (selectedFAQ === id) {

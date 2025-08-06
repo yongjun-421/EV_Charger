@@ -1,22 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, SafeAreaView, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import ReviewModal from '~/components/Modal/ReviewModal';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
-const screenHeight = Dimensions.get('window').height;
 
 
 const App = () => {
   const [modalVisibile, setModalVisible] = useState(false);
-  const openModal = () => {
-    setModalVisible(true);
-  }
   const closeModal = () => {
     setModalVisible(false);
   }
-
+  const [show, setShow] = useState(true);
 
   return (
     <>
@@ -55,7 +51,7 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-
+            {show ? (
 
             <Pressable onPress={() => router.push({ pathname: "/station" })}>
               <View className='shadow-lg rounded-lg mb-2'>
@@ -72,13 +68,14 @@ const App = () => {
                 </View>
               </View>
             </Pressable>
+            ) : (
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No favorites added yet.</Text>
             </View>
-
+            )}
 
           </View>
-          <TouchableOpacity onPress={openModal} className='w-full flex-row justify-between mb-2'>
+          <TouchableOpacity onPress={() => setModalVisible(true)} className='w-full flex-row justify-between mb-2'>
             <ReviewModal showModal={modalVisibile} closeModal={closeModal} />
             <Text>TEst</Text>
           </TouchableOpacity>
@@ -87,8 +84,9 @@ const App = () => {
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+            {show ? (
             <TouchableOpacity>
-              <View className='flex-row '>
+              <View className='flex-row items-center'>
                 <CircularProgress
                   value={22}
                   maxValue={100}
@@ -135,9 +133,11 @@ const App = () => {
                 </View>
               </View>
             </TouchableOpacity>
+            ) : (
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No ongoing session.</Text>
             </View>
+            )}
           </View>
           {/* Reservation */}
           <View className='w-full flex-row justify-between items-center'>
@@ -148,6 +148,7 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+            {show ? (
             <Pressable onPress={() => router.push({ pathname: "../reservation/reservation_detail" })}>
               <View className='shadow-lg rounded-lg mb-2'>
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
@@ -160,9 +161,11 @@ const App = () => {
                 </View>
               </View>
             </Pressable>
+            ) : (
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No Reservation.</Text>
             </View>
+            )}
           </View>
 
 
