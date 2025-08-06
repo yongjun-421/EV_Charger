@@ -79,6 +79,15 @@ const App = () => {
             <ReviewModal showModal={modalVisibile} closeModal={closeModal} />
             <Text>TEst</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={()=>router.push('activate')}>
+            <Text>Start Charging</Text>
+          </TouchableOpacity>
+           <TouchableOpacity onPress={()=>router.push('login')}>
+            <Text>Login</Text>
+          </TouchableOpacity>
+           <TouchableOpacity onPress={()=>router.push('register')}>
+            <Text>Register</Text>
+          </TouchableOpacity>
           {/* Session */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import NewTrip from '~/components/Trip/NewTrip';
-import PreviousTrip from '~/components/Trip/PreviousTrip';
+import NewTrip from '~/components/trip/NewTrip';
+import PreviousTrip from '~/components/trip/PreviousTrip';
 import '../../global.css';
 
 const TripPlanner = () => {

@@ -1,18 +1,29 @@
 import React from 'react';
 import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { MaterialIcons } from '@expo/vector-icons';
 
 
-const handleGoBack = () => console.log('Go back pressed');
+
 const handleNavigate = (screen) => console.log(`Navigating to ${screen}...`);
 const handleLogout = () => console.log('Logout pressed');
-
+const SettingItem = ({ title, onPress, isLast = false }) => {
+    return (
+        <TouchableOpacity
+            onPress={onPress}
+            className={`flex-row justify-between items-center p-4 ${!isLast ? 'border-b border-gray-200' : ''}`}
+            disabled={!onPress}
+        >
+            <Text className="text-lg text-gray-800 font-base">{title}</Text>
+            {onPress && <MaterialIcons name="chevron-right" size={20} />}
+        </TouchableOpacity>
+    );
+};
 
 const Settings = () => {
     return (
         <SafeAreaView className='flex-1 bg-gray-100 p-2'>
-            <View className="mt-8 mx-4">
-                <View className="bg-white rounded-lg shadow-sm">
+            <View className="mt-4 mx-4">
+                <View className="bg-white rounded-lg shadow-lg">
                     <SettingItem title="Profile Settings" onPress={() => handleNavigate('ProfileSettings')} />
                     <SettingItem title="Notification Settings" onPress={() => handleNavigate('NotificationSettings')} />
                     <SettingItem title="Language" onPress={() => handleNavigate('Language')} />
@@ -32,17 +43,6 @@ const Settings = () => {
     );
 };
 
-const SettingItem = ({ title, onPress, isLast = false }) => {
-    return (
-        <TouchableOpacity
-            onPress={onPress}
-            className={`flex-row justify-between items-center p-4 ${!isLast ? 'border-b border-gray-200' : ''}`}
-            disabled={!onPress}
-        >
-            <Text className="text-base">{title}</Text>
-            {onPress && <Icon name="chevron-right" />}
-        </TouchableOpacity>
-    );
-};
+
 
 export default Settings;

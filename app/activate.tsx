@@ -4,7 +4,7 @@ import {
     Alert,
     Pressable,
     SafeAreaView,
-    StyleSheet,
+    ActivityIndicator,
     TouchableOpacity,
     View,
     Modal,
@@ -12,7 +12,10 @@ import {
     StatusBar
 } from 'react-native';
 import Slider from '@react-native-community/slider';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { MaterialIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+
+
 
 
 const DetailRow = ({ label, value }) => (
@@ -35,12 +38,12 @@ const ActivationSuccessModal = ({ visible, onClose }) => {
                 <Pressable className="w-11/12 bg-white rounded-2xl p-6 items-center shadow-xl">
 
                     <TouchableOpacity onPress={onClose} className="absolute top-4 right-4">
-                        <Icon name="close" size={28} />
+                        <MaterialIcons name="close" size={28} />
                     </TouchableOpacity>
 
                     <View className='m-4'>
                         <View className='mt-8 p-8 rounded-full bg-[#87C784]' >
-                            <Icon name="check" size={80} color='#FFFFFF' />
+                            <MaterialIcons name="check" size={80} color='#FFFFFF' />
                         </View>
                     </View>
 
@@ -62,11 +65,38 @@ const ActivationSuccessModal = ({ visible, onClose }) => {
 const Activate = () => {
     const [sliderState, setSliderState] = useState(0);
     const [isModalVisible, setModalVisible] = useState(false);
-
+    const [isLoading, setIsLoading] = useState(false);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
 
     const [walletBalance, setWalletBalance] = useState(1);
     const isWalletBalanceInsufficient = walletBalance < 100;
+
+    const handleActivation = () => {
+        // Guard clause to prevent multiple presses while loading
+        if (isLoading) return;
+
+        // 1. Show loading state immediately
+        setIsLoading(true);
+
+        // 2. Simulate an API call to the charger (e.g., takes 2 seconds)
+        setTimeout(() => {
+            console.log('Charger responded: Success!');
+            // 3. Turn off loading and show the success modal
+            setIsLoading(false);
+            setModalVisible(true);
+
+            // 4. Set another timer for how long the modal should be visible (e.g., 2 seconds)
+            setTimeout(() => {
+                // 5. Hide the modal and navigate to the ongoing session screen
+                setModalVisible(false);
+                console.log('Navigating to Ongoing Session...');
+
+                router.push('ongoingSession')
+
+            }, 2000); // Modal visible duration
+
+        }, 2000); // API call duration
+    };
     return (
         <SafeAreaView className='flex-1 bg-[#F5F5F5]'>
 
@@ -176,16 +206,20 @@ const Activate = () => {
             </ScrollView>
 
             <View className="absolute bottom-0 w-full bg-[#F5F5F5] p-4 pt-2">
-
                 <TouchableOpacity
-                    className="bg-[#81C784] rounded-xl p-4 shadow-lg"
-                    onPress={() => {
-                        // alert(`Starting charger at ${Math.round(sliderState)}%`)
-                        setModalVisible(true)
-                    }
-                    }
+                    onPress={handleActivation}
+                    disabled={isLoading} // Disable the button while loading
+                    activeOpacity={0.8}
+                    className={`rounded-xl p-4 shadow-lg flex-row justify-center items-center 
+                        ${isLoading ? 'bg-[#81C784]' : 'bg-[#81C784]'}`}
                 >
-                    <Text className="text-white text-center font-bold text-lg">Start Charger</Text>
+                    {isLoading ? (
+                        // Show a loading spinner when loading
+                        <ActivityIndicator size="small" color="white" />
+                    ) : (
+                        // Show the text when not loading
+                        <Text className="text-white text-center font-bold text-lg">Start Charger</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>

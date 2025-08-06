@@ -1,26 +1,41 @@
-import{Stack} from 'expo-router';
+import { Stack } from 'expo-router';
 import { TouchableOpacity, Text } from 'react-native';
-import { router} from 'expo-router';
-import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 
 const RootLayout = () => {
     return (
         <Stack>
-            <Stack.Screen name='(tabs)' options={{headerShown:false,}}/>
-            <Stack.Screen name='favorites' options={{headerTitle: 'Favorites'}}/>
-            <Stack.Screen name='reservation/reservation' options={{headerTitle: 'Reservation'}}/>
-            <Stack.Screen name='reservation/reservation_history' options={{headerTitle: 'Reservation History'}}/>
-            <Stack.Screen name='reservation/reservation_detail' options={{headerTitle: 'Reservation Detail'}}/>
-            <Stack.Screen name='live_chat' options={{headerTitle: 'Live Chat'}}/>
-            <Stack.Screen name='faq' options={{
-                headerTitle: 'FAQs',
-                headerRight: () =>(
-                    <TouchableOpacity onPress={() => router.push({pathname : '/live_chat'})}>
-                        <MaterialIcons name='support-agent' size={24} color={'#212121'}/>
+            <Stack.Screen name='(tabs)' options={{ headerShown: false, }} />
+            <Stack.Screen name='favorites' options={{ headerTitle: 'Favorites' }} />
+            <Stack.Screen name='reservation/reservation' options={{ headerTitle: 'Reservation' }} />
+            <Stack.Screen name='reservation/reservation_history' options={{ headerTitle: 'Reservation History' }} />
+            <Stack.Screen name='reservation/reservation_detail' options={{ headerTitle: 'Reservation Detail' }} />
+            <Stack.Screen name='live_chat' options={{ headerTitle: 'Live Chat' }} />
+            <Stack.Screen name='activate' options={{ headerTitle: 'Activate Charger' }} />
+            <Stack.Screen name='ongoingSession' options={{ headerTitle: 'Ongoing Session' ,
+              headerRight: () => (
+                    <TouchableOpacity onPress={() => router.push({ pathname: '/live_chat' })}>
+                        <MaterialIcons name='support-agent' size={24} color={'#212121'} />
                     </TouchableOpacity>
                 ),
-                }}/>
+            }} />
+            <Stack.Screen name='myvehicles' options={{ headerTitle: 'My Vehicle' }} />
+            <Stack.Screen name='addvehicle' options={{ headerTitle: 'Vehicle' }} />
+            <Stack.Screen name='settings' options={{ headerTitle: 'Settings' }} />
+            <Stack.Screen name='membership' options={{ headerTitle: 'Membership' }} />
+            <Stack.Screen name='voucher' options={{ headerTitle: 'Voucher' }} />
+            <Stack.Screen name='login' options={{ headerTitle: 'Login' }} />
+            <Stack.Screen name='register' options={{ headerTitle: 'Register' }} />
+            <Stack.Screen name='faq' options={{
+                headerTitle: 'FAQs',
+                headerRight: () => (
+                    <TouchableOpacity onPress={() => router.push({ pathname: '/live_chat' })}>
+                        <MaterialIcons name='support-agent' size={24} color={'#212121'} />
+                    </TouchableOpacity>
+                ),
+            }} />
         </Stack>
     );
 }
