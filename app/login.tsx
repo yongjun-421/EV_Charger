@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, TouchableOpacity } from 'react-native';
-
+import {Link, router} from 'expo-router';
 
 const GOOGLE_LOGO = 'https://www.gstatic.com/marketing-cms/assets/images/d5/dc/cfe9ce8b4425b410b49b7f2dd3f3/g.webp=s96-fcrop64=1,00000000ffffffff-rw'
 
@@ -39,27 +39,27 @@ const Login = () => {
                 </View>
                 <TouchableOpacity
                     className="bg-[#81C784] p-4 rounded-lg"
-                    onPress={() => alert('Login Pressed')}
+                    onPress={() => router.push({ pathname: '/(tabs)' })}
                 >
                     <Text className="text-white text-center font-bold text-lg">Login</Text>
                 </TouchableOpacity>
             </View>
 
             <View className="flex-row justify-center items-center mt-8">
-                <TouchableOpacity>
+                <TouchableOpacity  onPress={() => router.push({ pathname: '/register' })}>
                     <Text className="text-gray-600">Register Account</Text>
                 </TouchableOpacity>
                 <Text className="text-gray-400 mx-2 text-3xl font-light
                 ">|</Text>
-                <TouchableOpacity>
+                <TouchableOpacity  onPress={() => router.push({ pathname: '/forgotPassword' })}>
                     <Text className="text-gray-600">Forgot Password?</Text>
                 </TouchableOpacity>
             </View>
 
             <View className="flex-row items-center my-6 px-8">
-                <View className="flex-1 h-px bg-black-600" />
+                <View className="flex-1 h-px bg-gray-400" />
                 <Text className="mx-4 text-gray-500">Or Sign Up with</Text>
-                <View className="flex-1 h-px bg-black" />
+                <View className="flex-1 h-px bg-gray-400" />
             </View>
 
             <View className="items-center">

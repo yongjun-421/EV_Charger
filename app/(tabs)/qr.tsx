@@ -8,7 +8,9 @@ const Qr = () => {
     <>
       <View className="flex-1 items-center">
         <Camera />
-        <Text className="">Can't Scan QR?</Text>
+        <TouchableOpacity onPress={() => router.push({ pathname: '/activate' })}>
+          <Text className="">Can't Scan QR?</Text>
+        </TouchableOpacity>
       </View>
     </>
   );

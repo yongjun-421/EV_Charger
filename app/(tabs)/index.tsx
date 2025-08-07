@@ -23,9 +23,6 @@ const App = () => {
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold'>Charging time</Text>
-                <TouchableOpacity onPress={() => router.push({ pathname: "../faq" })}>
-                  <Text className='text-2xl font-semibold text-[#4CAF50]'>Faq</Text>
-                </TouchableOpacity>
                 <Text className='font-bold text-[#4CAF50] text-3xl'>0 m</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
@@ -75,19 +72,10 @@ const App = () => {
             )}
 
           </View>
-          <TouchableOpacity onPress={() => setModalVisible(true)} className='w-full flex-row justify-between mb-2'>
+          {/* <TouchableOpacity onPress={() => setModalVisible(true)} className='w-full flex-row justify-between mb-2'>
             <ReviewModal showModal={modalVisibile} closeModal={closeModal} />
             <Text>TEst</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={()=>router.push('activate')}>
-            <Text>Start Charging</Text>
-          </TouchableOpacity>
-           <TouchableOpacity onPress={()=>router.push('login')}>
-            <Text>Login</Text>
-          </TouchableOpacity>
-           <TouchableOpacity onPress={()=>router.push('register')}>
-            <Text>Register</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           {/* Session */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
@@ -106,7 +94,7 @@ const App = () => {
                   activeStrokeColor={'#4CAF50'}
                   inActiveStrokeColor={'#D9D9D9'}
                   inActiveStrokeOpacity={1}
-                  inActiveStrokeWidth={30}
+                  inActiveStrokeWidth={20}
                   activeStrokeWidth={20}
                   title={22 + 'kWh'}
                   titleColor={'#4CAF50'}

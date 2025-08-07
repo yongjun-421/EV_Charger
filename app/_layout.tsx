@@ -26,8 +26,9 @@ const RootLayout = () => {
             <Stack.Screen name='settings' options={{ headerTitle: 'Settings' }} />
             <Stack.Screen name='membership' options={{ headerTitle: 'Membership' }} />
             <Stack.Screen name='voucher' options={{ headerTitle: 'Voucher' }} />
-            <Stack.Screen name='login' options={{ headerTitle: 'Login' }} />
-            <Stack.Screen name='register' options={{ headerTitle: 'Register' }} />
+            <Stack.Screen name='login' options={{ headerShown: false,headerTitle: 'Login' }} />
+            <Stack.Screen name='register' options={{ headerShown: false,headerTitle: 'Register' }} />
+            <Stack.Screen name='forgotPassword' options={{ headerShown: false,headerTitle: 'Profile' }} />
             <Stack.Screen name='faq' options={{
                 headerTitle: 'FAQs',
                 headerRight: () => (

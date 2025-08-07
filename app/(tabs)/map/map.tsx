@@ -37,7 +37,7 @@ export default function App() {
         console.log('Location data stored:', location.coords);
 
       } catch (error) {
-        console.error("Error fetching location: ", error);
+        // console.error("Error fetching location: ", error);
       } finally {
         // We are done with the process, whether successful or not.
         setIsLoading(false);

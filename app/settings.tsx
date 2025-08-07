@@ -1,11 +1,11 @@
 import React from 'react';
 import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-
+import {Link, router} from 'expo-router';
 
 
 const handleNavigate = (screen) => console.log(`Navigating to ${screen}...`);
-const handleLogout = () => console.log('Logout pressed');
+const handleLogout = () => router.push({ pathname: '/login' });
 const SettingItem = ({ title, onPress, isLast = false }) => {
     return (
         <TouchableOpacity
