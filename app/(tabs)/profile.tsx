@@ -22,7 +22,7 @@ const profileMenus = [
         id: '3',
         name: 'Notification',
         icon: 'notifications',
-        path: '/notifications'
+        path: '/notification/notificationList'
     },
     {
         id: '4',

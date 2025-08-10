@@ -3,18 +3,18 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Button from '../../src/components/Button';
-import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
-import {reviews} from '~/models/ReviewModel';
-import {bays} from '~/models/ChargerModel'; 
-import {stationInfo} from '~/models/StationInfo';
+import { reviews } from '~/models/ReviewModel';
+import { bays } from '~/models/ChargerModel';
+import { stationInfo } from '~/models/StationInfo';
 const screenWidth = Dimensions.get('window').width;
 
 const Station = () => {
-    const [modalVisibile, setModalVisible] = useState(false);
-    const closeModal = () => {
-      setModalVisible(false);
-    }
+  const [modalVisibile, setModalVisible] = useState(false);
+  const closeModal = () => {
+    setModalVisible(false);
+  }
 
   const [isFavorited, setIsFavorited] = useState(false);
   const toggleFavorite = () => {
@@ -32,7 +32,7 @@ const Station = () => {
               </View>
             </TouchableOpacity>
             <Image source={{ uri: stationInfo.image }}
-            className='w-full h-52'
+              className='w-full h-52'
               style={{ width: screenWidth, height: 200 }} />
           </View>
           <View className='flex-1 mx-4 mt-4'>
@@ -41,20 +41,18 @@ const Station = () => {
               <Text className='mb-2'>{stationInfo.address}</Text>
               <View className='flex flex-row justify-between mx-10 mt-auto'>
                 <TouchableOpacity>
-                  <Icon name="location-arrow" size={40} color="#4CAF50" />
+                  <MaterialIcons name="navigation" size={34} color="#4CAF50" />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => router.push({ pathname: "/../reservation/reservation" })}>
-                  <Icon name="calendar-check-o" size={40} color="#4CAF50" />
+                  <MaterialIcons name="edit-calendar" size={34} color="#4CAF50" />
                 </TouchableOpacity>
-                {(isFavorited) ?
-                  <TouchableOpacity onPress={toggleFavorite}>
-                    <Icon name="heart" size={40} color="#4CAF50" />
-                  </TouchableOpacity>
-                  :
-                  <TouchableOpacity onPress={toggleFavorite}>
-                    <Icon name="heart-o" size={40} color="#4CAF50" />
-                  </TouchableOpacity>
-                }
+                <TouchableOpacity onPress={toggleFavorite}>
+                  <MaterialIcons
+                    name={isFavorited ? "favorite" : "favorite-border"}
+                    size={34}
+                    color="#4CAF50"
+                  />
+                </TouchableOpacity>
               </View>
             </View>
 
@@ -63,10 +61,10 @@ const Station = () => {
             {bays.map((bay, i) => (
               <View key={`charger-${i}`} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex flex-row '>
-                        <View className='w-[13%] flex justify-center '>
-                            <MaterialIcons name="cable" size={30} color="#000"/>
-                        </View>
-                        <View className='w-[87%] flex flex-col '>
+                  <View className='w-[13%] flex justify-center '>
+                    <MaterialIcons name="cable" size={30} color="#000" />
+                  </View>
+                  <View className='w-[87%] flex flex-col '>
                     <View className='flex flex-row justify-between '>
                       <Text className='font-semibold'>{bay.type}</Text>
                       <Text className={`ml-auto font-semibold
@@ -97,8 +95,8 @@ const Station = () => {
                   <View className='flex flex-col'>
                     <View className='flex flex-row'>
                       {[1, 2, 3, 4, 5].map(i => (
-                        
-                        <MaterialCommunityIcons
+
+                        <MaterialIcons
                           key={`star-${i}`}
                           name="star"
                           size={24}
@@ -116,7 +114,7 @@ const Station = () => {
             ))}
           </ScrollView>
           <View className='mx-4 mb-4'>
-            <ReportModal showModal={modalVisibile} closeModal={closeModal}/>
+            <ReportModal showModal={modalVisibile} closeModal={closeModal} />
 
             <View className='w-full flex-row justify-center gap-4'>
               <Button title="Report a Problem" onPress={() => setModalVisible(true)} className='w-[48%] rounded-lg bg-[#FFB300]' />

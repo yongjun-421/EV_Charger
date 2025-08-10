@@ -1,11 +1,8 @@
-import React, { useState } from 'react';
-import { router } from 'expo-router';
 import { View, Text, Alert, Modal, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import Icon from 'react-native-vector-icons/FontAwesome';
 import Button from '../Button';
 
-const ConfirmationModal = ({ showModal, closeModal }) => {
+const PopUpModal = ({ showModal, closeModal, header, text, action, color, buttonText, buttonColor , icon }) => {
     return (
         <Modal
             animationType="slide"
@@ -23,10 +20,10 @@ const ConfirmationModal = ({ showModal, closeModal }) => {
                         </Pressable>
                     </View>
                     <View className='flex justify-center items-center'>
-                        <Icon name="question-circle" size={128} color="#FFB300" className='mt-14' />
-                        <Text className='font-semibold mb-2 text-2xl text-[#FFB300]'>Cancel Reservation?</Text>
-                        <Text className=' mb-2 text-sm'>Are you sure to cancel this reservation?</Text>
-                        <Button title="Cancel Reservation" onPress={() => closeModal()} className='w-[60%] mt-16 rounded-lg bg-[#F44336] ' />
+                        <MaterialIcons name={icon || "help"} size={128} color={`${color || "#FFB300"}`} />
+                        <Text className={`font-semibold mb-2 text-2xl text-[${color || "#FFB300"}]`}>{header}</Text>
+                        <Text className=' mb-2 text-sm'>{text}</Text>
+                        <Button title={buttonText || 'Close'} onPress={action} className={`w-[60%] mt-16 rounded-lg bg-[${buttonColor || "#F44336"}]`} />
                     </View>
                 </View>
             </View>
@@ -34,4 +31,4 @@ const ConfirmationModal = ({ showModal, closeModal }) => {
     );
 }
 
-export default ConfirmationModal;
+export default PopUpModal;

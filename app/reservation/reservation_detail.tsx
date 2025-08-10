@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
-import ConfirmationModal from '~/components/Modal/ConfirmationModal';
+import PopUpModal from '~/components/Modal/PopUpModal';
 import { useReservationDetailViewModel } from '~/viewModels/ReservationDetailViewModel';
 import { stationInfo, reservedBay } from '~/models/ReservationDetailModel';
 
@@ -44,7 +44,7 @@ const ReservationDetail = () => {
       </View>
       <View className='flex flex-row justify-start items-start w-full'>
         <View className='mr-2'>
-          <Icon name="calendar" size={40} color="#000" />
+          <MaterialIcons name="date-range" size={40} color="#000" />
         </View>
         <View className='flex flex-col'>
           <Text>Date</Text>
@@ -69,7 +69,7 @@ const ReservationDetail = () => {
       <View className='flex flex-row w-full mb-4'>
         <View className='flex flex-row w-[47%]'>
           <View className='mr-2'>
-            <Icon name="clock-o" size={40} color="#00" />
+            <MaterialIcons name="schedule" size={40} color="#00" />
           </View>
           <View className='flex flex-col'>
             <Text>Start Time</Text>
@@ -94,7 +94,7 @@ const ReservationDetail = () => {
         <View className="w-px bg-gray-300 mx-4 h-full" />
         <View className='flex flex-row'>
           <View className='mr-2'>
-            <Icon name="clock-o" size={40} color="#000" />
+            <MaterialIcons name="schedule" size={40} color="#000" />
           </View>
           <View className='flex flex-col w-[48%]'>
             <Text>End Time</Text>
@@ -138,7 +138,13 @@ const ReservationDetail = () => {
           </View>
         </View>
       </Pressable>
-      <ConfirmationModal showModal={modalVisible} closeModal={closeModal} />
+      <PopUpModal 
+      showModal={modalVisible} 
+      closeModal={closeModal}
+      header="Cancel Reservation"
+      text="Are you sure to cancel this reservation?"
+      buttonText={"Cancel Reservation"}
+      action={() => closeModal()} />
       <Button title="Update" onPress={handleUpdate} className='w-[70%] rounded-lg bg-[#81C784] mt-auto' />
       <Button title="Cancel Reservation" onPress={openModal} className='w-[70%] rounded-lg bg-[#F44336] mt-4' />
     </View>

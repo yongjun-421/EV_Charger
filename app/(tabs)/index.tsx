@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity, ScrollView } from 'react-native';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import ReviewModal from '~/components/Modal/ReviewModal';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 
@@ -55,7 +53,7 @@ const App = () => {
                 <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between items-center'>
                   <Text className='font-semibold'>TARUMT Parking Lot</Text>
                   <View className='flex-row items-center'>
-                    <MaterialCommunityIcons name="star" size={22} color="#FFB300" />
+                    <MaterialIcons name="star" size={22} color="#FFB300" />
                     <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
                   </View>
                 </View>
@@ -72,17 +70,12 @@ const App = () => {
             )}
 
           </View>
-          {/* <TouchableOpacity onPress={() => setModalVisible(true)} className='w-full flex-row justify-between mb-2'>
-            <ReviewModal showModal={modalVisibile} closeModal={closeModal} />
-            <Text>TEst</Text>
-          </TouchableOpacity> */}
-          {/* Session */}
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
             {show ? (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
               <View className='flex-row items-center'>
                 <CircularProgress
                   value={22}
@@ -108,21 +101,21 @@ const App = () => {
                 <View className='flex-col ml-4 w-full'>
                   <View className='mb-2 '>
                     <View className='flex flex-row items-center font-medium '>
-                      <Icon name='clock-o' size={20} className='w-[10%]' />
+                      <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
                       <Text className='text-lg'>Charging time</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
                   </View>
                   <View className='mb-2'>
                     <View className='flex-row items-center'>
-                      <Icon name='money' size={20} className='w-[10%]' />
+                      <MaterialIcons name='money' size={20} className='w-[10%]' />
                       <Text className='text-lg'>Cost est.</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
                   </View>
                   <View className=''>
                     <View className='flex-row items-center'>
-                      <MaterialCommunityIcons name="lightning-bolt-outline" size={24} className='w-[10%]' />
+                      <MaterialIcons name="bolt" size={24} className='w-[10%]' />
                       <Text className='text-lg'>Charging watt</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>

@@ -12,6 +12,8 @@ const RootLayout = () => {
             <Stack.Screen name='reservation/reservation' options={{ headerTitle: 'Reservation' }} />
             <Stack.Screen name='reservation/reservation_history' options={{ headerTitle: 'Reservation History' }} />
             <Stack.Screen name='reservation/reservation_detail' options={{ headerTitle: 'Reservation Detail' }} />
+            <Stack.Screen name='notification/notificationList' options={{ headerTitle: 'Notification List' }} />
+            <Stack.Screen name='notification/notificationSetting' options={{ headerTitle: 'Notification Setting' }} />
             <Stack.Screen name='live_chat' options={{ headerTitle: 'Live Chat' }} />
             <Stack.Screen name='activate' options={{ headerTitle: 'Activate Charger' }} />
             <Stack.Screen name='ongoingSession' options={{ headerTitle: 'Ongoing Session' ,

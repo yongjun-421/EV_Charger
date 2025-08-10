@@ -2,8 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Svg, { Path } from 'react-native-svg';
-import { MaterialIcons, MaterialCommunityIcons  } from '@expo/vector-icons';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { MaterialIcons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 const height = 80;
@@ -46,7 +45,7 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
       <View style={styles.tabRow}>
         {/* Tab 1: Home */}
         <TouchableOpacity onPress={() => navigation.navigate('index')}>
-          <Icon
+          <MaterialIcons
             name="home"
             size={24}
             color={state.index === 0 ? '#212121' : 'gray'}
@@ -57,7 +56,7 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
 
         {/* Tab 2: Map */}
         <TouchableOpacity onPress={() => navigation.navigate('map/map')}>
-          <Icon
+          <MaterialIcons
             name="map"
             size={24}
             color={state.index === 1 ? '#212121' : 'gray'}
@@ -83,8 +82,8 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
 
         {/* Tab 4: Trip Planner */}
         <TouchableOpacity onPress={() => navigation.navigate('tripPlanner')}>
-          <Icon
-            name="calendar"
+          <MaterialIcons
+            name="calendar-month"
             size={24}
             color={state.index === 3 ? '#212121' : 'gray'}
             className='mb-2'
@@ -94,8 +93,8 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
 
         {/* Tab 5: Profile */}
         <TouchableOpacity onPress={() => navigation.navigate('profile')}>
-          <Icon
-            name="user-circle"
+          <MaterialIcons
+            name="account-circle"
             size={24}
             color={state.index === 4 ? '#212121' : 'gray'}
             className='mb-2'
