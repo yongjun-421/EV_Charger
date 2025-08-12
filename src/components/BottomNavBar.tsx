@@ -59,11 +59,11 @@ export default function BottomNavBar({ state, navigation }: BottomTabBarProps) {
           <MaterialIcons
             name="map"
             size={24}
-            color={state.index === 1 ? '#212121' : 'gray'}
+            color={state.index === 1 || state.index === 5 ? '#212121' : 'gray'}
             className='mb-2'
           />
           
-          <View className={`h-0.5 mb-1 ${state.index === 1 ? 'bg-[#212121]' : 'bg-transparent'}`}/>
+          <View className={`h-0.5 mb-1 ${state.index === 1 || state.index === 5 ? 'bg-[#212121]' : 'bg-transparent'}`}/>
         </TouchableOpacity>
 
         {/* Center FAB: QR */}

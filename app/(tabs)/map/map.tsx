@@ -1,53 +1,111 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
-import SearchBar from '~/components/SearchBar';
+import TextField from '~/components/TextField';
+import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import { router } from 'expo-router';
+
 // Define a default location to use when permission is denied.
 const DEFAULT_LOCATION = {
-  latitude: 37.78825,
-  longitude: -122.4324,
+  latitude: 3.1390,  // Centered around Kuala Lumpur
+  longitude: 101.6869,
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
 };
+
+const chargingStations = [
+  {
+    id: '1',
+    coordinate: { latitude: 3.1585, longitude: 101.7121 },
+    title: "Suria KLCC Charging Station",
+    address: "Suria KLCC, Kuala Lumpur City Centre, 50088 Kuala Lumpur",
+    power: "22kW",
+    connectorType: "Type 2"
+  },
+  {
+    id: '2',
+    coordinate: { latitude: 3.1498, longitude: 101.6932 },
+    title: "Pavilion Kuala Lumpur",
+    address: "168, Bukit Bintang St, Bukit Bintang, 55100 Kuala Lumpur",
+    power: "11kW",
+    connectorType: "Type 2"
+  },
+  {
+    id: '3',
+    coordinate: { latitude: 3.1320, longitude: 101.6839 },
+    title: "Mid Valley Megamall",
+    address: "Lingkaran Syed Putra, Mid Valley City, 59200 Kuala Lumpur",
+    power: "22kW",
+    connectorType: "CCS/SAE"
+  },
+  {
+    id: '4',
+    coordinate: { latitude: 3.203692, longitude: 101.722439 },
+    title: "TAR UMT Kuala Lumpur",
+    address: "Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur",
+    power: "7kW",
+    connectorType: "Type 2"
+  }
+];
+
 
 export default function App() {
   const [locationData, setLocationData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
+  const [selectedStation, setSelectedStation] = useState(null);
+
+  const [filteredStations, setFilteredStations] = useState(chargingStations);
+
+  const bottomSheetRef = useRef(null);
+  const snapPoints = useMemo(() => ['40%'], []);
+
+
   useEffect(() => {
     const getLocation = async () => {
       try {
-        // 1. Request permission from the user.
         let { status } = await Location.requestForegroundPermissionsAsync();
-
         if (status !== 'granted') {
           console.log('Permission to access location was denied');
-          // If permission is denied, we stop loading and will use the default location.
           setIsLoading(false);
           return;
         }
-
-        // 2. If permission is granted, get the current position.
-        console.log('Permission granted, fetching location...');
         let location = await Location.getCurrentPositionAsync({});
-        
-        // 3. Store the location data in our state.
         setLocationData(location.coords);
-        console.log('Location data stored:', location.coords);
-
       } catch (error) {
         // console.error("Error fetching location: ", error);
       } finally {
-        // We are done with the process, whether successful or not.
         setIsLoading(false);
       }
     };
 
     getLocation();
-  }, []); // The empty array ensures this effect runs only once.
+  }, []);
 
-  // While we are fetching the location, show a loading indicator.
+  // NEW useEffect: This hook runs whenever the searchText changes.
+  useEffect(() => {
+    if (searchText === '') {
+      // If the search bar is empty, show all stations
+      setFilteredStations(chargingStations);
+    } else {
+      // Otherwise, filter the stations based on the search text
+      const filtered = chargingStations.filter(station =>
+        // Check if the station's title or address includes the search text (case-insensitive)
+        station.title.toLowerCase().includes(searchText.toLowerCase()) ||
+        station.address.toLowerCase().includes(searchText.toLowerCase())
+      );
+      setFilteredStations(filtered);
+    }
+  }, [searchText]); // The dependency array ensures this runs only when searchText changes.
+
+
+  const handleMarkerPress = (station) => {
+    setSelectedStation(station);
+    bottomSheetRef.current?.expand();
+  };
+
   if (isLoading) {
     return (
       <View style={styles.container}>
@@ -56,38 +114,71 @@ export default function App() {
       </View>
     );
   }
-  
-  // Determine the region for the map.
-  // If we have user's location, use it. Otherwise, use the default.
+
   const mapRegion = locationData ? {
-      latitude: locationData.latitude,
-      longitude: locationData.longitude,
-      latitudeDelta: 0.01, // A smaller delta for a more zoomed-in view
-      longitudeDelta: 0.01,
-    } : DEFAULT_LOCATION;
+    latitude: locationData.latitude,
+    longitude: locationData.longitude,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+  } : DEFAULT_LOCATION;
 
   return (
-    <View className='flex-1' >
-      <View className='absolute z-10 w-full top-12 px-4'>
-        <SearchBar onSearch={setSearchText}/>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View style={styles.container}>
+        <View className='absolute z-10 w-full top-12 px-4'>
+          <Pressable onPress={() => router.push({ pathname: "/map/search" })}>
+            <View pointerEvents="none">
+              <TextField onInput={setSearchText} searchIcon={true} className={''} />
+            </View>
+          </Pressable>
+        </View>
+        <MapView
+          style={styles.map}
+          provider={PROVIDER_GOOGLE}
+          initialRegion={mapRegion}
+        >
+          {locationData && (
+            <Marker
+              coordinate={{
+                latitude: locationData.latitude,
+                longitude: locationData.longitude,
+              }}
+              title="Your Location"
+            />
+          )}
+
+          {/* MODIFIED: Map over the filteredStations state to display markers */}
+          {filteredStations.map(station => (
+            <Marker
+              key={station.id}
+              coordinate={station.coordinate}
+              title={station.title}
+              onPress={() => handleMarkerPress(station)}
+            />
+          ))}
+        </MapView>
+
+        <BottomSheet
+          ref={bottomSheetRef}
+          index={-1}
+          snapPoints={snapPoints}
+          enablePanDownToClose={true}
+        >
+          <BottomSheetView style={styles.bottomSheetContent}>
+            {selectedStation && (
+              <>
+                <Text style={styles.bottomSheetTitle}>{selectedStation.title}</Text>
+                <Text style={styles.bottomSheetAddress}>{selectedStation.address}</Text>
+                <View style={styles.detailsContainer}>
+                  <Text>Power: {selectedStation.power}</Text>
+                  <Text>Connector: {selectedStation.connectorType}</Text>
+                </View>
+              </>
+            )}
+          </BottomSheetView>
+        </BottomSheet>
       </View>
-      <MapView
-        style={styles.map}
-        provider={PROVIDER_GOOGLE} // Recommended for better performance on Android
-        initialRegion={mapRegion} // Set the initial view of the map
-      >
-        {/* Only display a Marker if we have the user's location data */}
-        {locationData && (
-          <Marker
-            coordinate={{
-              latitude: locationData.latitude,
-              longitude: locationData.longitude,
-            }}
-            title="Your Location"
-          />
-        )}
-      </MapView>
-    </View>
+    </GestureHandlerRootView>
   );
 }
 
@@ -102,4 +193,23 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  bottomSheetContent: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: 'white',
+  },
+  bottomSheetTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  bottomSheetAddress: {
+    fontSize: 16,
+    color: '#666',
+    marginBottom: 16,
+  },
+  detailsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  }
 });

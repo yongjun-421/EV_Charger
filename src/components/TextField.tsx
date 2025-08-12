@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { View, TextInput, Pressable } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons'; // A popular icon library
+import { MaterialIcons } from '@expo/vector-icons';
 
-// The SearchBar component receives an onSearch function as a prop
-const SearchBar = ({ onInput, placeholder="Search", className }) => {
+const TextField = ({ onInput, placeholder="Search", searchIcon = false, className }) => {
     const [query, setQuery] = useState('');
 
     const handleTextChange = (text) => {
@@ -22,9 +21,13 @@ const SearchBar = ({ onInput, placeholder="Search", className }) => {
 
     return (
         <View className={`flex-row items-center bg-[#f5f5f5] rounded-xl  border border-gray-300 shadow-sm mb-4 ${className} `}>
+            {/* Search Icon */}
+            {searchIcon && (
+                <MaterialIcons name="search" size={22} color="#6B7280" className='m-2' />
+            )}
             {/* Text Input */}
             <TextInput
-                className="flex-1 text-sm text-gray-800 ml-3"
+                className="flex-1 text-sm text-gray-800 ml-1"
                 placeholder={placeholder}
                 placeholderTextColor="#9CA3AF"
                 value={query}
@@ -34,14 +37,13 @@ const SearchBar = ({ onInput, placeholder="Search", className }) => {
                 // onBlur={() => ...}
             />
 
-            {/* Clear Button (only shows if there is text) */}
             {query.length > 0 && (
                 <Pressable onPress={handleClear}>
-                    <Icon name="close-circle" size={22} color="#9CA3AF" />
+                    <MaterialIcons name="cancel" size={22} color="#9CA3AF" className='mr-1'/>
                 </Pressable>
             )}
         </View>
     );
 };
 
-export default SearchBar;
+export default TextField;

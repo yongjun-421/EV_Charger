@@ -33,6 +33,7 @@ const TabsLayout = () => {
                     </>
                 ),
             }} />
+            <Tabs.Screen name="map/search" options={{ headerShown: false  }} />
             <Tabs.Screen name="station" options={{ headerShown: false }} />
         </Tabs>
     );

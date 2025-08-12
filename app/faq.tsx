@@ -1,11 +1,9 @@
 import { useState, useEffect, use } from 'react';
-import { View, KeyboardAvoidingView, Platform, TextInput, Pressable, Text, ScrollView } from 'react-native';
-import { WebView } from 'react-native-webview';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import SearchBar from '~/components/SearchBar';
+import { View, Pressable, Text, ScrollView } from 'react-native';
+import TextField from '~/components/TextField'; 
 import apiClient from '~/api/client';
 import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
-
+import { MaterialIcons } from '@expo/vector-icons';
 
 const FAQ = () => {
     // const [test, setTest] = useState(''); // Example state variable, can be removed if not needed
@@ -53,7 +51,7 @@ const FAQ = () => {
                 </View>
             )} */}
            
-            <SearchBar onSearch={setSearchQuery} />
+            <TextField onInput={setSearchQuery} searchIcon={true} className={''}/>
             {filteredItems.map((faq, i) => (
                 <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
                     <View className="p-4 rounded-xl border border-gray-300 bg-[#F5F5F5]">
@@ -61,7 +59,7 @@ const FAQ = () => {
                             <Text className='text-xl font-semibold w-[90%]'>
                                 {faq.question}
                             </Text>
-                            <Icon name="chevron-down" size={24} className="" style={{ transform: [{ rotate: selectedFAQ === faq.id ? '180deg' : '0deg' }] }}/>
+                            <MaterialIcons name="keyboard-arrow-down" size={24} className="" style={{ transform: [{ rotate: selectedFAQ === faq.id ? '180deg' : '0deg' }] }}/>
                         </Pressable>
                     </View>
                     {selectedFAQ === faq.id && (
