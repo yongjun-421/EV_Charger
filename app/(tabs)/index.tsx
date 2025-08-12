@@ -20,20 +20,20 @@ const App = () => {
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
-                <Text className='font-bold'>Charging time</Text>
-                <Text className='font-bold text-[#4CAF50] text-3xl'>0 m</Text>
+                <Text className='font-bold '>Charging time</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>0 m</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
                 <Text className='font-bold'>Charging cost</Text>
-                <Text className='font-bold text-[#4CAF50] text-3xl'>MYR 0.00</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>MYR 0.00</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>Energry consumed</Text>
-                <Text className='font-bold text-[#4CAF50] text-3xl'>0 kWh</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>0 kWh</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>CO2 Saved</Text>
-                <Text className='font-bold text-[#4CAF50] text-3xl'>0 g</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>0 g</Text>
               </View>
             </View>
           </View>
@@ -73,7 +73,7 @@ const App = () => {
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
-          <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
+          <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             {show ? (
             <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
               <View className='flex-row items-center'>
@@ -102,21 +102,21 @@ const App = () => {
                   <View className='mb-2 '>
                     <View className='flex flex-row items-center font-medium '>
                       <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
-                      <Text className='text-lg'>Charging time</Text>
+                      <Text className=''>Charging time</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
                   </View>
                   <View className='mb-2'>
                     <View className='flex-row items-center'>
                       <MaterialIcons name='money' size={20} className='w-[10%]' />
-                      <Text className='text-lg'>Cost est.</Text>
+                      <Text className=''>Cost est.</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
                   </View>
                   <View className=''>
                     <View className='flex-row items-center'>
                       <MaterialIcons name="bolt" size={24} className='w-[10%]' />
-                      <Text className='text-lg'>Charging watt</Text>
+                      <Text className=''>Charging watt</Text>
                     </View>
                     <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
                   </View>

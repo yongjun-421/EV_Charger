@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { MaterialIcons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
-const height = 80;
+const height = 70;
 const fabRadius = 35;
 
 const getPath = () => {
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   fabWrapper: {
     position: 'relative',
-    top: -30,
+    top: -25,
   },
   fab: {
     width: fabRadius * 2,
