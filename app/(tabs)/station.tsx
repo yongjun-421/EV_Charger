@@ -1,7 +1,6 @@
-import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, Alert, Modal, TextInput, Pressable } from 'react-native';
+import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity} from 'react-native';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import Icon from 'react-native-vector-icons/FontAwesome';
 import Button from '../../src/components/Button';
 import { MaterialIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';

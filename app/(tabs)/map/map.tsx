@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
 import TextField from '~/components/TextField';
 import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
-
+import ChargingStation from '~/components/ChargingStation';
+import { MaterialIcons } from '@expo/vector-icons';
 // Define a default location to use when permission is denied.
 const DEFAULT_LOCATION = {
   latitude: 3.1390,  // Centered around Kuala Lumpur
@@ -51,14 +52,14 @@ const chargingStations = [
 ];
 
 
-export default function App() {
+export default function Map() {
   const [locationData, setLocationData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [selectedStation, setSelectedStation] = useState(null);
-
+  const [showFilter, setShowFilter] = useState(false);
   const [filteredStations, setFilteredStations] = useState(chargingStations);
-
+  const [sliderValue, setSliderValue] = useState(0)
   const bottomSheetRef = useRef(null);
   const snapPoints = useMemo(() => ['40%'], []);
 
@@ -98,13 +99,14 @@ export default function App() {
       );
       setFilteredStations(filtered);
     }
-  }, [searchText]); // The dependency array ensures this runs only when searchText changes.
+  }, [searchText]);
 
 
   const handleMarkerPress = (station) => {
     setSelectedStation(station);
     bottomSheetRef.current?.expand();
   };
+
 
   if (isLoading) {
     return (
@@ -131,6 +133,13 @@ export default function App() {
               <TextField onInput={setSearchText} searchIcon={true} className={''} />
             </View>
           </Pressable>
+        </View>
+        <View className="absolute z-10 bottom-20 right-0 px-4 mb-4">
+          <TouchableOpacity onPress={()=> router.push({pathname: "/map/filter"})}>
+            <View className='border border-gray-300 rounded-full w-11 h-11 bg-white justify-center items-center'>
+              <MaterialIcons name="filter-alt" size={28} color="#212121" />
+            </View>
+          </TouchableOpacity>
         </View>
         <MapView
           style={styles.map}
@@ -163,18 +172,25 @@ export default function App() {
           index={-1}
           snapPoints={snapPoints}
           enablePanDownToClose={true}
+          onChange={(index) => {
+            if (index === -1) {
+              console.log("BottomSheet dismissed");
+            }
+          }}
         >
-          <BottomSheetView style={styles.bottomSheetContent}>
+          <BottomSheetView className='px-4 pt-2'>
             {selectedStation && (
               <>
-                <Text style={styles.bottomSheetTitle}>{selectedStation.title}</Text>
+                <ChargingStation onPress={() => router.push({ pathname: "/station" })} station={selectedStation} />
+                {/* <Text style={styles.bottomSheetTitle}>{selectedStation.title}</Text>
                 <Text style={styles.bottomSheetAddress}>{selectedStation.address}</Text>
                 <View style={styles.detailsContainer}>
                   <Text>Power: {selectedStation.power}</Text>
                   <Text>Connector: {selectedStation.connectorType}</Text>
-                </View>
+                </View> */}
               </>
             )}
+            
           </BottomSheetView>
         </BottomSheet>
       </View>
@@ -193,21 +209,16 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  bottomSheetContent: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: 'white',
-  },
-  bottomSheetTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  bottomSheetAddress: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 16,
-  },
+  // bottomSheetTitle: {
+  //   fontSize: 22,
+  //   fontWeight: 'bold',
+  //   marginBottom: 8,
+  // },
+  // bottomSheetAddress: {
+  //   fontSize: 16,
+  //   color: '#666',
+  //   marginBottom: 16,
+  // },
   detailsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
