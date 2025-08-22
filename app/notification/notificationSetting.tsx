@@ -30,11 +30,8 @@ const NotificationSettings = () => {
     const [settings, setSettings] = useState({
         allowAll: true,
         accountUpdates: true,
-        chargingStarted: true,
-        chargingCompleted: false,
-        chargingInterrupted: true,
-        reservationConfirmed: true,
-        reservationReminder: true,
+        chargingUpdates: true,
+        reservationUpdates: true,
     });
 
     const handleToggle = (key) => {
@@ -65,33 +62,18 @@ const NotificationSettings = () => {
                     <Text className="text-lg font-semibold text-gray-700 mt-6 mb-3 px-1">Charging</Text>
                     <View className="space-y-2">
                         <SettingsRow
-                            label="Charging Started"
-                            value={settings.chargingStarted}
+                            label="Charging Updates"
+                            value={settings.chargingUpdates}
                             onValueChange={() => handleToggle('chargingStarted')}
-                        />
-                        <SettingsRow
-                            label="Charging Completed"
-                            value={settings.chargingCompleted}
-                            onValueChange={() => handleToggle('chargingCompleted')}
-                        />
-                        <SettingsRow
-                            label="Session Interrupted"
-                            value={settings.chargingInterrupted}
-                            onValueChange={() => handleToggle('chargingInterrupted')}
                         />
                     </View>
 
                     <Text className="text-lg font-semibold text-gray-700 mt-6 mb-3 px-1">Reservation</Text>
                     <View className="space-y-2">
                         <SettingsRow
-                            label="Reservation Confirmed"
-                            value={settings.reservationConfirmed}
+                            label="Reservation Updates"
+                            value={settings.reservationUpdates}
                             onValueChange={() => handleToggle('reservationConfirmed')}
-                        />
-                        <SettingsRow
-                            label="Reservation Reminder"
-                            value={settings.reservationReminder}
-                            onValueChange={() => handleToggle('reservationReminder')}
                         />
                     </View>
 

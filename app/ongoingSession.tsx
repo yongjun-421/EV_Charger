@@ -9,7 +9,7 @@ import {
     Image
 } from 'react-native';
 import * as Progress from 'react-native-progress';
-import Icon from 'react-native-vector-icons/FontAwesome6';
+import ReviewModal from '~/components/Modal/ReviewModal';
 
 
 const DetailRow = ({ label, value }) => (
@@ -54,7 +54,10 @@ const OngoingSession = () => {
     };
 
     const { mins, secs } = formatTime(seconds);
-
+      const [modalVisibile, setModalVisible] = useState(false);
+      const closeModal = () => {
+        setModalVisible(false);
+      }
     return (
         <SafeAreaView className='flex-1 bg-gray-50'>
             <StatusBar barStyle="dark-content" />
@@ -140,6 +143,7 @@ const OngoingSession = () => {
             <View className="absolute bottom-0 w-full p-4 bg-gray-50">
                 <TouchableOpacity
                     className={`rounded-xl p-4 shadow-lg ${isCharging ? 'bg-red-500' : 'bg-green-600'}`}
+                    // onPress={() => setModalVisible(!modalVisibile)}
                     onPress={() => setIsCharging(!isCharging)}
                 >
                     <Text className="text-white text-center font-bold text-lg">
@@ -147,6 +151,7 @@ const OngoingSession = () => {
                     </Text>
                 </TouchableOpacity>
             </View>
+            <ReviewModal showModal={modalVisibile} closeModal={closeModal}/>
         </SafeAreaView>
     );
 };

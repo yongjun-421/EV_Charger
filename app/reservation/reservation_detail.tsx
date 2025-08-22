@@ -145,6 +145,18 @@ const ReservationDetail = () => {
       text="Are you sure to cancel this reservation?"
       buttonText={"Cancel Reservation"}
       action={() => closeModal()} />
+      {/* 
+      <PopUpModal 
+      showModal={modalVisible} 
+      closeModal={closeModal}
+      header="Reservation Updated"
+      text="Reservation detail has been updated."
+      buttonText={"Return to main page"}
+      color={'#4CAF50'}
+      icon={'check-circle'}
+      buttonColor={'#4CAF50'}
+      action={() => closeModal()} />
+       */}
       <Button title="Update" onPress={handleUpdate} className='w-[70%] rounded-lg bg-[#81C784] mt-auto' />
       <Button title="Cancel Reservation" onPress={openModal} className='w-[70%] rounded-lg bg-[#F44336] mt-4' />
     </View>

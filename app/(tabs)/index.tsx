@@ -6,10 +6,6 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 
 const App = () => {
-  const [modalVisibile, setModalVisible] = useState(false);
-  const closeModal = () => {
-    setModalVisible(false);
-  }
   const [show, setShow] = useState(true);
 
   return (

@@ -2,7 +2,7 @@ import { Pressable, View, Text, Switch } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
 import { router } from 'expo-router';
-import { use, useState } from 'react';
+import { useState } from 'react';
 import Button from '~/components/Button';
 
 
@@ -11,6 +11,8 @@ const Filter = () => {
     const [sliderValue, setSliderValue] = useState(50);
     const connectorTypes = ['All', 'Type 2', 'CCS', 'CHAdeMO'];
     const [connectorFilter, setConnectorFilter] = useState('All');
+    const starRatings = [0,1,2,3,4,5];
+    const [starFilter, setStarFilter] = useState(0);
     return (
         <View className='mt-14 flex-1 bg-gray-100 p-4'>
             <Text className="text-2xl font-semibold text-gray-700 mb-4">Filtering Options</Text>
@@ -46,7 +48,7 @@ const Filter = () => {
             </View>
             <View className="mb-6">
                 <Text className="text-lg font-semibold text-gray-700 mb-2">Connector Type</Text>
-                <View className="flex-row flex-wrap gap-2">
+                <View className="flex-row flex-wrap gap-2 justify-center">
                     {connectorTypes.map((type) => (
                         <Pressable
                             key={type}
@@ -58,6 +60,26 @@ const Filter = () => {
                             {connectorFilter === type && <MaterialIcons name="check" size={16} color="white" className="mr-1" />}
                             <Text className={`font-semibold ${connectorFilter === type ? 'text-white' : 'text-gray-600'}`}>
                                 {type}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            </View>
+            <View className="mb-6">
+                <Text className="text-lg font-semibold text-gray-700 mb-2">Star Rating</Text>
+                <View className="flex-row flex-wrap gap-1 justify-center">
+                    {starRatings.map((rating) => (
+                        <Pressable
+                            key={rating}
+                            onPress={() => setStarFilter(rating)}
+                            className={`py-2 px-4 rounded-full flex-row items-center
+                ${starFilter === rating ? 'bg-[#4CAF50]' : 'bg-gray-200'}`
+                            }
+                        >
+                            {/* {starFilter === rating && <MaterialIcons name="check" size={16} color="white" className="mr-1" />} */}
+                            {rating !== 0 && <MaterialIcons name="star" size={16} color="#FFB300" className="mr-1" />}
+                            <Text className={`font-semibold ${starFilter === rating ? 'text-white' : 'text-gray-600'}`}>
+                                 {(rating === 0)? 'All' : `≤ ${rating}`} 
                             </Text>
                         </Pressable>
                     ))}
