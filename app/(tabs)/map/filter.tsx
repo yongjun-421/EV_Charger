@@ -79,7 +79,7 @@ const Filter = () => {
                             {/* {starFilter === rating && <MaterialIcons name="check" size={16} color="white" className="mr-1" />} */}
                             {rating !== 0 && <MaterialIcons name="star" size={16} color="#FFB300" className="mr-1" />}
                             <Text className={`font-semibold ${starFilter === rating ? 'text-white' : 'text-gray-600'}`}>
-                                 {(rating === 0)? 'All' : `≤ ${rating}`} 
+                                 {(rating === 0)? 'All' : `≥ ${rating}`} 
                             </Text>
                         </Pressable>
                     ))}
