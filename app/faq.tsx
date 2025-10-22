@@ -18,13 +18,23 @@ const FAQ = () => {
     //             console.error('Error fetching FAQs:', error);
     //         });
     // }, []);
-    const [selectedFAQ, setSelectedFAQ] = useState(null);
+    // const [selectedFAQ, setSelectedFAQ] = useState(null);
+    // const toggleFAQ = (id) => {
+    //     if (selectedFAQ === id) {
+    //         setSelectedFAQ(null); // Close the currently open FAQ
+    //     } else {
+    //         setSelectedFAQ(id); // Open the new FAQ
+    //     }
+    // };
+    const [selectedFAQ, setSelectedFAQ] = useState([]);
     const toggleFAQ = (id) => {
-        if (selectedFAQ === id) {
-            setSelectedFAQ(null); // Close the currently open FAQ
-        } else {
-            setSelectedFAQ(id); // Open the new FAQ
-        }
+        setSelectedFAQ(prevOpenFAQs => {
+            if (prevOpenFAQs.includes(id)) {
+                return prevOpenFAQs.filter(faqId => faqId !== id);
+            } else {
+                return [...prevOpenFAQs, id];
+            }
+        });
     };
 
 
@@ -52,29 +62,35 @@ const FAQ = () => {
             )} */}
            
             <TextField onInput={setSearchQuery} searchIcon={true} className={''}/>
-            {filteredItems.map((faq, i) => (
-                <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
-                    <View className="p-4 rounded-xl border border-gray-300 bg-[#F5F5F5]">
-                        <Pressable className='flex-row items-center justify-between' onPress={() => (toggleFAQ(faq.id))}>
-                            <Text className='text-xl font-semibold w-[90%]'>
-                                {faq.question}
-                            </Text>
-                            <MaterialIcons name="keyboard-arrow-down" size={24} className="" style={{ transform: [{ rotate: selectedFAQ === faq.id ? '180deg' : '0deg' }] }}/>
-                        </Pressable>
-                    </View>
-                    {selectedFAQ === faq.id && (
-                        <View className='p-4 w-full bg-[#F5F5F5] rounded-b-xl'>
-                            <Text className='text-base text-gray-600'>
-                                {faq.answer}
-                            </Text>
+            <>
+                {filteredItems.map((faq, i) => {
+                    const isOpen = selectedFAQ.includes(faq.id);
+                    return(
+                        <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
+                            <View className="p-4 rounded-xl border border-gray-300 bg-[#F5F5F5]">
+                                <Pressable className='flex-row items-center justify-between' onPress={() => (toggleFAQ(faq.id))}>
+                                    <Text className='text-xl font-semibold w-[90%]'>
+                                        {faq.question}
+                                    </Text>
+                                    <MaterialIcons name="keyboard-arrow-down" size={24} className="" style={{ transform: [{ rotate: selectedFAQ === faq.id ? '180deg' : '0deg' }] }}/>
+                                </Pressable>
+                            </View>
+                            {isOpen && (
+                                <View className='p-4 w-full bg-[#F5F5F5] rounded-b-xl'>
+                                    <Text className='text-base text-gray-600'>
+                                        {faq.answer}
+                                    </Text>
+                                </View>
+                            )}
                         </View>
-                    )}
-                </View>
-            ))}
+                    );
+                })}
+            </>
         </ScrollView>
     );
 }
 
 
 export default FAQ;
+
 
