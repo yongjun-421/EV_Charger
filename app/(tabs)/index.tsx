@@ -3,11 +3,14 @@ import { View, Text, Pressable, TouchableOpacity, ScrollView } from 'react-nativ
 import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
-
+import ReportModal from '~/components/Modal/ReportModal';
 
 const App = () => {
   const [show, setShow] = useState(true);
-
+  const [modalVisibile, setModalVisible] = useState(false);
+  const closeModal = () => {
+    setModalVisible(false);
+  }
   return (
     <>
       {/* the home dashboard */}
@@ -153,7 +156,12 @@ const App = () => {
             </View>
             )}
           </View>
-
+          <ReportModal showModal={modalVisibile} closeModal={closeModal} isReport={false} />
+        <View>
+          <Pressable onPress={()=>setModalVisible(true)}>
+            <Text>Feedback</Text>
+          </Pressable>
+        </View>
 
         </ScrollView>
       </View>
