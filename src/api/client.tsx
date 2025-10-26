@@ -2,7 +2,7 @@ import axios from 'axios';
 
 
 const apiClient = axios.create({
-  baseURL: 'https://ad77c1b85fec.ngrok-free.app/api', // Need to replace with ngrok URL, every time it changes
+  baseURL: 'http://192.168.1.34:8000/api', // host ur laravel server using ur local ip address
   timeout: 10000, // 10-second timeout
 });
 

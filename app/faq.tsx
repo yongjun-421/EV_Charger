@@ -6,18 +6,18 @@ import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 import { MaterialIcons } from '@expo/vector-icons';
 
 const FAQ = () => {
-    // const [test, setTest] = useState(''); // Example state variable, can be removed if not needed
-    // useEffect(() => {
-    //     // Fetch FAQs from the API if needed
-    //     apiClient.get('/test')
-    //         .then(response => {
-    //             setTest(response.data.message); // Assuming the response contains the FAQs
-    //             // Handle the response data if needed  
-    //         })
-    //         .catch(error => {
-    //             console.error('Error fetching FAQs:', error);
-    //         });
-    // }, []);
+    const [test, setTest] = useState(''); // Example state variable, can be removed if not needed
+    useEffect(() => {
+        // Fetch FAQs from the API if needed
+        apiClient.get('/test')
+            .then(response => {
+                setTest(response.data.message); // Assuming the response contains the FAQs
+                // Handle the response data if needed  
+            })
+            .catch(error => {
+                console.error('Error fetching FAQs:', error);
+            });
+    }, []);
     // const [selectedFAQ, setSelectedFAQ] = useState(null);
     // const toggleFAQ = (id) => {
     //     if (selectedFAQ === id) {
@@ -55,11 +55,11 @@ const FAQ = () => {
 
     return (
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
-            {/* {test && (
+            {test && (
                 <View className='bg-[#F5F5F5] p-4 rounded-lg shadow-lg mb-4'>
                     <Text className='text-lg font-semibold'>Test Message:{test}</Text>
                 </View>
-            )} */}
+            )}
            
             <TextField onInput={setSearchQuery} searchIcon={true} className={''}/>
             <>

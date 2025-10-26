@@ -22,6 +22,7 @@
     "@react-native-vector-icons/material-icons": "^12.3.0",
     "@react-navigation/bottom-tabs": "^7.4.2",
     "@react-navigation/native": "^7.1.14",
+    "axios": "^1.12.2",
     "d3-shape": "^3.2.0",
     "expo": "^53.0.16",
     "expo-camera": "~16.1.11",
