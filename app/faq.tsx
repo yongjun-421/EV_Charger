@@ -8,14 +8,19 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 
 const FAQ = () => {
     const [faq, setFaq] = useState([]); 
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
     useEffect(() => {
+        setIsLoading(true);
         apiClient.get('/faq')
             .then(response => {
                 setFaq(response.data); // the response contains the FAQs json
+                setIsLoading(false);
             })
             .catch(error => {
-                console.error('Error fetching FAQs:', error);
-            });
+                setError(error);
+                setIsLoading(false);
+            })
     }, []);
 
     const [selectedFAQ, setSelectedFAQ] = useState([]);
@@ -43,10 +48,18 @@ const FAQ = () => {
         }
     }, [searchQuery, faq]);
 
-    if(faq.length === 0){
+    if(isLoading){
         return (
             <View className="flex-1 justify-center items-center">
                 <ActivityIndicator/>
+            </View>
+        );
+    }
+
+    if(error){
+        return (
+            <View className="flex-1 justify-center items-center">
+                <Text className="text-red-500">Error loading FAQs. Please try again later.</Text>
             </View>
         );
     }
