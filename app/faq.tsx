@@ -1,31 +1,23 @@
 import { useState, useEffect, use } from 'react';
-import { View, Pressable, Text, ScrollView } from 'react-native';
+import { View, Pressable, Text, ScrollView, ActivityIndicator } from 'react-native';
 import TextField from '~/components/TextField'; 
 import apiClient from '~/api/client';
 import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 import { MaterialIcons } from '@expo/vector-icons';
+import CircularProgress from 'react-native-circular-progress-indicator';
 
 const FAQ = () => {
-    const [test, setTest] = useState(''); // Example state variable, can be removed if not needed
+    const [faq, setFaq] = useState([]); 
     useEffect(() => {
-        // Fetch FAQs from the API if needed
-        apiClient.get('/test')
+        apiClient.get('/faq')
             .then(response => {
-                setTest(response.data.message); // Assuming the response contains the FAQs
-                // Handle the response data if needed  
+                setFaq(response.data); // the response contains the FAQs json
             })
             .catch(error => {
                 console.error('Error fetching FAQs:', error);
             });
     }, []);
-    // const [selectedFAQ, setSelectedFAQ] = useState(null);
-    // const toggleFAQ = (id) => {
-    //     if (selectedFAQ === id) {
-    //         setSelectedFAQ(null); // Close the currently open FAQ
-    //     } else {
-    //         setSelectedFAQ(id); // Open the new FAQ
-    //     }
-    // };
+
     const [selectedFAQ, setSelectedFAQ] = useState([]);
     const toggleFAQ = (id) => {
         setSelectedFAQ(prevOpenFAQs => {
@@ -37,31 +29,33 @@ const FAQ = () => {
         });
     };
 
-
     const [searchQuery, setSearchQuery] = useState('');
-    const [allItems, setAllItems] = useState(faqs);
     const [filteredItems, setFilteredItems] = useState([]);
+
     useEffect(() => {
         if (searchQuery) {
-            const filtered = allItems.filter(item =>
+            const filtered = faqs.filter(item =>
                 item.question.toLowerCase().includes(searchQuery.toLowerCase())
             );
             setFilteredItems(filtered);
         } else {
-            setFilteredItems(allItems); // If search is empty, show all items
+            setFilteredItems(faq); // If search is empty, show the full list
         }
-    }, [searchQuery, allItems]);
+    }, [searchQuery, faq]);
 
+    if(faq.length === 0){
+        return (
+            <View className="flex-1 justify-center items-center">
+                <ActivityIndicator/>
+            </View>
+        );
+    }
 
     return (
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
-            {test && (
-                <View className='bg-[#F5F5F5] p-4 rounded-lg shadow-lg mb-4'>
-                    <Text className='text-lg font-semibold'>Test Message:{test}</Text>
-                </View>
-            )}
            
             <TextField onInput={setSearchQuery} searchIcon={true} className={''}/>
+            {filteredItems.length != 0 ? (
             <>
                 {filteredItems.map((faq, i) => {
                     const isOpen = selectedFAQ.includes(faq.id);
@@ -86,6 +80,10 @@ const FAQ = () => {
                     );
                 })}
             </>
+                ) : (
+                    <Text className='text-center text-gray-500 mt-10'>No FAQs found matching your search.</Text>
+                )
+            }
         </ScrollView>
     );
 }
