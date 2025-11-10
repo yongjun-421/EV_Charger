@@ -176,7 +176,7 @@ export default function Map() {
           )}
 
           {/* MODIFIED: Map over the filteredStations state to display markers */}
-          {filteredStations.map(station => (
+          {stations.map(station => (
             <Marker
               key={station.id}
               coordinate={{ latitude: parseFloat(station.latitude), longitude: parseFloat(station.longitude) }}
@@ -200,7 +200,7 @@ export default function Map() {
           <BottomSheetView className='px-4 pt-2'>
             {selectedStation && (
               <>
-                <ChargingStation onPress={() => router.push({ pathname: "/station" })} station={selectedStation} />
+                <ChargingStation onPress={() => router.push({ pathname: "/station" ,params:{stationId:selectedStation.id}})} station={selectedStation} />
                 {/* <Text style={styles.bottomSheetTitle}>{selectedStation.title}</Text>
                 <Text style={styles.bottomSheetAddress}>{selectedStation.address}</Text>
                 <View style={styles.detailsContainer}>

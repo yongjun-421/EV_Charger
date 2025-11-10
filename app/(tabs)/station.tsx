@@ -1,15 +1,39 @@
-import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity} from 'react-native';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator} from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import Button from '../../src/components/Button';
 import { MaterialIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
 import { reviews } from '~/models/ReviewModel';
 import { bays } from '~/models/ChargerModel';
 import { stationInfo } from '~/models/StationInfo';
+import apiClient from '~/api/client';
 const screenWidth = Dimensions.get('window').width;
 
 const Station = () => {
+  const {stationId} = useLocalSearchParams();
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [stationData, setStationData] = useState(null);
+  
+  useEffect(() => {
+    if(!stationId) return;
+    setIsLoading(true);
+    const fetchStationData = async () => {
+      try {
+        const response = await apiClient.get(`/stations/${stationId}`);
+        setStationData(response.data);
+      } catch (e) {
+        console.error("Failed to fetch station data:", e);
+        setError('Failed to load station data. Please try again later.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStationData();
+  }, [stationId]);
+
   const [modalVisibile, setModalVisible] = useState(false);
   const closeModal = () => {
     setModalVisible(false);
@@ -19,6 +43,22 @@ const Station = () => {
   const toggleFavorite = () => {
     setIsFavorited(prev => !prev);
   };
+  if (isLoading) {
+    return (
+      <View className='flex-1 justify-center items-center'>
+        <ActivityIndicator size="large" />
+        <Text>Loading station data...</Text>
+      </View>
+    );
+  }
+
+  if(error) {
+    return (
+      <View className='flex-1 justify-center items-center'>
+        <Text>{error}</Text>
+      </View>
+    );
+  }
 
   return (
     <>
@@ -30,14 +70,32 @@ const Station = () => {
                 <MaterialIcons name="arrow-back" size={24} color="#F5F5F5" className="absolute top-2 left-2 z-10" />
               </View>
             </TouchableOpacity>
-            <Image source={{ uri: stationInfo.image }}
+            <Image source={{ uri: stationData.picture }}
               className='w-full h-52'
               style={{ width: screenWidth, height: 200 }} />
           </View>
           <View className='flex-1 mx-4 mt-4'>
             <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300 '>
-              <Text className='font-semibold text-2xl '>{stationInfo.name}</Text>
-              <Text className='mb-2'>{stationInfo.address}</Text>
+              <Text className='font-semibold text-2xl '>{stationData.name}</Text>
+              <View className="flex-row p-2">
+                {/* Left section */}
+                <View className="w-1/2 items-center justify-center">
+                  <Text className="text-gray-600 text-sm font-medium">Operator</Text>
+                  <Text className="text-base font-semibold text-black mt-1">
+                    {stationData.operator}
+                  </Text>
+                </View>
+
+                {/* Right section */}
+                <View className="w-1/2 items-center justify-center">
+                  <Text className="text-gray-600 text-sm font-medium">Operating Hours</Text>
+                  <Text className="text-base font-semibold text-black mt-1">
+                    {stationData.opening_hours}
+                  </Text>
+                </View>
+              </View>
+
+              <Text className='mb-2'>{stationData.address}</Text>
               <View className='flex flex-row justify-between mx-10 mt-auto'>
                 <TouchableOpacity>
                   <MaterialIcons name="navigation" size={34} color="#4CAF50" />
@@ -57,7 +115,7 @@ const Station = () => {
 
 
             <View className='mb-2'><Text className='text-2xl font-semibold'>Connector</Text></View>
-            {bays.map((bay, i) => (
+            {stationData.chargers.map((bay, i) => (
               <View key={`charger-${i}`} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
                 <View className='flex flex-row '>
                   <View className='w-[13%] flex justify-center '>
@@ -65,7 +123,7 @@ const Station = () => {
                   </View>
                   <View className='w-[87%] flex flex-col '>
                     <View className='flex flex-row justify-between '>
-                      <Text className='font-semibold'>{bay.type}</Text>
+                      <Text className='font-semibold'>{bay.connector_type}</Text>
                       <Text className={`ml-auto font-semibold
                           ${bay.status === 'Available' ? 'text-[#4CAF50]'
                           : bay.status === 'Occupied' ? 'text-[#FFB300]' : 'text-[#F44336]'}`}>
@@ -74,11 +132,12 @@ const Station = () => {
                     </View>
                     <View className='flex flex-row justify-between'>
                       <Text>Bay {i + 1}</Text>
-                      <Text>{bay.watt} max</Text>
+                      <Text>{bay.power_output}W | RM {bay.fee} per kWh</Text>
                     </View>
                   </View>
                 </View>
               </View>
+              
             ))}
           </View>
           <View className='mx-4'><Text className='text-2xl font-semibold'>Review</Text></View>
@@ -128,4 +187,53 @@ const Station = () => {
 
 
 export default Station;
+//alternative 1
+{/* <View key={`charger-${i}`} className="w-full bg-[#F5F5F5] rounded-2xl shadow-lg p-4 mb-4 border border-gray-300">
+  <View className="flex-row justify-between items-center mb-2">
+    <View className="flex-row items-center">
+      <MaterialIcons name="cable" size={28} color="#000" />
+      <Text className="ml-2 font-semibold text-base">{bay.connector_type}</Text>
+    </View>
+    <Text
+      className={`font-semibold text-base ${
+        bay.status === 'Available'
+          ? 'text-[#4CAF50]'
+          : bay.status === 'Occupied'
+          ? 'text-[#FFB300]'
+          : 'text-[#F44336]'
+      }`}
+    >
+      {bay.status}
+    </Text>
+  </View>
 
+  <View className="border-t border-gray-300 my-2" />
+
+  <View className="flex-row justify-between">
+    <Text className="text-gray-700">Bay {i + 1}</Text>
+    <Text className="text-gray-700">{bay.power_output}W | RM {bay.fee} per kWh</Text>
+  </View>
+</View> */}
+
+//alternative 2
+{/* <View key={`charger-${i}`} className="w-full flex-row bg-[#F5F5F5] rounded-2xl shadow-lg p-4 mb-4 border border-gray-300">
+  <View className="w-[20%] items-center justify-center">
+    <MaterialIcons name="cable" size={36} color="#000" />
+  </View>
+  <View className="flex-1 flex-col justify-center">
+    <Text className="font-semibold text-base">{bay.connector_type}</Text>
+    <Text
+      className={`font-semibold ${
+        bay.status === 'Available'
+          ? 'text-[#4CAF50]'
+          : bay.status === 'Occupied'
+          ? 'text-[#FFB300]'
+          : 'text-[#F44336]'
+      }`}
+    >
+      {bay.status}
+    </Text>
+    <Text className="text-gray-700 mt-1">Bay {i + 1}</Text>
+    <Text className="text-gray-700">{bay.power_output}W | RM {bay.fee} per kWh</Text>
+  </View>
+</View> */}
