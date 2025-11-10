@@ -8,7 +8,7 @@ const Map = () => {
         <>
             <SafeAreaView className="flex-1">
                 <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ minHeight: screenHeight }} >
-                    <ChargingStation onPress={() => router.push({ pathname: "/station" })}/>
+                    {/* <ChargingStation onPress={() => router.push({ pathname: "/station" })}/> */}
                 </ScrollView>
             </SafeAreaView>
         </>
