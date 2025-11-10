@@ -90,7 +90,7 @@ const Station = () => {
                 <View className="w-1/2 items-center justify-center">
                   <Text className="text-gray-600 text-sm font-medium">Operating Hours</Text>
                   <Text className="text-base font-semibold text-black mt-1">
-                    {stationData.opening_hours}
+                    {stationData.operating_hours}
                   </Text>
                 </View>
               </View>
