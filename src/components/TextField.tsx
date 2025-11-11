@@ -2,18 +2,9 @@ import React, { useState } from 'react';
 import { View, TextInput, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
-const TextField = ({ onInput, placeholder="Search", searchIcon = false, className }) => {
-    const [query, setQuery] = useState('');
-
-    const handleTextChange = (text) => {
-        setQuery(text);
-        if (onInput) {
-            onInput(text); // Pass the current query to the parent component
-        }
-    };
+const TextField = ({ value = "", onInput, placeholder="Search", searchIcon = false, className }) => {
 
     const handleClear = () => {
-        setQuery('');
         if (onInput) {
             onInput(''); // Also notify the parent that the search is cleared
         }
@@ -30,14 +21,11 @@ const TextField = ({ onInput, placeholder="Search", searchIcon = false, classNam
                 className="flex-1 text-sm text-gray-800 ml-1"
                 placeholder={placeholder}
                 placeholderTextColor="#9CA3AF"
-                value={query}
-                onChangeText={handleTextChange}
-                // Optional: style changes on focus
-                // onFocus={() => ...}
-                // onBlur={() => ...}
+                value={value}
+                onChangeText={onInput}
             />
 
-            {query.length > 0 && (
+            {value.length > 0 && (
                 <Pressable onPress={handleClear}>
                     <MaterialIcons name="cancel" size={22} color="#9CA3AF" className='mr-1'/>
                 </Pressable>

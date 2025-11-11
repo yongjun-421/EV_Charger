@@ -1,16 +1,18 @@
-import {ScrollView, View, Text, ActivityIndicator} from 'react-native';
-import { useState, useEffect } from 'react';
+import {ScrollView, View, Text, ActivityIndicator, Pressable} from 'react-native';
+import { useState, useEffect, use } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import TextField from '~/components/TextField';
 import ChargingStation from '~/components/ChargingStation';
 import apiClient from '~/api/client';
 import { router } from 'expo-router';
+import { getData, storeData, removeData } from '~/utils/storage';
 
 const Search = () => {
   const [searchText, setSearchText] = useState('');
   const [recentSearches, setRecentSearches] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     const fetchSearchResults = async () => {
       try {
@@ -29,6 +31,32 @@ const Search = () => {
       setSearchResults([]);
     }
   }, [searchText]);
+
+  const saveRecentSearch = async (text) => {
+    await storeData('recentSearches', [...recentSearches, text]);
+  };
+
+  const loadRecentSearches = async () => {
+    const searches = await getData('recentSearches');
+    if (searches) {
+      setRecentSearches(searches);
+      }
+  };
+
+  useEffect(() => {
+    loadRecentSearches();
+  }, []);
+
+  const handleNav = (id) => {
+    saveRecentSearch(searchText);
+    loadRecentSearches();
+    router.push({ pathname: "/station" ,params:{stationId:id}});
+  };
+
+  const handleClear = () => {
+    removeData('recentSearches');
+    setRecentSearches([]);
+  }
   
   return (
     <ScrollView className="flex-1 bg-gray-100 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}>
@@ -38,13 +66,27 @@ const Search = () => {
           placeholder="Search for charging stations"
           searchIcon={true}
           className="mb-4"
+          value={searchText}
         />
-        <Text className="text-lg font-semibold mb-4 text-[#777777]">Recent searches</Text>
-        <View className='flex-row items-center'>
-            <MaterialIcons name='history' size={22} color='#212121' className='mr-2' />
-            <Text className="text-sm text-[#212121] mr-2">{searchText}</Text>
-        </View>
-        <View className='h-0.5 w-full bg-gray-300 my-2'></View>
+        {recentSearches.length > 0 &&
+        <>
+          <View className='flex flex-row justify-between'>
+            <Text className="text-lg font-semibold mb-4 text-[#777777]">Recent searches</Text>
+            <Pressable onPress={() => handleClear()}>
+              <Text className="text-lg font-semibold mb-4 text-[#C70000]">Clear</Text>
+            </Pressable>
+          </View>
+          {recentSearches.slice(-5).reverse().map((search, index) => (
+            <Pressable key={index} onPress={() => setSearchText(search)}>
+              <View className='flex-row items-center'>
+                  <MaterialIcons name='history' size={22} color='#212121' className='mr-2' />
+                  <Text className="text-sm text-[#212121] mr-2">{search}</Text>
+              </View>
+            </Pressable>
+          ))}
+          <View className='h-0.5 w-full bg-gray-300 my-2'></View>
+        </>
+        }
         <Text className="text-lg font-semibold mb-4 text-[#777777]">Search result(s)</Text>
         <View className="flex-1">
         {loading ? (
@@ -53,8 +95,7 @@ const Search = () => {
           </View>
         ) : searchResults.length > 0 ? (
           searchResults.map((station) => (
-          <ChargingStation key={station.id} onPress={() => 
-            router.push({ pathname: "/station" ,params:{stationId:station.id}})} station={station}/>
+          <ChargingStation key={station.id} onPress={() => handleNav(station.id)} station={station}/>
           ))
         )
         : searchResults.length === 0 && searchText.length > 2 ? (
