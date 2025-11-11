@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import ChargingStation from '~/components/ChargingStation';
 import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
+
 // Define a default location to use when permission is denied.
 const DEFAULT_LOCATION = {
   latitude: 3.1390,  // Centered around Kuala Lumpur
@@ -17,56 +18,21 @@ const DEFAULT_LOCATION = {
   longitudeDelta: 0.0421,
 };
 
-// const chargingStations = [
-//   {
-//     id: '1',
-//     coordinate: { latitude: 3.1585, longitude: 101.7121 },
-//     title: "Suria KLCC Charging Station",
-//     address: "Suria KLCC, Kuala Lumpur City Centre, 50088 Kuala Lumpur",
-//     power: "22kW",
-//     connectorType: "Type 2"
-//   },
-//   {
-//     id: '2',
-//     coordinate: { latitude: 3.1498, longitude: 101.6932 },
-//     title: "Pavilion Kuala Lumpur",
-//     address: "168, Bukit Bintang St, Bukit Bintang, 55100 Kuala Lumpur",
-//     power: "11kW",
-//     connectorType: "Type 2"
-//   },
-//   {
-//     id: '3',
-//     coordinate: { latitude: 3.1320, longitude: 101.6839 },
-//     title: "Mid Valley Megamall",
-//     address: "Lingkaran Syed Putra, Mid Valley City, 59200 Kuala Lumpur",
-//     power: "22kW",
-//     connectorType: "CCS/SAE"
-//   },
-//   {
-//     id: '4',
-//     coordinate: { latitude: 3.203692, longitude: 101.722439 },
-//     title: "TAR UMT Kuala Lumpur",
-//     address: "Jalan Genting Kelang, Setapak, 53300 Kuala Lumpur",
-//     power: "7kW",
-//     connectorType: "Type 2"
-//   }
-// ];
-
-
 export default function Map() {
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [locationData, setLocationData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchText, setSearchText] = useState('');
+
   const [selectedStation, setSelectedStation] = useState(null);
-  const [showFilter, setShowFilter] = useState(false);
-  const [filteredStations, setFilteredStations] = useState(stations);
-  const [sliderValue, setSliderValue] = useState(0)
   const bottomSheetRef = useRef(null);
   const snapPoints = useMemo(() => ['40%'], []);
 
+  const [searchText, setSearchText] = useState('');
+  // const [showFilter, setShowFilter] = useState(false);
+  // const [filteredStations, setFilteredStations] = useState(stations);
+  // const [sliderValue, setSliderValue] = useState(0);
 
   useEffect(() => {
     const getLocation = async () => {
@@ -106,21 +72,21 @@ export default function Map() {
     fetchStations();
   }, []);
 
-  // NEW useEffect: This hook runs whenever the searchText changes.
-  useEffect(() => {
-    if (searchText === '') {
-      // If the search bar is empty, show all stations
-      setFilteredStations(stations);
-    } else {
-      // Otherwise, filter the stations based on the search text
-      const filtered = stations.filter(station =>
-        // Check if the station's title or address includes the search text (case-insensitive)
-        station.title.toLowerCase().includes(searchText.toLowerCase()) ||
-        station.address.toLowerCase().includes(searchText.toLowerCase())
-      );
-      setFilteredStations(filtered);
-    }
-  }, [searchText]);
+  // // NEW useEffect: This hook runs whenever the searchText changes.
+  // useEffect(() => {
+  //   if (searchText === '') {
+  //     // If the search bar is empty, show all stations
+  //     setFilteredStations(stations);
+  //   } else {
+  //     // Otherwise, filter the stations based on the search text
+  //     const filtered = stations.filter(station =>
+  //       // Check if the station's title or address includes the search text (case-insensitive)
+  //       station.title.toLowerCase().includes(searchText.toLowerCase()) ||
+  //       station.address.toLowerCase().includes(searchText.toLowerCase())
+  //     );
+  //     setFilteredStations(filtered);
+  //   }
+  // }, [searchText]);
 
   const handleMarkerPress = (station) => {
     setSelectedStation(station);
