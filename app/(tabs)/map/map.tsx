@@ -5,7 +5,7 @@ import * as Location from 'expo-location';
 import TextField from '~/components/TextField';
 import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import ChargingStation from '~/components/ChargingStation';
 import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
@@ -34,6 +34,14 @@ export default function Map() {
   // const [filteredStations, setFilteredStations] = useState(stations);
   // const [sliderValue, setSliderValue] = useState(0);
 
+  const params = useLocalSearchParams();
+
+  // Parse and provide default values
+  const availabilityFilter = params.availability === 'true';
+  const powerOutputFilter = parseInt(params.power_output ?? '100', 10);
+  const connectorTypeFilter = params.connectorType ?? 'All';
+  const starRatingFilter = parseInt(params.starRating ?? '0', 10);
+
   useEffect(() => {
     const getLocation = async () => {
       try {
@@ -58,9 +66,28 @@ export default function Map() {
   // useEffect hook to fetch data when the component mounts
   useEffect(() => {
     const fetchStations = async () => {
+      setLoading(true);
+      setError(null);
+
       try {
-        const response = await apiClient.get('/stations');
-        setStations(response.data); 
+        // Create a query parameter object to build the request URL
+        const queryParams = new URLSearchParams();
+
+        queryParams.append('availability', availabilityFilter);
+
+        queryParams.append('power_output_range', powerOutputFilter);
+        
+        if (connectorTypeFilter !== 'All') {
+          queryParams.append('connector_type', connectorTypeFilter);
+        }
+
+        if (starRatingFilter > 0) {
+          queryParams.append('rating', starRatingFilter);
+        }
+
+        const response = await apiClient.get(`/stations?${queryParams.toString()}`);
+        console.log("API Request URL:", `/stations?${queryParams.toString()}`);
+        setStations(response.data);
       } catch (e) {
         console.error("Failed to fetch stations:", e);
         setError('Failed to load charging stations. Please try again later.');
@@ -70,23 +97,7 @@ export default function Map() {
     };
 
     fetchStations();
-  }, []);
-
-  // // NEW useEffect: This hook runs whenever the searchText changes.
-  // useEffect(() => {
-  //   if (searchText === '') {
-  //     // If the search bar is empty, show all stations
-  //     setFilteredStations(stations);
-  //   } else {
-  //     // Otherwise, filter the stations based on the search text
-  //     const filtered = stations.filter(station =>
-  //       // Check if the station's title or address includes the search text (case-insensitive)
-  //       station.title.toLowerCase().includes(searchText.toLowerCase()) ||
-  //       station.address.toLowerCase().includes(searchText.toLowerCase())
-  //     );
-  //     setFilteredStations(filtered);
-  //   }
-  // }, [searchText]);
+  }, [availabilityFilter, powerOutputFilter, connectorTypeFilter, starRatingFilter]);
 
   const handleMarkerPress = (station) => {
     setSelectedStation(station);

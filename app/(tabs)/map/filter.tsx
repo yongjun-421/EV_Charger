@@ -7,12 +7,30 @@ import Button from '~/components/Button';
 
 
 const Filter = () => {
-    const [value, onValueChange] = useState(false);
-    const [sliderValue, setSliderValue] = useState(50);
+    const [availability, onAvailabilityChange] = useState(false);
+    const [power_output, setPowerOutput] = useState(100);
     const connectorTypes = ['All', 'Type 2', 'CCS', 'CHAdeMO'];
     const [connectorFilter, setConnectorFilter] = useState('All');
     const starRatings = [0,1,2,3,4,5];
     const [starFilter, setStarFilter] = useState(0);
+
+    const handleReset = () => {
+        onAvailabilityChange(false);
+        setPowerOutput(100);
+        setConnectorFilter('All');
+        setStarFilter(0);
+    }
+    const handleApply = () => {
+        router.push({
+            pathname: "/map/map",
+            params: {
+                availability: availability,
+                power_output: power_output,
+                connectorType: connectorFilter,
+                starRating: starFilter
+            }
+        });
+    }
     return (
         <View className='mt-14 flex-1 bg-gray-100 p-4'>
             <Text className="text-2xl font-semibold text-gray-700 mb-4">Filtering Options</Text>
@@ -20,10 +38,10 @@ const Filter = () => {
                 <View className='flex-row justify-between items-center'>
                 <Text className='text-lg font-semibold text-[#212121]'>Show Available Charger</Text>
                             <Switch
-                                value={value}
-                                onValueChange={onValueChange}
+                                value={availability}
+                                onValueChange={onAvailabilityChange}
                                 trackColor={{ false: '#767577', true: '#4CAF50' }}
-                                thumbColor={value ? '#f4f3f4' : '#f4f3f4'}
+                                thumbColor={availability ? '#f4f3f4' : '#f4f3f4'}
                                 ios_backgroundColor="#3e3e3e"
                             />
                 </View>
@@ -32,15 +50,15 @@ const Filter = () => {
             <View className="mb-6">
                 <View className="flex-row justify-between items-center mb-1">
                     <Text className="text-lg font-semibold text-gray-700">Charger Output</Text>
-                    <Text className="font-bold text-green-600">{sliderValue} kW</Text>
+                    <Text className="font-bold text-green-600">{power_output} kW</Text>
                 </View>
                 <Slider
                     style={{ width: '100%', height: 40 }}
                     minimumValue={7}
                     maximumValue={200}
                     step={1}
-                    value={sliderValue}
-                    onValueChange={setSliderValue}
+                    value={power_output}
+                    onValueChange={setPowerOutput}
                     minimumTrackTintColor="#4CAF50" // A nice green
                     maximumTrackTintColor="#D9D9D9"
                     thumbTintColor="#4CAF50"
@@ -86,8 +104,8 @@ const Filter = () => {
                 </View>
             </View>
             <View className='flex-row justify-between mt-10'>
-                <Button title={"Reset"} onPress={()=>router.push({pathname : "/map/map"})} className='rounded-lg bg-gray-300 w-[48%]'/>
-                <Button title={"Apply"} onPress={()=>router.push({pathname : "/map/map"})} className='rounded-lg bg-[#4CAF50] w-[48%]'/>
+                <Button title={"Reset"} onPress={()=>handleReset()} className='rounded-lg bg-gray-300 w-[48%]'/>
+                <Button title={"Apply"} onPress={()=>handleApply()} className='rounded-lg bg-[#4CAF50] w-[48%]'/>
             </View>
         </View>
     );
