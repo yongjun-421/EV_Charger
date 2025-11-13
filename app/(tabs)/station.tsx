@@ -15,34 +15,71 @@ const Station = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stationData, setStationData] = useState(null);
-  
+  const [bookmarked, setBookmarked] = useState(null);
+  const isCurrentlyBookmarked = bookmarked !== null;
+
   useEffect(() => {
     if(!stationId) return;
-    setIsLoading(true);
-    const fetchStationData = async () => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+
       try {
-        const response = await apiClient.get(`/stations/${stationId}`);
-        setStationData(response.data);
+        const [stationResponse, bookmarkResponse] = await Promise.all([
+          apiClient.get(`/stations/${stationId}`),
+          apiClient.get(`/bookmarks/1/${stationId}`)
+            .catch(error => {
+              if (error.response && error.response.status === 404) {
+                return { data: null };
+              }
+              throw error;
+            })
+        ]);
+
+        setStationData(stationResponse.data);
+        setBookmarked(bookmarkResponse.data);
+
       } catch (e) {
-        console.error("Failed to fetch station data:", e);
-        setError('Failed to load station data. Please try again later.');
+        console.error("Failed to fetch initial data:", e);
+        setError("Failed to load station data.");
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchStationData();
+    fetchData();
   }, [stationId]);
+
+  const handleToggleBookmark = () => {
+    if (isCurrentlyBookmarked) {
+      // --- REMOVE BOOKMARK ---
+      apiClient.delete(`/bookmarks/${bookmarked.id}`)
+        .then(() => {
+          setBookmarked(null); 
+        })
+        .catch((e) => {
+          console.error("Failed to remove bookmark:", e);
+        });
+    } else {
+      // --- ADD BOOKMARK ---
+      // To be replaced with actual member_id when authentication is implemented
+      apiClient.post(`/bookmarks`, {
+        member_id: 1, 
+        station_id: stationId
+      }).then((response) => {
+          setBookmarked(response.data);
+        })
+        .catch((e) => {
+          console.error("Failed to add bookmark:", e);
+        }); 
+    }
+  };
 
   const [modalVisibile, setModalVisible] = useState(false);
   const closeModal = () => {
     setModalVisible(false);
   }
 
-  const [isFavorited, setIsFavorited] = useState(false);
-  const toggleFavorite = () => {
-    setIsFavorited(prev => !prev);
-  };
   if (isLoading) {
     return (
       <View className='flex-1 justify-center items-center'>
@@ -103,9 +140,9 @@ const Station = () => {
                 <TouchableOpacity onPress={() => router.push({ pathname: "/../reservation/reservation" })}>
                   <MaterialIcons name="edit-calendar" size={34} color="#4CAF50" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={toggleFavorite}>
+                <TouchableOpacity onPress={() => handleToggleBookmark()}>
                   <MaterialIcons
-                    name={isFavorited ? "favorite" : "favorite-border"}
+                    name={isCurrentlyBookmarked ? "favorite" : "favorite-border"}
                     size={34}
                     color="#4CAF50"
                   />
