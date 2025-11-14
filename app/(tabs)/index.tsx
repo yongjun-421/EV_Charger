@@ -1,16 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
+import apiClient from '~/api/client';
+import { useIsFocused } from '@react-navigation/native';
 
 const App = () => {
+  const isFocused = useIsFocused();
   const [show, setShow] = useState(true);
   const [modalVisibile, setModalVisible] = useState(false);
-  const closeModal = () => {
+  const [bookmarks, setBookmarks] = useState([]);
+
+  useEffect(() => {
+    const fetchFavorites = async () => {
+      try {
+        const response = await apiClient.get(`/bookmarks/${1}`);
+        setBookmarks(response.data);
+      } catch (error) {
+        console.error("Error fetching favorites:", error);
+      }
+    };
+
+    fetchFavorites();
+  }, [isFocused]);
+
+  const submit = (data) => {
+    submitFeedback(data.selectedOption, data.description);
     setModalVisible(false);
   }
+
+  const submitFeedback = (reason, description) => {
+    const feedbackData = {
+      member_id: 1,
+      reason: reason,
+      description: description 
+    };
+    console.log("Feedback:", feedbackData);
+    apiClient.post('/feedbacks', feedbackData)
+      .then((response) => {
+        console.log("Report submitted successfully:", response.data);
+      })
+      .catch((error) => {
+        if (error.response) {
+          console.error("Failed to submit report. Server responded with:", error.response.data);
+        } else {
+          console.error("Failed to submit report:", error.message);
+        }
+      });
+  }
+
+
+
   return (
     <>
       {/* the home dashboard */}
@@ -45,23 +87,24 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-            {show ? (
-
-            <Pressable onPress={() => router.push({ pathname: "/station" })}>
-              <View className='shadow-lg rounded-lg mb-2'>
-                <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between items-center'>
-                  <Text className='font-semibold'>TARUMT Parking Lot</Text>
-                  <View className='flex-row items-center'>
-                    <MaterialIcons name="star" size={22} color="#FFB300" />
-                    <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+            {bookmarks ? (
+              bookmarks.map((bookmark) => (
+                <Pressable onPress={() => router.push({ pathname: "/station", params:{stationId:bookmark.station.id}})} key={bookmark.id}>
+                  <View className='shadow-lg rounded-lg mb-2'>
+                    <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between items-center'>
+                      <Text className='font-semibold'>{bookmark.station.name}</Text>
+                      <View className='flex-row items-center'>
+                        <MaterialIcons name="star" size={22} color="#FFB300" />
+                        <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                      </View>
+                    </View>
+                    <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
+                      <Text>Type 2 (cable)</Text>
+                      <Text>{bookmark.station.available_chargers_count} / {bookmark.station.chargers.length}</Text>
+                    </View>
                   </View>
-                </View>
-                <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
-                  <Text>Type 2 (cable)</Text>
-                  <Text>1/3</Text>
-                </View>
-              </View>
-            </Pressable>
+                </Pressable>
+              ))
             ) : (
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No favorites added yet.</Text>
@@ -156,7 +199,7 @@ const App = () => {
             </View>
             )}
           </View>
-          <ReportModal showModal={modalVisibile} closeModal={closeModal} isReport={false} />
+          <ReportModal showModal={modalVisibile} closeModal={submit} isReport={false} />
         <View>
           <Pressable onPress={()=>setModalVisible(true)}>
             <Text>Feedback</Text>

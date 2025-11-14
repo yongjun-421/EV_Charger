@@ -12,7 +12,6 @@ const Map = () => {
             try {
                 const response = await apiClient.get(`/bookmarks/${1}`);
                 setBookmarks(response.data);
-                console.log("Favorite stations fetched:", response.data);
             } catch (error) {
                 console.error("Error fetching favorite stations:", error);
             } 

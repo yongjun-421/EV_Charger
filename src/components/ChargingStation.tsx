@@ -25,7 +25,7 @@ const ChargingStation = ({onPress, station}) => {
                 </View>
                 <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
                     <Text>Type 2 (cable)</Text>
-                    <Text>1/3</Text>
+                    <Text>{station.available_chargers_count} / {station.chargers.length}</Text>
                 </View>
             </View>
         </Pressable>);

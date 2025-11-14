@@ -76,9 +76,38 @@ const Station = () => {
   };
 
   const [modalVisibile, setModalVisible] = useState(false);
-  const closeModal = () => {
+
+  const submit = (data) => {
+    reportStationIssue(data.selectedOption, data.description);
+
     setModalVisible(false);
   }
+
+  const reportStationIssue = (reason, description) => {
+    const reportData = {
+      member_id: 1,
+      station_id: stationId,
+      reason: reason,
+      description: description 
+    };
+
+    console.log("Submitting report with data:", reportData); // Critical for debugging
+
+    apiClient.post('/reports', reportData)
+      .then((response) => {
+        console.log("Report submitted successfully:", response.data);
+        // Optional: Show a success message to the user
+      })
+      .catch((error) => {
+        // This will now give you a much more accurate error message
+        if (error.response) {
+          console.error("Failed to submit report. Server responded with:", error.response.data);
+        } else {
+          console.error("Failed to submit report:", error.message);
+        }
+      });
+  }
+
 
   if (isLoading) {
     return (
@@ -209,7 +238,7 @@ const Station = () => {
             ))}
           </ScrollView>
           <View className='mx-4 mb-4'>
-            <ReportModal showModal={modalVisibile} closeModal={closeModal} />
+            <ReportModal showModal={modalVisibile} closeModal={submit} />
 
             <View className='w-full flex-row justify-center gap-4'>
               <Button title="Report a Problem" onPress={() => setModalVisible(true)} className='w-[48%] rounded-lg bg-[#FFB300]' />

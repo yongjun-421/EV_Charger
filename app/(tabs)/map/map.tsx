@@ -86,7 +86,7 @@ export default function Map() {
         }
 
         const response = await apiClient.get(`/stations?${queryParams.toString()}`);
-        console.log("API Request URL:", `/stations?${queryParams.toString()}`);
+        // console.log("API Request URL:", `/stations?${queryParams.toString()}`);
         setStations(response.data);
       } catch (e) {
         console.error("Failed to fetch stations:", e);

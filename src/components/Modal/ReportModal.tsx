@@ -39,6 +39,12 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
     const color = isReport ? "bg-[#FFB300]" : "bg-[#4CAF50]";
     const data = isReport ? placeholder.map((item, index) => ({ label: item, value: index.toString() })) :
         feedbackPlaceholder.map((item, index) => ({ label: item, value: index.toString() }));
+
+    const handleSubmit = () => {
+        closeModal({ selectedOption, description } );
+        setDescription('');
+        setSelectedOption(null);
+    }
     return (
         <Modal
             animationType="slide"
@@ -53,7 +59,7 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
                         </Pressable>
                     </View>
                     <Text className='font-semibold mb-2 text-xl'>{text}</Text>
-                    <Dropdown data={data}/>
+                    <Dropdown data={data} setSelectedOption={setSelectedOption}/>
                     <Text className='font-semibold mb-2 text-xl mt-4'>Description (Optional)</Text>
                     <TextInput
                         editable
@@ -65,7 +71,7 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
                         className='mb-2 border rounded-lg border-black/30 h-32'
                     />
                     <View className='flex justify-center items-center'>
-                        <Button title="Report" onPress={() => closeModal()} className={`w-[48%] rounded-lg ${color}`} />
+                        <Button title="Report" onPress={() => handleSubmit()} className={`w-[48%] rounded-lg ${color}`} />
                     </View>
                 </View>
             </View>
