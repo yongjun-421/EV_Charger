@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, Switch, ScrollView } from 'react-native';
+import { View, Text, Switch, ScrollView, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import apiClient from '~/api/client';
+import { registerForPushNotificationsAsync } from '~/services/notificationService';
 
 const SettingsRow = ({ label, value, onValueChange, icon, iconBgColor }) => {
     const iconContainerStyle = `w-8 h-8 rounded-lg items-center justify-center mr-4`;
@@ -42,8 +44,37 @@ const NotificationSettings = () => {
         setSettings(prev => ({ ...prev, allowAll: value }));
     };
 
+    const test = () => {
+        registerForPushNotificationsAsync().then(token => {
+            apiClient.post('/store-device-token', {
+                member_id: 1,
+                device_token: token,
+            })
+                .then(() => {
+                    console.log('Push notification token registered successfully!');
+                })
+                .catch(() => {
+                    console.log('Failed to register push notification token.');
+                });
+        });
+    };
+
+    const testNoti = () => {
+        apiClient.post('/send-push-notification').then(() => {
+            console.log('Test notification sent successfully!');
+        }).catch(() => {
+            console.log('Failed to send test notification.');
+        });
+    }
     return (
         <ScrollView className="flex-1 bg-gray-100 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100, }}>
+            <Pressable onPress={test} className="mb-6 bg-blue-500 rounded-lg p-4 items-center">
+                <Text className="text-white font-semibold">Test Push Notification Registration</Text>
+            </Pressable>
+
+            <Pressable onPress={testNoti} className="mb-6 bg-green-500 rounded-lg p-4 items-center">
+                <Text className="text-white font-semibold">Send Test Notification</Text>
+            </Pressable>
             <View className="mb-4">
                 <SettingsRow
                     label="Allow Notifications"

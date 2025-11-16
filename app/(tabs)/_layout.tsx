@@ -1,9 +1,46 @@
 import { Tabs, router } from 'expo-router';
 import BottomNavBar from '../../src/components/BottomNavBar';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, Platform } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useEffect } from 'react';
+import apiClient from '~/api/client';
+import { registerForPushNotificationsAsync } from '~/services/notificationService';
+import * as Notifications from 'expo-notifications';
+
+import "../../src/services/notificationsSetup";
 
 const TabsLayout = () => {
+  useEffect(() => {
+    async function initPush() {
+      // Android notification channel
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync("default", {
+          name: "Default",
+          importance: Notifications.AndroidImportance.MAX,
+        });
+      }
+
+      // Register token
+      const token = await registerForPushNotificationsAsync();
+      if (token) {
+        await apiClient.post('/store-device-token', {
+          member_id: 1,
+          device_token: token,
+        });
+      }
+
+      // Foreground listener
+      const subscription = Notifications.addNotificationReceivedListener(notification => {
+        console.log('Received notification in foreground:', notification);
+        // Optionally: show an in-app alert or banner
+      });
+
+      return () => subscription.remove(); // cleanup
+    }
+
+    initPush();
+  }, []);
+
     return (
         <Tabs
             tabBar={(props) => <BottomNavBar {...props} />}

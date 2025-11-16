@@ -30,10 +30,6 @@ export default function Map() {
   const snapPoints = useMemo(() => ['40%'], []);
 
   const [searchText, setSearchText] = useState('');
-  // const [showFilter, setShowFilter] = useState(false);
-  // const [filteredStations, setFilteredStations] = useState(stations);
-  // const [sliderValue, setSliderValue] = useState(0);
-
   const params = useLocalSearchParams();
 
   // Parse and provide default values
@@ -178,12 +174,6 @@ export default function Map() {
             {selectedStation && (
               <>
                 <ChargingStation onPress={() => router.push({ pathname: "/station" ,params:{stationId:selectedStation.id}})} station={selectedStation} />
-                {/* <Text style={styles.bottomSheetTitle}>{selectedStation.title}</Text>
-                <Text style={styles.bottomSheetAddress}>{selectedStation.address}</Text>
-                <View style={styles.detailsContainer}>
-                  <Text>Power: {selectedStation.power}</Text>
-                  <Text>Connector: {selectedStation.connectorType}</Text>
-                </View> */}
               </>
             )}
             

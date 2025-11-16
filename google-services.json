@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "255748588396",
+    "project_id": "evcharger-1531c",
+    "storage_bucket": "evcharger-1531c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:255748588396:android:8ea23dffd938dd5e226949",
+        "android_client_info": {
+          "package_name": "com.tarumt.evcharger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWK7epa3G1EBigxMuFWMs68ROJt0oaAUM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

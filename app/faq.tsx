@@ -12,7 +12,7 @@ const FAQ = () => {
     const [error, setError] = useState(null);
     useEffect(() => {
         setIsLoading(true);
-        apiClient.get('/faq')
+        apiClient.get('/faqs')
             .then(response => {
                 setFaq(response.data); // the response contains the FAQs json
                 setIsLoading(false);
