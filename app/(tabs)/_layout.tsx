@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import apiClient from '~/api/client';
 import { registerForPushNotificationsAsync } from '~/services/notificationService';
 import * as Notifications from 'expo-notifications';
-
+import { getData, storeData, removeData } from '~/utils/storage';
 import "../../src/services/notificationsSetup";
 
 const TabsLayout = () => {
@@ -22,11 +22,20 @@ const TabsLayout = () => {
 
       // Register token
       const token = await registerForPushNotificationsAsync();
-      if (token) {
+      const storedToken = await getData('device_token');
+      if (token && token !== storedToken) {
+        
         await apiClient.post('/store-device-token', {
           member_id: 1,
           device_token: token,
+        }).then(() => {
+          storeData('device_token', token);
+          console.log('Push notification token registered successfully!');
+        }).catch(() => {
+          console.log('Failed to register push notification token.');
         });
+      }else{
+        console.log("Token is up to date. No server call needed.");
       }
 
       // Foreground listener
@@ -35,7 +44,7 @@ const TabsLayout = () => {
         // Optionally: show an in-app alert or banner
       });
 
-      return () => subscription.remove(); // cleanup
+      return () => subscription.remove(); 
     }
 
     initPush();

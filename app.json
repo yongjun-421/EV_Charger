@@ -60,7 +60,12 @@
         "android.permission.ACCESS_FINE_LOCATION"
       ],
       "package": "com.tarumt.evcharger",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSy"
+        }
+      }
     },
     "extra": {
       "router": {},

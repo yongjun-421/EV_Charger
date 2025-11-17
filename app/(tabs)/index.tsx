@@ -51,8 +51,6 @@ const App = () => {
       });
   }
 
-
-
   return (
     <>
       {/* the home dashboard */}

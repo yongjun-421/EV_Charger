@@ -4,7 +4,6 @@ import TextField from '~/components/TextField';
 import apiClient from '~/api/client';
 import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 import { MaterialIcons } from '@expo/vector-icons';
-import CircularProgress from 'react-native-circular-progress-indicator';
 
 const FAQ = () => {
     const [faq, setFaq] = useState([]); 
