@@ -9,10 +9,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import ChargingStation from '~/components/ChargingStation';
 import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
+import MapViewDirections from 'react-native-maps-directions';
 
 // Define a default location to use when permission is denied.
 const DEFAULT_LOCATION = {
-  latitude: 3.1390,  // Centered around Kuala Lumpur
+  latitude: 3.1390, 
   longitude: 101.6869,
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
@@ -38,6 +39,18 @@ export default function Map() {
   const connectorTypeFilter = params.connectorType ?? 'All';
   const starRatingFilter = parseInt(params.starRating ?? '0', 10);
 
+  // For navigation
+  const lat = parseFloat(params.stationLatitude);
+  const lng = parseFloat(params.stationLongitude);
+
+  const destination = (isNaN(lat) || isNaN(lng)) 
+    ? null 
+    : { latitude: lat, longitude: lng };
+
+
+  const GOOGLE_MAPS_APIKEY = 'AIzaSyAbwqcta3wHm9brBOX7l2UCI2QOvtgDzc8';
+  const mapRef = useRef(null);
+
   useEffect(() => {
     const getLocation = async () => {
       try {
@@ -50,7 +63,7 @@ export default function Map() {
         let location = await Location.getCurrentPositionAsync({});
         setLocationData(location.coords);
       } catch (error) {
-        // console.error("Error fetching location: ", error);
+        console.error("Error fetching location: ", error);
       } finally {
         setIsLoading(false);
       }
@@ -59,7 +72,6 @@ export default function Map() {
     getLocation();
   }, []);
 
-  // useEffect hook to fetch data when the component mounts
   useEffect(() => {
     const fetchStations = async () => {
       setLoading(true);
@@ -100,6 +112,11 @@ export default function Map() {
     bottomSheetRef.current?.expand();
   };
 
+  const navigateToStation = (id) => {
+    bottomSheetRef.current?.close();
+    router.push({ pathname: "/station" ,params:{stationId:id}});
+  }
+
   if (isLoading) {
     return (
       <View style={styles.container}>
@@ -112,8 +129,8 @@ export default function Map() {
   const mapRegion = locationData ? {
     latitude: locationData.latitude,
     longitude: locationData.longitude,
-    latitudeDelta: 0.01,
-    longitudeDelta: 0.01,
+    latitudeDelta: 0.09,
+    longitudeDelta: 0.04,
   } : DEFAULT_LOCATION;
 
   return (
@@ -145,6 +162,7 @@ export default function Map() {
                 longitude: locationData.longitude,
               }}
               title="Your Location"
+              pinColor='blue'
             />
           )}
 
@@ -157,6 +175,26 @@ export default function Map() {
               onPress={() => handleMarkerPress(station)}
             />
           ))}
+
+          {destination &&   
+            <MapViewDirections
+              origin={{
+                latitude: locationData.latitude,
+                longitude: locationData.longitude,
+              }}
+              destination={destination}
+              apikey={GOOGLE_MAPS_APIKEY}
+              strokeWidth={4}
+              strokeColor="hotpink"
+              // Auto-zoom map to fit the entire route
+              onReady={result => {
+                    mapRef.current?.fitToCoordinates(result.coordinates, {
+                      edgePadding: {top: 0,right: 50,bottom: 50,left: 50,},
+                      animated: true, 
+                    });
+                
+              }}/>
+          }
         </MapView>
 
         <BottomSheet
@@ -169,11 +207,12 @@ export default function Map() {
               console.log("BottomSheet dismissed");
             }
           }}
+          
         >
           <BottomSheetView className='px-4 pt-2'>
             {selectedStation && (
               <>
-                <ChargingStation onPress={() => router.push({ pathname: "/station" ,params:{stationId:selectedStation.id}})} station={selectedStation} />
+                <ChargingStation onPress={() => navigateToStation(selectedStation.id)} station={selectedStation} />
               </>
             )}
             

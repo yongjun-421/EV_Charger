@@ -83,6 +83,18 @@ const Station = () => {
     setModalVisible(false);
   }
 
+  const navigateToStation = () => {
+    router.push({ pathname: "/map/map", params: {
+        stationLatitude : stationData.latitude, 
+        stationLongitude : stationData.longitude
+      }
+    });
+  }
+
+  const navigateToReservation = () => {
+    router.push({ pathname: "/../reservation/reservation" });
+  }
+
   const reportStationIssue = (reason, description) => {
     const reportData = {
       member_id: 1,
@@ -107,7 +119,6 @@ const Station = () => {
         }
       });
   }
-
 
   if (isLoading) {
     return (
@@ -163,10 +174,10 @@ const Station = () => {
 
               <Text className='mb-2'>{stationData.address}</Text>
               <View className='flex flex-row justify-between mx-10 mt-auto'>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => navigateToStation()}>
                   <MaterialIcons name="navigation" size={34} color="#4CAF50" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push({ pathname: "/../reservation/reservation" })}>
+                <TouchableOpacity onPress={() => navigateToReservation()}>
                   <MaterialIcons name="edit-calendar" size={34} color="#4CAF50" />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => handleToggleBookmark()}>
