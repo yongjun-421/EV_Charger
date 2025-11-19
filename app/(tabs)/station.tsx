@@ -91,8 +91,8 @@ const Station = () => {
     });
   }
 
-  const navigateToReservation = () => {
-    router.push({ pathname: "/../reservation/reservation" });
+  const navigateToReservation = (stationId) => {
+    router.push({ pathname: "/../reservation/reservation",params : {stationId:stationId} });
   }
 
   const reportStationIssue = (reason, description) => {
@@ -177,7 +177,7 @@ const Station = () => {
                 <TouchableOpacity onPress={() => navigateToStation()}>
                   <MaterialIcons name="navigation" size={34} color="#4CAF50" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigateToReservation()}>
+                <TouchableOpacity onPress={() => navigateToReservation(stationId)}>
                   <MaterialIcons name="edit-calendar" size={34} color="#4CAF50" />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => handleToggleBookmark()}>

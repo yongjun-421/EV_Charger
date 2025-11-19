@@ -23,6 +23,7 @@ const TabsLayout = () => {
       // Register token
       const token = await registerForPushNotificationsAsync();
       const storedToken = await getData('device_token');
+      console.log(storedToken)
       if (token && token !== storedToken) {
         
         await apiClient.post('/store-device-token', {

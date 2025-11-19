@@ -3,6 +3,7 @@
     "name": "EVCharger",
     "slug": "EVCharger",
     "scheme": "EVCharger",
+    "owner": "tarumt",
     "version": "1.0.0",
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,7 +43,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos.",
-        "NSMicrophoneUsageDescription": "This app uses the microphone for recording videos."
+        "NSMicrophoneUsageDescription": "This app uses the microphone for recording videos.",
+        "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "com.tarumt.evcharger"
     },
