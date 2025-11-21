@@ -203,7 +203,7 @@ const Station = () => {
                       <Text className='font-semibold'>{bay.connector_type}</Text>
                       <Text className={`ml-auto font-semibold
                           ${bay.status === 'Available' ? 'text-[#4CAF50]'
-                          : bay.status === 'Occupied' ? 'text-[#FFB300]' : 'text-[#F44336]'}`}>
+                          : bay.status === 'Occupied' || bay.status === 'Reserved' ? 'text-[#FFB300]' : 'text-[#F44336]'}`}>
                         {bay.status}
                       </Text>
                     </View>
@@ -249,7 +249,7 @@ const Station = () => {
             ))}
           </ScrollView>
           <View className='mx-4 mb-4'>
-            <ReportModal showModal={modalVisibile} closeModal={submit} />
+            <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} />
 
             <View className='w-full flex-row justify-center gap-4'>
               <Button title="Report a Problem" onPress={() => setModalVisible(true)} className='w-[48%] rounded-lg bg-[#FFB300]' />

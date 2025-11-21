@@ -32,7 +32,7 @@ feedbackPlaceholder=[
   "Account Issue"
 ];
 
-const ReportModal = ({ showModal, closeModal, isReport = true }) => {
+const ReportModal = ({ showModal, closeModal, action, isReport = true }) => {
     const [description, setDescription] = useState('');
     const [selectedOption, setSelectedOption] = useState(null);
     const text = isReport ? "Report an Issue" : "Submit Feedback";
@@ -41,7 +41,7 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
         feedbackPlaceholder.map((item, index) => ({ label: item, value: index.toString() }));
 
     const handleSubmit = () => {
-        closeModal({ selectedOption, description } );
+        action({ selectedOption, description } );
         setDescription('');
         setSelectedOption(null);
     }
@@ -54,7 +54,7 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
             <View className='flex-1 justify-center items-center m-8'>
                 <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 m-4 border border-gray-300'>
                     <View className='flex ml-auto '>
-                        <Pressable onPress={() => closeModal()}>
+                        <Pressable onPress={() => closeModal(false)}>
                             <MaterialIcons name="close" size={24} color="rgba(0,0,0,0.5)" />
                         </Pressable>
                     </View>
@@ -71,7 +71,7 @@ const ReportModal = ({ showModal, closeModal, isReport = true }) => {
                         className='mb-2 border rounded-lg border-black/30 h-32'
                     />
                     <View className='flex justify-center items-center'>
-                        <Button title="Report" onPress={() => handleSubmit()} className={`w-[48%] rounded-lg ${color}`} />
+                        <Button title="Submit" onPress={() => handleSubmit()} className={`w-[48%] rounded-lg ${color}`} />
                     </View>
                 </View>
             </View>

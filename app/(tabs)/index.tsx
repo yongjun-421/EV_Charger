@@ -12,18 +12,29 @@ const App = () => {
   const [show, setShow] = useState(true);
   const [modalVisibile, setModalVisible] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
+  const [reservations, setReservations] = useState([]);
 
   useEffect(() => {
-    const fetchFavorites = async () => {
+    const fetchBookmarks = async () => {
       try {
         const response = await apiClient.get(`/bookmarks/${1}`);
         setBookmarks(response.data);
       } catch (error) {
-        console.error("Error fetching favorites:", error);
+        console.error("Error fetching bookmarks:", error);
       }
     };
 
-    fetchFavorites();
+    const fetchReservations = async () => {
+      try{
+        const response = await apiClient.get(`/reservations/${1}`);
+        setReservations(response.data.data);
+      } catch (error) {
+        console.error("Error fetching reservations:", error);
+      }
+    };
+
+    fetchBookmarks();
+    fetchReservations();
   }, [isFocused]);
 
   const submit = (data) => {
@@ -49,6 +60,14 @@ const App = () => {
           console.error("Failed to submit report:", error.message);
         }
       });
+  }
+
+  const navigateBookmarked = (stationId) => {
+    router.push({ pathname: "/station", params:{stationId:stationId}})
+  }
+
+  const navigateReservation = (reservationId) => {
+    router.push({ pathname: "../reservation/reservation_detail", params : {reservationId:reservationId}})
   }
 
   return (
@@ -86,8 +105,8 @@ const App = () => {
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             {bookmarks ? (
-              bookmarks.map((bookmark) => (
-                <Pressable onPress={() => router.push({ pathname: "/station", params:{stationId:bookmark.station.id}})} key={bookmark.id}>
+              bookmarks.slice(0, 3).map((bookmark) => (
+                <Pressable onPress={() => navigateBookmarked(bookmark.station.id)} key={bookmark.id}>
                   <View className='shadow-lg rounded-lg mb-2'>
                     <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between items-center'>
                       <Text className='font-semibold'>{bookmark.station.name}</Text>
@@ -178,26 +197,29 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-            {show ? (
-            <Pressable onPress={() => router.push({ pathname: "../reservation/reservation_detail" })}>
-              <View className='shadow-lg rounded-lg mb-2'>
-                <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
-                  <Text className='font-semibold'>TARUMT Parking Lot</Text>
-                  <Text>Bay 1</Text>
-                </View>
-                <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
-                  <Text>31/8/2025</Text>
-                  <Text>2:00pm - 3:00pm</Text>
-                </View>
-              </View>
-            </Pressable>
+            {reservations ? (
+              reservations.slice(0, 3).filter(reservation => reservation.status !== "Cancelled" && reservation.status !== "Completed" && reservation.status !== "No Show")
+              .map((reservation)=>(
+                <Pressable  key={reservation.id} onPress={() => navigateReservation(reservation.id)}>
+                  <View className='shadow-lg rounded-lg mb-2'>
+                    <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
+                      <Text className='font-semibold'>{reservation.charger.station.name}</Text>
+                      {/* <Text>Bay 1</Text> */}
+                    </View>
+                    <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
+                      <Text>{reservation.date}</Text>
+                      <Text>{reservation.start_time} - {reservation.end_time}</Text>
+                    </View>
+                  </View>
+                </Pressable>
+              ))
             ) : (
             <View className='flex-1 items-center justify-center mt-14 mb-14'>
               <Text className='text-gray-500'>No Reservation.</Text>
             </View>
             )}
           </View>
-          <ReportModal showModal={modalVisibile} closeModal={submit} isReport={false} />
+          <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} isReport={false} />
         <View>
           <Pressable onPress={()=>setModalVisible(true)}>
             <Text>Feedback</Text>
