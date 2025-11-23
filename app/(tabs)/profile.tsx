@@ -10,13 +10,19 @@ const profileMenus = [
         id: '1',
         name: 'My Vehicles',
         icon: 'directions-car',
-        path: '/myvehicle'
+        path: '/myvehicles'
     },
-    {
+    // {
+    //     id: '2',
+    //     name: 'My Favorites',
+    //     icon: 'favorite',
+    //     path: '/favorites'
+    // },
+     {
         id: '2',
-        name: 'My Favorites',
+        name: 'Add Vehicle',
         icon: 'favorite',
-        path: '/favorites'
+        path: '/addvehicle'
     },
     {
         id: '3',
@@ -29,6 +35,12 @@ const profileMenus = [
         name: 'Help and Support',
         icon: 'help',
         path: '/faq'
+    },
+    {
+        id: '5',
+        name: 'Login',
+        icon: 'help',
+        path: '/login'
     },
 ];
 

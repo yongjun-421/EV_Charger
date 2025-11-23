@@ -1,10 +1,56 @@
 import React from 'react';
-import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, TouchableOpacity } from 'react-native';
-import {Link, router} from 'expo-router';
+import { Text, SafeAreaView, View, Image, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { router } from 'expo-router';
+import apiClient from '~/api/client';
+import { useAuth } from '~/context/AuthContext';
 
-const GOOGLE_LOGO = 'https://www.gstatic.com/marketing-cms/assets/images/d5/dc/cfe9ce8b4425b410b49b7f2dd3f3/g.webp=s96-fcrop64=1,00000000ffffffff-rw'
+
+const GOOGLE_LOGO = '';
 
 const Login = () => {
+
+    const { login } = useAuth();
+    const [email, setEmail] = React.useState('');
+    const [password, setPassword] = React.useState('');
+    const [loading, setLoading] = React.useState(false);
+
+   const handleLogin = async () => {
+        // Basic validation
+        if (!email || !password) {
+            Alert.alert('Error', 'Please enter email and password.');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            // 3. Call the API
+            // Note: Added '/auth' prefix because your Laravel route is inside Route::prefix('auth')
+            const response = await apiClient.post('/auth/login', { 
+                email, 
+                password 
+            });
+            console.log("Login response:", response);
+            // 4. Extract data based on your Controller structure
+            // Controller returns: { message: "...", data: { token: "...", member: {...} } }
+            const { token, member } = response.data.data;
+
+            // 5. Save the session using your Context
+            // This will store the Token and User ID (member.id) in SecureStore
+            await login(member, token);
+
+
+
+        } catch (error) {
+            console.error(error);
+            // // Handle Laravel 401/403 errors
+            const message = error.response?.data?.message || 'Invalid email or password.';
+            Alert.alert('Login Failed', message);
+            console.log("Login error details:", message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <SafeAreaView className='flex-1 bg-gray-100 justify-center p-2'>
             <View className="items-center">
@@ -17,7 +63,8 @@ const Login = () => {
                 </View>
             </View>
             <View className="px-8">
-           
+
+                {/* Email Input */}
                 <View className="mb-4">
                     <Text className="text-base text-gray-700 mb-2">Phone no./ Email</Text>
                     <TextInput
@@ -25,33 +72,37 @@ const Login = () => {
                         placeholder=""
                         keyboardType="email-address"
                         autoCapitalize="none"
+                        value={email}
+                        onChangeText={setEmail}
                     />
                 </View>
 
-              
+                {/* Password Input */}
                 <View className="mb-6">
                     <Text className="text-base text-gray-700 mb-2">Password</Text>
                     <TextInput
                         className="bg-white p-3 rounded-lg border border-gray-300"
                         placeholder=""
                         secureTextEntry={true}
+                        value={password}
+                        onChangeText={setPassword}
                     />
                 </View>
                 <TouchableOpacity
                     className="bg-[#81C784] p-4 rounded-lg"
-                    onPress={() => router.push({ pathname: '/(tabs)' })}
+                    onPress={handleLogin}
                 >
                     <Text className="text-white text-center font-bold text-lg">Login</Text>
                 </TouchableOpacity>
             </View>
 
             <View className="flex-row justify-center items-center mt-8">
-                <TouchableOpacity  onPress={() => router.push({ pathname: '/register' })}>
+                <TouchableOpacity onPress={() => router.push({ pathname: '/register' })}>
                     <Text className="text-gray-600">Register Account</Text>
                 </TouchableOpacity>
                 <Text className="text-gray-400 mx-2 text-3xl font-light
                 ">|</Text>
-                <TouchableOpacity  onPress={() => router.push({ pathname: '/forgotPassword' })}>
+                <TouchableOpacity onPress={() => router.push({ pathname: '/forgotPassword' })}>
                     <Text className="text-gray-600">Forgot Password?</Text>
                 </TouchableOpacity>
             </View>
