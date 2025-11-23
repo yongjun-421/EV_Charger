@@ -55,18 +55,17 @@ const TabsLayout = () => {
         <Tabs
             tabBar={(props) => <BottomNavBar {...props} />}
             screenOptions={{
-                headerShown: true,
+                headerShown: false,
                 headerStyle: {
                     backgroundColor: 'transparent',
                     shadowColor: 'transparent',
                 },
             }}
-
         >
-            <Tabs.Screen name="index" options={{ title: 'Welcome, [User]' }} />
-            <Tabs.Screen name="map/map" options={{ headerShown: false }} />
-            <Tabs.Screen name="qr" options={{ title: 'Scan QR' }} />
-            <Tabs.Screen name="tripPlanner" options={{ headerShown: false }} />
+            <Tabs.Screen name="index" options={{ headerShown: true, title: 'Welcome, [User]' }} />
+            <Tabs.Screen name="map/map" />
+            <Tabs.Screen name="qr" options={{ headerShown: true, title: 'Scan QR' }} />
+            <Tabs.Screen name="tripPlanner" />
             <Tabs.Screen name="profile" options={{
                 headerTitle: 'Hello [user]',
                 headerRight: () => (
@@ -80,9 +79,9 @@ const TabsLayout = () => {
                     </>
                 ),
             }} />
-            <Tabs.Screen name="map/search" options={{ headerShown: false  }} />
-            <Tabs.Screen name="map/filter" options={{ headerShown: false  }} />
-            <Tabs.Screen name="station" options={{ headerShown: false }} />
+            <Tabs.Screen name="map/search"/>
+            <Tabs.Screen name="map/filter"/>
+            <Tabs.Screen name="station"/>
         </Tabs>
     );
 }

@@ -44,6 +44,7 @@ const RootLayout = () => {
                         </TouchableOpacity>
                     ),
                 }} />
+            <Stack.Screen name='maproute' options={{ headerShown: false}}/>
             </Stack>
         </AuthProvider>
     );

@@ -32,7 +32,7 @@ const Filter = () => {
         });
     }
     return (
-        <View className='mt-14 flex-1 bg-gray-100 p-4'>
+        <View className='flex-1 bg-gray-100 p-4'>
             <Text className="text-2xl font-semibold text-gray-700 mb-4">Filtering Options</Text>
             <View className="mb-6">
                 <View className='flex-row justify-between items-center'>

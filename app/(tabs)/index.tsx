@@ -112,7 +112,7 @@ const App = () => {
                       <Text className='font-semibold'>{bookmark.station.name}</Text>
                       <View className='flex-row items-center'>
                         <MaterialIcons name="star" size={22} color="#FFB300" />
-                        <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                        <Text className='font-semibold text-xl text-[#FFB300]'>{Number(bookmark.station.average_rating || 0).toFixed(1)}</Text>
                       </View>
                     </View>
                     <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>

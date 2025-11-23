@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity, Linking, Platform, Dimensions, Alert, ActionSheetIOS } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
 import TextField from '~/components/TextField';
@@ -7,13 +7,14 @@ import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler'
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { router, useLocalSearchParams } from 'expo-router';
 import ChargingStation from '~/components/ChargingStation';
-import { MaterialIcons } from '@expo/vector-icons';
+import { MaterialIcons, FontAwesome5 } from '@expo/vector-icons';
 import apiClient from '~/api/client';
 import MapViewDirections from 'react-native-maps-directions';
+import { showNavigationOptions } from '~/services/navigationService';
+const { height } = Dimensions.get('window');
 
-// Define a default location to use when permission is denied.
 const DEFAULT_LOCATION = {
-  latitude: 3.1390, 
+  latitude: 3.1390,
   longitude: 101.6869,
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
@@ -28,27 +29,26 @@ export default function Map() {
 
   const [selectedStation, setSelectedStation] = useState(null);
   const bottomSheetRef = useRef(null);
-  const snapPoints = useMemo(() => ['40%'], []);
+  
+  // RESTORED: Snap point to 40% only
+  const snapPoints = useMemo(() => ['40%'], []); 
 
   const [searchText, setSearchText] = useState('');
   const params = useLocalSearchParams();
 
-  // Parse and provide default values
+  // Filters
   const availabilityFilter = params.availability === 'true';
   const powerOutputFilter = parseInt(params.power_output ?? '100', 10);
   const connectorTypeFilter = params.connectorType ?? 'All';
   const starRatingFilter = parseInt(params.starRating ?? '0', 10);
 
-  // For navigation
+  // Navigation Params
   const lat = parseFloat(params.stationLatitude);
   const lng = parseFloat(params.stationLongitude);
+  const isNavigating = !isNaN(lat) && !isNaN(lng);
+  const destination = isNavigating ? { latitude: lat, longitude: lng } : null;
 
-  const destination = (isNaN(lat) || isNaN(lng)) 
-    ? null 
-    : { latitude: lat, longitude: lng };
-
-
-  const GOOGLE_MAPS_APIKEY = 'AIzaSyAbwqcta3wHm9brBOX7l2UCI2QOvtgDzc8';
+  const GOOGLE_MAPS_APIKEY = 'AIzaSyAbwqcta3wHm9brBOX7l2UCI2QOvtgDzc8'; 
   const mapRef = useRef(null);
 
   useEffect(() => {
@@ -56,7 +56,6 @@ export default function Map() {
       try {
         let { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== 'granted') {
-          console.log('Permission to access location was denied');
           setIsLoading(false);
           return;
         }
@@ -68,7 +67,6 @@ export default function Map() {
         setIsLoading(false);
       }
     };
-
     getLocation();
   }, []);
 
@@ -76,52 +74,44 @@ export default function Map() {
     const fetchStations = async () => {
       setLoading(true);
       setError(null);
-
       try {
-        // Create a query parameter object to build the request URL
         const queryParams = new URLSearchParams();
-
         queryParams.append('availability', availabilityFilter);
-
         queryParams.append('power_output_range', powerOutputFilter);
-        
-        if (connectorTypeFilter !== 'All') {
-          queryParams.append('connector_type', connectorTypeFilter);
-        }
-
-        if (starRatingFilter > 0) {
-          queryParams.append('rating', starRatingFilter);
-        }
+        if (connectorTypeFilter !== 'All') queryParams.append('connector_type', connectorTypeFilter);
+        if (starRatingFilter > 0) queryParams.append('rating', starRatingFilter);
 
         const response = await apiClient.get(`/stations?${queryParams.toString()}`);
-        // console.log("API Request URL:", `/stations?${queryParams.toString()}`);
         setStations(response.data);
       } catch (e) {
         console.error("Failed to fetch stations:", e);
-        setError('Failed to load charging stations. Please try again later.');
       } finally {
         setLoading(false);
       }
     };
-
     fetchStations();
   }, [availabilityFilter, powerOutputFilter, connectorTypeFilter, starRatingFilter]);
+
+  useEffect(() => {
+    if (isNavigating && locationData) {
+      bottomSheetRef.current?.expand(); // Expand to 40%
+    }
+  }, [isNavigating, locationData]);
 
   const handleMarkerPress = (station) => {
     setSelectedStation(station);
     bottomSheetRef.current?.expand();
   };
 
-  const navigateToStation = (id) => {
+  const navigateToStationInApp = (id) => {
     bottomSheetRef.current?.close();
-    router.push({ pathname: "/station" ,params:{stationId:id}});
+    router.push({ pathname: "/station", params: { stationId: id } });
   }
 
   if (isLoading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" />
-        <Text>Fetching your location...</Text>
+      <View className='flex-1 justify-center align-middle'>
+        <ActivityIndicator size="large" color="#81C784" />
       </View>
     );
   }
@@ -134,39 +124,56 @@ export default function Map() {
   } : DEFAULT_LOCATION;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView className='flex-1'>
       <View style={styles.container}>
-        <View className='absolute z-10 w-full top-12 px-4'>
-          <Pressable onPress={() => router.push({ pathname: "/map/search" })}>
-            <View pointerEvents="none">
-              <TextField onInput={setSearchText} searchIcon={true} className={''} />
+
+        {!isNavigating && (
+          <>
+            <View className='absolute z-10 w-full top-6 px-4'>
+              <Pressable onPress={() => router.push({ pathname: "/map/search" })}>
+                <View pointerEvents="none">
+                  <TextField onInput={setSearchText} searchIcon={true} />
+                </View>
+              </Pressable>
             </View>
-          </Pressable>
-        </View>
-        <View className="absolute z-10 bottom-20 right-0 px-4 mb-4">
-          <TouchableOpacity onPress={()=> router.push({pathname: "/map/filter"})}>
-            <View className='border border-gray-300 rounded-full w-11 h-11 bg-white justify-center items-center'>
-              <MaterialIcons name="filter-alt" size={28} color="#212121" />
+            <View className="absolute z-10 bottom-24 right-0 px-4 mb-4">
+              <TouchableOpacity onPress={() => router.push({ pathname: "/map/filter" })}>
+                <View className='border border-gray-300 rounded-full w-12 h-12 bg-white justify-center items-center shadow-md'>
+                  <MaterialIcons name="filter-alt" size={28} color="#212121" />
+                </View>
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
-        </View>
+          </>
+        )}
+
+        {isNavigating && (
+           <View className='absolute z-10 top-6 left-4'>
+              <TouchableOpacity onPress={() => router.push({ pathname: "/map/map" })} className="bg-white p-3 rounded-full shadow-md items-center justify-center">
+                 <MaterialIcons name="arrow-back" size={24} color="black" />
+              </TouchableOpacity>
+           </View>
+        )}
+
         <MapView
+          ref={mapRef}
           style={styles.map}
           provider={PROVIDER_GOOGLE}
           initialRegion={mapRegion}
+          showsUserLocation={true} 
+          showsMyLocationButton={false}
         >
+          {/* User Location Marker (Blue Pin) - If you want to override default showsUserLocation */}
           {locationData && (
-            <Marker
-              coordinate={{
-                latitude: locationData.latitude,
-                longitude: locationData.longitude,
-              }}
-              title="Your Location"
-              pinColor='blue'
-            />
+             <Marker
+                coordinate={{
+                  latitude: locationData.latitude,
+                  longitude: locationData.longitude,
+                }}
+                title="Your Location"
+                pinColor="blue"
+             />
           )}
 
-          {/* MODIFIED: Map over the filteredStations state to display markers */}
           {stations.map(station => (
             <Marker
               key={station.id}
@@ -176,7 +183,8 @@ export default function Map() {
             />
           ))}
 
-          {destination &&   
+          {/* Route Line */}
+          {destination && locationData && (
             <MapViewDirections
               origin={{
                 latitude: locationData.latitude,
@@ -184,36 +192,56 @@ export default function Map() {
               }}
               destination={destination}
               apikey={GOOGLE_MAPS_APIKEY}
-              strokeWidth={4}
-              strokeColor="hotpink"
-              // Auto-zoom map to fit the entire route
+              strokeWidth={5}
+              strokeColor="#4285F4"
+              optimizeWaypoints={true}
               onReady={result => {
-                    mapRef.current?.fitToCoordinates(result.coordinates, {
-                      edgePadding: {top: 0,right: 50,bottom: 50,left: 50,},
-                      animated: true, 
-                    });
-                
-              }}/>
-          }
+                mapRef.current?.fitToCoordinates(result.coordinates, {
+                  edgePadding: {
+                    top: 100,
+                    right: 50,
+                    bottom: height * 0.45, // Ensure route is above the bottom sheet
+                    left: 50,
+                  },
+                  animated: true,
+                });
+              }}
+            />
+          )}
         </MapView>
 
+        {/* Bottom Sheet */}
         <BottomSheet
           ref={bottomSheetRef}
           index={-1}
           snapPoints={snapPoints}
           enablePanDownToClose={true}
-          onChange={(index) => {
-            if (index === -1) {
-              console.log("BottomSheet dismissed");
-            }
-          }}
-          
+          backgroundStyle={{ borderRadius: 24, shadowColor: "#000", shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, elevation: 5 }}
         >
-          <BottomSheetView className='px-4 pt-2'>
-            {selectedStation && (
-              <>
-                <ChargingStation onPress={() => navigateToStation(selectedStation.id)} station={selectedStation} />
-              </>
+          <BottomSheetView className='px-6 pt-2 pb-8 flex-1'>
+            
+            {isNavigating ? (
+              <View className="flex-1 justify-center">
+                 <Text className="text-xl font-bold text-center mb-1">Route Ready</Text>
+                 <Text className="text-gray-500 text-center mb-6">Estimated arrival time depends on traffic</Text>
+                 
+                 {/* Single Navigation Button */}
+                 <TouchableOpacity 
+                   onPress={()=>showNavigationOptions(destination)}
+                   className="w-full bg-[#81C784] py-4 rounded-xl items-center justify-center flex-row shadow-lg"
+                 >
+                    <FontAwesome5 name="location-arrow" size={22} color="white" />
+                    <Text className="font-bold ml-2 text-white text-lg">Start Navigation</Text>
+                 </TouchableOpacity>
+              </View>
+            ) : (
+              /* Viewing Station Details */
+              selectedStation && (
+                <ChargingStation 
+                  onPress={() => navigateToStationInApp(selectedStation.id)} 
+                  station={selectedStation} 
+                />
+              )
             )}
             
           </BottomSheetView>
@@ -227,25 +255,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   map: {
     width: '100%',
     height: '100%',
   },
-  // bottomSheetTitle: {
-  //   fontSize: 22,
-  //   fontWeight: 'bold',
-  //   marginBottom: 8,
-  // },
-  // bottomSheetAddress: {
-  //   fontSize: 16,
-  //   color: '#666',
-  //   marginBottom: 16,
-  // },
-  detailsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  }
 });
