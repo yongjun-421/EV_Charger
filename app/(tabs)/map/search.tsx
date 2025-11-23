@@ -60,7 +60,7 @@ const Search = () => {
   
   return (
     <ScrollView className="flex-1 bg-gray-100 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}>
-      <View className="flex-1 mt-8">
+      <View className="flex-1 ">
         <TextField
           onInput={setSearchText}
           placeholder="Search for charging stations"

@@ -143,15 +143,15 @@ const OngoingSession = () => {
             <View className="absolute bottom-0 w-full p-4 bg-gray-50">
                 <TouchableOpacity
                     className={`rounded-xl p-4 shadow-lg ${isCharging ? 'bg-red-500' : 'bg-green-600'}`}
-                    // onPress={() => setModalVisible(!modalVisibile)}
-                    onPress={() => setIsCharging(!isCharging)}
+                    onPress={() => setModalVisible(!modalVisibile)}
+                    // onPress={() => setIsCharging(!isCharging)}
                 >
                     <Text className="text-white text-center font-bold text-lg">
                         {isCharging ? 'End Charging' : 'Complete Session'}
                     </Text>
                 </TouchableOpacity>
             </View>
-            <ReviewModal showModal={modalVisibile} closeModal={closeModal}/>
+            <ReviewModal showModal={modalVisibile} closeModal={closeModal} stationId={1}/>
         </SafeAreaView>
     );
 };

@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, SafeAreaView, Alert, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
-import TextField from '~/components/TextField'; // Adjust the import path as necessary
+import TextField from '~/components/TextField'; 
 import { useNewTripViewModel } from '~/viewModels/NewTripViewModel';
-
+import Button from '../Button';
+import { router } from 'expo-router';
 const NewTrip = () => {
   const {
     waypoints,
@@ -91,6 +92,9 @@ const NewTrip = () => {
             />
           </View>
         </View>
+        <Pressable onPress={() => { router.push({ pathname: "maproute"});}}>
+          <Text>Plan trip</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );

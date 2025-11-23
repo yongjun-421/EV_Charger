@@ -10,7 +10,7 @@ const ChargingStation = ({onPress, station}) => {
                         <Text className='font-semibold text-xl'>{station.name}</Text>
                         <View className='flex-row items-center'>
                             <MaterialCommunityIcons name="star" size={22} color="#FFB300" />
-                            <Text className='font-semibold text-xl text-[#FFB300]'>5.0</Text>
+                            <Text className='font-semibold text-xl text-[#FFB300]'>{Number(station.average_rating || 0).toFixed(1)}</Text>
                         </View>
                     </View>
                     <View className='flex-row justify-between'>

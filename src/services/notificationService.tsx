@@ -78,4 +78,5 @@ async function registerForPushNotificationsAsync() {
   console.log('Push notification token:', token);
   return token;
 }
+
 export { registerForPushNotificationsAsync, ensureNotificationPermissions };

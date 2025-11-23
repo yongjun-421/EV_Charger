@@ -9,7 +9,7 @@ const TripPlanner = () => {
   return (
     <>
       <View className="flex-1">
-        <View className='flex flex-row items-center w-full bg-white mt-12'>
+        <View className='flex flex-row items-center w-full bg-whit'>
           <View className='w-[50%] items-center'>
             <TouchableOpacity onPress={() => setCurrentTab(0)} className='p-4'>
               <Text className="text-xl font-bold text-gray-800">New Trip</Text>

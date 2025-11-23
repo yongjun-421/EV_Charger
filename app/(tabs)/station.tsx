@@ -1,4 +1,4 @@
-import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator} from 'react-native';
+import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import Button from '../../src/components/Button';
@@ -7,37 +7,45 @@ import ReportModal from '~/components/Modal/ReportModal';
 import { reviews } from '~/models/ReviewModel';
 import { bays } from '~/models/ChargerModel';
 import { stationInfo } from '~/models/StationInfo';
+import ChargerList from '~/components/List/ChargerList';
+import ReviewList from '~/components/List/ReviewList';
 import apiClient from '~/api/client';
 const screenWidth = Dimensions.get('window').width;
 
 const Station = () => {
-  const {stationId} = useLocalSearchParams();
+  const { stationId } = useLocalSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stationData, setStationData] = useState(null);
   const [bookmarked, setBookmarked] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const isCurrentlyBookmarked = bookmarked !== null;
 
   useEffect(() => {
-    if(!stationId) return;
+    if (!stationId) return;
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
 
       try {
-        const [stationResponse, bookmarkResponse] = await Promise.all([
+        // Add the reviews call to the Promise.all array
+        const [stationResponse, bookmarkResponse, reviewsResponse] = await Promise.all([
           apiClient.get(`/stations/${stationId}`),
+
+          // Bookmark fetch with specific error handling
           apiClient.get(`/bookmarks/1/${stationId}`)
             .catch(error => {
               if (error.response && error.response.status === 404) {
                 return { data: null };
               }
               throw error;
-            })
+            }),
+          apiClient.get(`/reviews/${stationId}`)
         ]);
 
         setStationData(stationResponse.data);
         setBookmarked(bookmarkResponse.data);
+        setReviews(reviewsResponse.data);
 
       } catch (e) {
         console.error("Failed to fetch initial data:", e);
@@ -55,7 +63,7 @@ const Station = () => {
       // --- REMOVE BOOKMARK ---
       apiClient.delete(`/bookmarks/${bookmarked.id}`)
         .then(() => {
-          setBookmarked(null); 
+          setBookmarked(null);
         })
         .catch((e) => {
           console.error("Failed to remove bookmark:", e);
@@ -64,14 +72,14 @@ const Station = () => {
       // --- ADD BOOKMARK ---
       // To be replaced with actual member_id when authentication is implemented
       apiClient.post(`/bookmarks`, {
-        member_id: 1, 
+        member_id: 1,
         station_id: stationId
       }).then((response) => {
-          setBookmarked(response.data);
-        })
+        setBookmarked(response.data);
+      })
         .catch((e) => {
           console.error("Failed to add bookmark:", e);
-        }); 
+        });
     }
   };
 
@@ -84,15 +92,16 @@ const Station = () => {
   }
 
   const navigateToStation = () => {
-    router.push({ pathname: "/map/map", params: {
-        stationLatitude : stationData.latitude, 
-        stationLongitude : stationData.longitude
+    router.push({
+      pathname: "/map/map", params: {
+        stationLatitude: stationData.latitude,
+        stationLongitude: stationData.longitude
       }
     });
   }
 
   const navigateToReservation = (stationId) => {
-    router.push({ pathname: "/../reservation/reservation",params : {stationId:stationId} });
+    router.push({ pathname: "/../reservation/reservation", params: { stationId: stationId } });
   }
 
   const reportStationIssue = (reason, description) => {
@@ -100,7 +109,7 @@ const Station = () => {
       member_id: 1,
       station_id: stationId,
       reason: reason,
-      description: description 
+      description: description
     };
 
     console.log("Submitting report with data:", reportData); // Critical for debugging
@@ -129,7 +138,7 @@ const Station = () => {
     );
   }
 
-  if(error) {
+  if (error) {
     return (
       <View className='flex-1 justify-center items-center'>
         <Text>{error}</Text>
@@ -141,8 +150,8 @@ const Station = () => {
     <>
       <View className='flex-1'>
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80, }} >
-          <View className='mt-14 relative'>
-            <TouchableOpacity className='absolute top-1 left-1 z-10 m-4' onPress={() => router.push({ pathname: "/" })}>
+          <View className='relative'>
+            <TouchableOpacity className='absolute top-1 left-1 z-10 m-4' onPress={() => router.push({ pathname: "/map/map" })}>
               <View className='border border-white/30 rounded-full w-11 h-11 bg-white/30 justify-center items-center'>
                 <MaterialIcons name="arrow-back" size={24} color="#F5F5F5" className="absolute top-2 left-2 z-10" />
               </View>
@@ -189,68 +198,15 @@ const Station = () => {
                 </TouchableOpacity>
               </View>
             </View>
-
-
             <View className='mb-2'><Text className='text-2xl font-semibold'>Connector</Text></View>
-            {stationData.chargers.map((bay, i) => (
-              <View key={`charger-${i}`} className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-                <View className='flex flex-row '>
-                  <View className='w-[13%] flex justify-center '>
-                    <MaterialIcons name="cable" size={30} color="#000" />
-                  </View>
-                  <View className='w-[87%] flex flex-col '>
-                    <View className='flex flex-row justify-between '>
-                      <Text className='font-semibold'>{bay.connector_type}</Text>
-                      <Text className={`ml-auto font-semibold
-                          ${bay.status === 'Available' ? 'text-[#4CAF50]'
-                          : bay.status === 'Occupied' || bay.status === 'Reserved' ? 'text-[#FFB300]' : 'text-[#F44336]'}`}>
-                        {bay.status}
-                      </Text>
-                    </View>
-                    <View className='flex flex-row justify-between'>
-                      <Text>Bay {i + 1}</Text>
-                      <Text>{bay.power_output}W | RM {bay.fee} per kWh</Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-              
-            ))}
+            <ChargerList chargers={stationData.chargers} />
           </View>
           <View className='mx-4'><Text className='text-2xl font-semibold'>Review</Text></View>
           <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} className='flex-1 p-4'>
-            {reviews.map((review, i) => (
-              <View key={`review-${i}`} className='w-80 bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300 mr-2'>
-                <View className='flex flex-row mb-2'>
-                  <View className='mr-2'>
-                    <Image
-                      source={{ uri: 'https://picsum.photos/250?image=10' }}
-                      className="w-11 h-11 rounded-full" />
-                  </View>
-                  <View className='flex flex-col'>
-                    <View className='flex flex-row'>
-                      {[1, 2, 3, 4, 5].map(i => (
-
-                        <MaterialIcons
-                          key={`star-${i}`}
-                          name="star"
-                          size={24}
-                          color={i < review.rating ? '#FFB300' : '#D9D9D9'}
-                        />
-                      ))}
-                    </View>
-                    <Text>{review.name}</Text>
-                  </View>
-                </View>
-                <View className='bg-[#D9D9D9] flex p-2 rounded-lg'>
-                  <Text className='italic'>"{review.comment}"</Text>
-                </View>
-              </View>
-            ))}
+            <ReviewList reviews={reviews} />
           </ScrollView>
           <View className='mx-4 mb-4'>
             <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} />
-
             <View className='w-full flex-row justify-center gap-4'>
               <Button title="Report a Problem" onPress={() => setModalVisible(true)} className='w-[48%] rounded-lg bg-[#FFB300]' />
               <Button title="Live Chat" onPress={() => router.push({ pathname: '/live_chat' })} className='w-[48%] rounded-lg bg-[#FFB300]' />
