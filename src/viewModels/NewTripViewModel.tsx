@@ -1,10 +1,11 @@
 // viewModels/NewTripViewModel.js
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { initialWaypoints, defaultVehicle } from '../models/NewTripModel';
 
 export const useNewTripViewModel = () => {
   const [waypoints, setWaypoints] = useState(initialWaypoints);
   const [sliderValue, setSliderValue] = useState(50);
+  const [targetSOC, setTargetSOC] = useState(100);
   const [vehicle, setVehicle] = useState(defaultVehicle);
 
   const handleAddWaypoint = () => {
@@ -39,10 +40,12 @@ export const useNewTripViewModel = () => {
     waypoints,
     sliderValue,
     vehicle,
+    targetSOC,
     handleAddWaypoint,
     handleRemoveWaypoint,
     handleWaypointChange,
     setSliderValue,
     handleVehicleChange,
+    setTargetSOC
   };
 };
