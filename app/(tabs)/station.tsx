@@ -1,4 +1,4 @@
-import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import Button from '../../src/components/Button';
@@ -11,6 +11,7 @@ import ChargerList from '~/components/List/ChargerList';
 import ReviewList from '~/components/List/ReviewList';
 import apiClient from '~/api/client';
 const screenWidth = Dimensions.get('window').width;
+import * as Location from 'expo-location';
 
 const Station = () => {
   const { stationId } = useLocalSearchParams();
@@ -28,11 +29,9 @@ const Station = () => {
       setError(null);
 
       try {
-        // Add the reviews call to the Promise.all array
         const [stationResponse, bookmarkResponse, reviewsResponse] = await Promise.all([
           apiClient.get(`/stations/${stationId}`),
 
-          // Bookmark fetch with specific error handling
           apiClient.get(`/bookmarks/1/${stationId}`)
             .catch(error => {
               if (error.response && error.response.status === 404) {
@@ -91,7 +90,15 @@ const Station = () => {
     setModalVisible(false);
   }
 
-  const navigateToStation = () => {
+  const navigateToStation = async () => {
+    const services = await Location.hasServicesEnabledAsync();
+    if (!services) {
+      Alert.alert(
+        "Enable GPS",
+        "Location services are turned off. Please turn on your GPS.",
+      );
+      return;
+    }
     router.push({
       pathname: "/map/map", params: {
         stationLatitude: stationData.latitude,

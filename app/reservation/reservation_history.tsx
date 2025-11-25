@@ -3,24 +3,13 @@ import { router } from 'expo-router';
 // import { reservations } from '../../src/models/ReservationHistoryModel';
 import apiClient from '~/api/client';
 import { useEffect, useState } from 'react';
+import {formatTime, formatDate} from '~/utils/timeFormatter';
 
 const Reservation_History = () => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [reservations, setReservations] = useState([]);
-    const formatTime = (timeString) => {
-        if (!timeString) return '';
-        const [hours, minutes] = timeString.split(':');
-
-        let h = parseInt(hours);
-        const ampm = h >= 12 ? 'PM' : 'AM';
-
-        h = h % 12;
-        h = h ? h : 12;
-
-        return `${h}:${minutes} ${ampm}`;
-    };
     useEffect(() => {
         const fetchData = async () => {
             setIsLoading(true);
@@ -54,7 +43,7 @@ const Reservation_History = () => {
         return (
             <View className='flex-1 justify-center items-center'>
                 <ActivityIndicator size="large" />
-                <Text>Loading station data...</Text>
+                <Text>Loading Reservation History...</Text>
             </View>
         );
     }
@@ -98,7 +87,7 @@ const Reservation_History = () => {
                                 {/* Body: Date/Time and Image */}
                                 <View className='flex-row justify-between'>
                                     <View>
-                                        <Text className='font-semibold text-[#4CAF50]'>{reservation.date}</Text>
+                                        <Text className='font-semibold text-[#4CAF50]'>{formatDate(reservation.date)}</Text>
                                         <Text className='font-semibold text-[#4CAF50]'>
                                             {formatTime(reservation.start_time)} - {formatTime(reservation.end_time)}
                                         </Text>

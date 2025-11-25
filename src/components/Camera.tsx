@@ -37,7 +37,7 @@ export default function Camera() {
   if (!permission.granted) {
     // Camera permissions are not granted yet.
     return (
-      <View style={styles.container}>
+      <View className='items-center align-middle'>
         <Text style={styles.message}>We need your permission to show the camera</Text>
         <Button onPress={requestPermission} title="grant permission" />
       </View>
@@ -79,9 +79,6 @@ export default function Camera() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-
-  },
   message: {
     textAlign: 'center',
     paddingBottom: 10,

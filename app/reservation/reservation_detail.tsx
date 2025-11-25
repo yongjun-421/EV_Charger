@@ -232,7 +232,7 @@ const ReservationDetail = () => {
         showModal={modalVisible}
         closeModal={closeModal}
         header="Cancel Reservation"
-        text="Are you sure?"
+        text="Are you sure to cancel this reservation?"
         buttonText="Confirm Cancel"
         buttonColor="#F44336"
         action={handleCancelAPI}

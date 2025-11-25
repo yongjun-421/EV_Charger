@@ -85,7 +85,7 @@ const NewTrip = () => {
         end_lng: endCoords.longitude,
         current_soc: Math.round(sliderValue),
         target_soc: Math.round(targetSOC),
-        battery_capacity_kwh: 60,
+        battery_capacity_kwh: 60, // based on vehicle
         preferred_speed: "any"
       };
 
@@ -98,7 +98,9 @@ const NewTrip = () => {
         router.push({
           pathname: "maproute",
           params: {
-            apiData: JSON.stringify(apiData)
+            apiData: JSON.stringify(apiData),
+            startBattery: Math.round(sliderValue),
+            endBattery: Math.round(targetSOC),
           }
         });
       }
@@ -142,15 +144,15 @@ const NewTrip = () => {
             data={waypoints}
             renderItem={renderWaypoint}
             keyExtractor={(item) => item.id.toString()}
-            ListFooterComponent={
-              <TouchableOpacity
-                className='flex-col items-center justify-center mb-4'
-                onPress={handleAddWaypoint}
-              >
-                <MaterialIcons name='add-circle' size={34} className="" />
-                <Text className="text-base">Add Waypoint</Text>
-              </TouchableOpacity>
-            }
+            // ListFooterComponent={
+            //   <TouchableOpacity
+            //     className='flex-col items-center justify-center mb-4'
+            //     onPress={handleAddWaypoint}
+            //   >
+            //     <MaterialIcons name='add-circle' size={34} className="" />
+            //     <Text className="text-base">Add Waypoint</Text>
+            //   </TouchableOpacity>
+            // }
             keyboardShouldPersistTaps="handled"
           />
         </View>

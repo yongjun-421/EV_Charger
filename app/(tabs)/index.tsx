@@ -6,6 +6,9 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
 import apiClient from '~/api/client';
 import { useIsFocused } from '@react-navigation/native';
+import {formatTime, formatDate} from '~/utils/timeFormatter';
+import BookmarkList from '~/components/List/BookmarkIndexList';
+import ReservationList from '~/components/List/ReservationIndexList';
 
 const App = () => {
   const isFocused = useIsFocused();
@@ -23,7 +26,7 @@ const App = () => {
         console.error("Error fetching bookmarks:", error);
       }
     };
-
+    
     const fetchReservations = async () => {
       try{
         const response = await apiClient.get(`/reservations/${1}`);
@@ -104,30 +107,7 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-            {bookmarks ? (
-              bookmarks.slice(0, 3).map((bookmark) => (
-                <Pressable onPress={() => navigateBookmarked(bookmark.station.id)} key={bookmark.id}>
-                  <View className='shadow-lg rounded-lg mb-2'>
-                    <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between items-center'>
-                      <Text className='font-semibold'>{bookmark.station.name}</Text>
-                      <View className='flex-row items-center'>
-                        <MaterialIcons name="star" size={22} color="#FFB300" />
-                        <Text className='font-semibold text-xl text-[#FFB300]'>{Number(bookmark.station.average_rating || 0).toFixed(1)}</Text>
-                      </View>
-                    </View>
-                    <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
-                      <Text>Type 2 (cable)</Text>
-                      <Text>{bookmark.station.available_chargers_count} / {bookmark.station.chargers.length}</Text>
-                    </View>
-                  </View>
-                </Pressable>
-              ))
-            ) : (
-            <View className='flex-1 items-center justify-center mt-14 mb-14'>
-              <Text className='text-gray-500'>No favorites added yet.</Text>
-            </View>
-            )}
-
+            <BookmarkList bookmarks={bookmarks} navigateBookmarked={navigateBookmarked} />
           </View>
           <View className='w-full flex-row justify-between mb-2'>
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
@@ -197,27 +177,7 @@ const App = () => {
             </TouchableOpacity>
           </View>
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
-            {reservations ? (
-              reservations.slice(0, 3).filter(reservation => reservation.status !== "Cancelled" && reservation.status !== "Completed" && reservation.status !== "No Show")
-              .map((reservation)=>(
-                <Pressable  key={reservation.id} onPress={() => navigateReservation(reservation.id)}>
-                  <View className='shadow-lg rounded-lg mb-2'>
-                    <View className='border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between'>
-                      <Text className='font-semibold'>{reservation.charger.station.name}</Text>
-                      {/* <Text>Bay 1</Text> */}
-                    </View>
-                    <View className='border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between'>
-                      <Text>{reservation.date}</Text>
-                      <Text>{reservation.start_time} - {reservation.end_time}</Text>
-                    </View>
-                  </View>
-                </Pressable>
-              ))
-            ) : (
-            <View className='flex-1 items-center justify-center mt-14 mb-14'>
-              <Text className='text-gray-500'>No Reservation.</Text>
-            </View>
-            )}
+            <ReservationList reservations={reservations} navigateReservation={navigateReservation} />
           </View>
           <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} isReport={false} />
         <View>
