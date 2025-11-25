@@ -42,8 +42,7 @@ const Reservation_History = () => {
     if (isLoading) {
         return (
             <View className='flex-1 justify-center items-center'>
-                <ActivityIndicator size="large" />
-                <Text>Loading Reservation History...</Text>
+                <ActivityIndicator size="large" color="#4CAF50" />
             </View>
         );
     }

@@ -20,3 +20,15 @@ export const formatDate = (dateString) => {
     day: "numeric",
   });
 };
+
+export const formatDrivingTime = (timeInMinutes) => {
+  const hours = Math.floor(timeInMinutes / 60);
+  const minutes = Math.round(timeInMinutes % 60);
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+
+  return `${minutes}m`;
+};
+

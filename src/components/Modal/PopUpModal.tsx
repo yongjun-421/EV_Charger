@@ -9,7 +9,6 @@ const PopUpModal = ({ showModal, closeModal, header, text, action, color, button
             transparent={true}
             visible={showModal}
             onRequestClose={() => {
-                Alert.alert('Modal has been closed.');
                 closeModal();
             }}>
             <View className='flex-1 justify-center items-center m-8'>

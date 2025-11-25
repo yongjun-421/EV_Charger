@@ -144,6 +144,7 @@ export default function RouteScreen() {
     }
   };
 
+
   const saveWaypoints = async (tripId, waypoints) => {
     // Parallel execution for speed
     const promises = waypoints.map((point, index) => {
@@ -155,6 +156,7 @@ export default function RouteScreen() {
         latitude: point.latitude,
         longitude: point.longitude
       };
+      console.log(point.latitude, point.longitude)
       return apiClient.post('/trips/waypoints', payload);
     });
 

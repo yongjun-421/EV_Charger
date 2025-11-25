@@ -5,7 +5,7 @@ const BookmarkList = ({ bookmarks, navigateBookmarked }) => {
   if (!bookmarks || bookmarks.length === 0) {
     return (
       <View className="flex-1 items-center justify-center mt-14 mb-14">
-        <Text className="text-gray-500">No favorites added yet.</Text>
+        <Text className="text-gray-500">No favorites added.</Text>
       </View>
     );
   }
