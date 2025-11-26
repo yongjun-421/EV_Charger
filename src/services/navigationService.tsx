@@ -25,8 +25,11 @@ const handleExternalNavigation = (app, destination, origin = null, waypoint = nu
     }
 
   } else if (app === 'waze') {
-    if(origin && waypoint){
-      Alert.alert('Waypoint not supported in the Waze navigation. For fully guided navigation, please follow Google Maps.');
+    if(origin || waypoint){
+      Alert.alert('Multiple waypoint not supported', 
+        'Multiple waypoint not supported in the Waze navigation. For fully guided navigation, please follow Google Maps.');
+        
+        return;
     }
     url = `waze://?ll=${destStr}&navigate=yes`;
   }

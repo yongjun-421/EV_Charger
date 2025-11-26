@@ -46,7 +46,7 @@ const ReviewList = ({ reviews }) => {
           
           <View className='bg-[#E0E0E0] flex p-3 rounded-lg mt-1'>
             <Text className='italic text-gray-700 leading-5' numberOfLines={3}>
-               "{review.comment}"
+               "{review.comment || "No comment from this user."}"
             </Text>
           </View>
         </View>

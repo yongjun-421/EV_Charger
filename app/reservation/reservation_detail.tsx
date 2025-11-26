@@ -143,8 +143,8 @@ const ReservationDetail = () => {
           <View className='flex-col w-[70%]'>
             <Text className='font-semibold text-xl'>{station.name || "Loading..."}</Text>
             <Text className='text-gray-600'>{station.address}</Text>
-            <Text className={`mt-2 font-bold ${reservationData.status === 'Cancelled' ? 'text-red-500' : 'text-green-600'}`}>
-              Status: {reservationData.status}
+            <Text className={`mt-2 font-bold ${reservationData.status === 'cancelled' ? 'text-red-500' : 'text-green-600'}`}>
+              Status: <Text className='capitalize'>{reservationData.status}</Text>
             </Text>
           </View>
           {station.picture && (
@@ -166,7 +166,7 @@ const ReservationDetail = () => {
               minimumDate={today}
             />
           )}
-          <TouchableOpacity onPress={() => setShowPicker(true)} disabled={reservationData.status === 'Cancelled'}>
+          <TouchableOpacity onPress={() => setShowPicker(true)} disabled={reservationData.status === 'cancelled'}>
             <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.date.toDateString()}</Text>
           </TouchableOpacity>
         </View>
@@ -182,7 +182,7 @@ const ReservationDetail = () => {
           <View className='flex flex-col'>
             <Text>Start Time</Text>
             {showStartTime && <DateTimePicker value={timeSlot.startTime || new Date()} mode="time" onChange={(e, t) => { handleStartTimeChange(e, t); if (Platform.OS === 'android') setShowStartTime(false) }} />}
-            <TouchableOpacity onPress={() => setShowStartTime(true)} disabled={reservationData.status === 'Cancelled'}>
+            <TouchableOpacity onPress={() => setShowStartTime(true)} disabled={reservationData.status === 'cancelled'}>
               <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.startTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '--:--'}</Text>
             </TouchableOpacity>
           </View>
@@ -194,7 +194,7 @@ const ReservationDetail = () => {
           <View className='flex flex-col'>
             <Text>End Time</Text>
             {showEndTime && <DateTimePicker value={timeSlot.endTime || new Date()} mode="time" onChange={(e, t) => { handleEndTimeChange(e, t); if (Platform.OS === 'android') setShowEndTime(false) }} />}
-            <TouchableOpacity onPress={() => setShowEndTime(true)} disabled={reservationData.status === 'Cancelled'}>
+            <TouchableOpacity onPress={() => setShowEndTime(true)} disabled={reservationData.status === 'cancelled'}>
               <Text className='text-[#4CAF50] font-semibold text-xl'>{timeSlot.endTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '--:--'}</Text>
             </TouchableOpacity>
           </View>
@@ -216,7 +216,7 @@ const ReservationDetail = () => {
       </View>
 
       {/* Buttons */}
-      {reservationData.status !== 'Cancelled' && (
+      {reservationData.status !== 'cancelled' && (
         <>
           <Button
             title={isUpdating ? "Saving..." : "Update Reservation"}
@@ -232,7 +232,7 @@ const ReservationDetail = () => {
         showModal={modalVisible}
         closeModal={closeModal}
         header="Cancel Reservation"
-        text="Are you sure?"
+        text="Are you sure to cancel this reservation?"
         buttonText="Confirm Cancel"
         buttonColor="#F44336"
         action={handleCancelAPI}

@@ -2,11 +2,11 @@ import { useState, useEffect, use } from 'react';
 import { View, Pressable, Text, ScrollView, ActivityIndicator } from 'react-native';
 import TextField from '~/components/TextField'; 
 import apiClient from '~/api/client';
-import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
+// import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 import { MaterialIcons } from '@expo/vector-icons';
 
 const FAQ = () => {
-    const [faq, setFaq] = useState([]); 
+    const [faqs, setFaq] = useState([]); 
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
     useEffect(() => {
@@ -43,9 +43,9 @@ const FAQ = () => {
             );
             setFilteredItems(filtered);
         } else {
-            setFilteredItems(faq); // If search is empty, show the full list
+            setFilteredItems(faqs); 
         }
-    }, [searchQuery, faq]);
+    }, [searchQuery, faqs]);
 
     if(isLoading){
         return (
@@ -66,7 +66,7 @@ const FAQ = () => {
     return (
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
            
-            <TextField onInput={setSearchQuery} searchIcon={true} className={''}/>
+            <TextField   value={searchQuery} onInput={setSearchQuery} searchIcon={true} className={''}/>
             {filteredItems.length != 0 ? (
             <>
                 {filteredItems.map((faq, i) => {
@@ -100,7 +100,4 @@ const FAQ = () => {
     );
 }
 
-
 export default FAQ;
-
-

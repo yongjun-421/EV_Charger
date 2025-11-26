@@ -80,7 +80,7 @@ export default function Map() {
         queryParams.append('power_output_range', powerOutputFilter);
         if (connectorTypeFilter !== 'All') queryParams.append('connector_type', connectorTypeFilter);
         if (starRatingFilter > 0) queryParams.append('rating', starRatingFilter);
-
+        console.log(queryParams.toString());
         const response = await apiClient.get(`/stations?${queryParams.toString()}`);
         setStations(response.data);
       } catch (e) {
