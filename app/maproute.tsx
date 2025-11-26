@@ -1,4 +1,4 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Dimensions, Alert } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { MaterialIcons, FontAwesome5 } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import polyline from '@mapbox/polyline';
 import { showNavigationOptions } from '~/services/navigationService';
 import apiClient from '~/api/client';
+import * as Location from 'expo-location';
 
 const { width, height } = Dimensions.get('window');
 
@@ -15,89 +16,97 @@ export default function RouteScreen() {
   const router = useRouter();
   const mapRef = useRef(null);
   const [isSaved, setIsSaved] = useState(false);
-
-  // --- 1. PARSE DATA & BUILD WAYPOINTS ---
-  const routeData = useMemo(() => {
-    if (!params.apiData) return null;
-
-    try {
-      const data = JSON.parse(params.apiData);
-      const trip = data.trip;
-      
-      // Safety check
-      if (!trip) return null;
-
-      // --- A. BUILD WAYPOINTS FOR DB (Start -> Stop -> End) ---
-      const waypointsList = [];
-
-      // 1. Start Location
-      if (trip.origin) {
-        waypointsList.push({
-          name: "Origin",
-          latitude: trip.origin.lat,
-          longitude: trip.origin.lng,
-          station_id: null,
-        });
-      }
-
-      // 2. Charger Stop (If exists)
-      if (trip.charger_stop) {
-        waypointsList.push({
-          name: trip.charger_stop.name || "Charging Station",
-          // API returns 'lat'/'lng', DB needs 'latitude'/'longitude'
-          latitude: trip.charger_stop.lat, 
-          longitude: trip.charger_stop.lng,
-          station_id: trip.charger_stop.id || null,
-        });
-      }
-
-      // 3. Destination
-      if (trip.destination) {
-        waypointsList.push({
-          name: "Destination",
-          latitude: trip.destination.lat,
-          longitude: trip.destination.lng,
-          station_id: null,
-        });
-      }
-
-      // --- B. MAP COORDINATES ---
-      let coordinates = [];
-      if (trip.polyline) {
-        const points = polyline.decode(trip.polyline);
-        coordinates = points.map(point => ({
-          latitude: point[0],
-          longitude: point[1],
-        }));
-      }
-
-      // --- C. RETURN CONSOLIDATED DATA OBJECT ---
-      return {
-        path: coordinates,
-        waypoints: waypointsList, 
-        
-        // Helper objects for Map Markers
-        origin: { latitude: trip.origin.lat, longitude: trip.origin.lng },
-        destination: { latitude: trip.destination.lat, longitude: trip.destination.lng },
-        charger: trip.charger_stop ? { 
-          latitude: trip.charger_stop.lat, 
-          longitude: trip.charger_stop.lng 
-        } : null,
-
-        // UI Data
-        stationName: trip.charger_stop ? trip.charger_stop.name : "Direct Route",
-        driveTime: Math.round(trip.total_duration_min || 0),
-        cost_est: trip.charger_stop?.cost_est || 0,
-        kwh_est: trip.charger_stop?.kwh_est || 0, // Ensure this key exists in your API
-        total_distance: trip.total_distance_km || 0,
-        driving_time: trip.total_duration_min || 0
-      };
-
-    } catch (error) {
-      console.error("Error parsing route data:", error);
-      return null;
+  const [routeData, setRouteData] = useState(null);
+  const getRefinedName = async (latitude, longitude) => {
+    let refinedName;
+    const reverseGeocoded = await Location.reverseGeocodeAsync({
+      latitude,
+      longitude
+    });
+    if (reverseGeocoded.length > 0) {
+      const details = reverseGeocoded[0];
+      refinedName = details.name || details.street;
     }
+
+    return refinedName;
+  }
+  // --- 1. PARSE DATA & BUILD WAYPOINTS ---
+  useEffect(() => {
+    const processRoute = async () => {
+      if (!params.apiData) return;
+
+      try {
+        const data = JSON.parse(params.apiData);
+        const trip = data.trip;
+        if (!trip) return;
+
+        // Build waypoints
+        const waypointsList = [];
+
+        if (trip.origin) {
+          waypointsList.push({
+            name: await getRefinedName(trip.origin.lat, trip.origin.lng),
+            latitude: trip.origin.lat,
+            longitude: trip.origin.lng,
+            station_id: null,
+          });
+        }
+
+        if (trip.charger_stop) {
+          waypointsList.push({
+            name: trip.charger_stop.name || "Charging Station",
+            latitude: trip.charger_stop.lat,
+            longitude: trip.charger_stop.lng,
+            station_id: trip.charger_stop.id || null,
+          });
+        }
+
+        if (trip.destination) {
+          waypointsList.push({
+            name: await getRefinedName(trip.destination.lat, trip.destination.lng),
+            latitude: trip.destination.lat,
+            longitude: trip.destination.lng,
+            station_id: null,
+          });
+        }
+
+        // Map polyline
+        let coordinates = [];
+        if (trip.polyline) {
+          const points = polyline.decode(trip.polyline);
+          coordinates = points.map(p => ({
+            latitude: p[0],
+            longitude: p[1],
+          }));
+        }
+
+        // Final object
+        setRouteData({
+          path: coordinates,
+          waypoints: waypointsList,
+          origin: { latitude: trip.origin.lat, longitude: trip.origin.lng },
+          destination: { latitude: trip.destination.lat, longitude: trip.destination.lng },
+          charger: trip.charger_stop
+            ? { latitude: trip.charger_stop.lat, longitude: trip.charger_stop.lng }
+            : null,
+
+          stationName: trip.charger_stop?.name || "Direct Route",
+          driveTime: Math.round(trip.total_duration_min || 0),
+          cost_est: trip.charger_stop?.cost_est || 0,
+          kwh_est: trip.charger_stop?.kwh_est || 0,
+          total_distance: trip.total_distance_km || 0,
+          driving_time: trip.total_duration_min || 0,
+        });
+
+      } catch (err) {
+        console.log("Error parsing route data:", err);
+        setRouteData(null);
+      }
+    };
+
+    processRoute();
   }, [params.apiData]);
+
 
 
   // --- 2. MAP LOGIC ---
@@ -127,7 +136,7 @@ export default function RouteScreen() {
       const response = await apiClient.post('/trips', tripPayload);
 
       if (response.status === 200 || response.status === 201) {
-        const newTripId = response.data.data.id; 
+        const newTripId = response.data.data.id;
 
         // Step B: Save all Waypoints using the new Trip ID
         if (routeData.waypoints && routeData.waypoints.length > 0) {
@@ -190,7 +199,7 @@ export default function RouteScreen() {
         onMapReady={fitToCoordinates}
       >
         {/* Start Marker */}
-        <Marker coordinate={routeData.origin} title="Current Location">
+        <Marker coordinate={routeData.origin} title="Origin">
           <View className="bg-white p-2 rounded-full border border-gray-300 shadow-sm">
             <FontAwesome5 name="location-arrow" size={13} color="#2196F3" />
           </View>
@@ -198,8 +207,8 @@ export default function RouteScreen() {
 
         {/* Charger Marker (Conditional) */}
         {routeData.charger && (
-          <Marker 
-            coordinate={routeData.charger} 
+          <Marker
+            coordinate={routeData.charger}
             title={routeData.stationName}
           >
             <View className="bg-white p-2 rounded-full border border-gray-300 shadow-sm">

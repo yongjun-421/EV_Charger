@@ -7,9 +7,10 @@ const ReservationList = ({ reservations, navigateReservation }) => {
   const activeReservations = (reservations || [])
     .filter(
       (r) =>
-        r.status !== "Cancelled" &&
-        r.status !== "Completed" &&
-        r.status !== "No Show"
+        r.status !== "cancelled" &&
+        r.status !== "completed" 
+        // &&
+        // r.status !== "No Show"
     )
     .slice(0, 3);
 
@@ -17,7 +18,7 @@ const ReservationList = ({ reservations, navigateReservation }) => {
   if (activeReservations.length === 0) {
     return (
       <View className="flex-1 items-center justify-center mt-14 mb-14">
-        <Text className="text-gray-500">No Ongoing Reservation.</Text>
+        <Text className="text-gray-500">No Upcoming Reservation.</Text>
       </View>
     );
   }

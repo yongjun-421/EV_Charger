@@ -6,9 +6,9 @@ const ChargerList = ({ chargers }) => {
   // Helper to determine color based on status
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Available': return 'text-[#4CAF50]'; // Green
-      case 'Occupied': 
-      case 'Reserved': return 'text-[#FFB300]'; // Amber
+      case 'available': return 'text-[#4CAF50]'; // Green
+      case 'occupied': 
+      case 'reserved': return 'text-[#FFB300]'; // Amber
       default: return 'text-[#F44336]'; // Red
     }
   };
@@ -35,7 +35,7 @@ const ChargerList = ({ chargers }) => {
             <View className='w-[87%] flex flex-col'>
               <View className='flex flex-row justify-between'>
                 <Text className='font-semibold'>{bay.connector_type}</Text>
-                <Text className={`ml-auto font-semibold ${getStatusColor(bay.status)}`}>
+                <Text className={`ml-auto font-semibold ${getStatusColor(bay.status)} capitalize`}>
                   {bay.status}
                 </Text>
               </View>

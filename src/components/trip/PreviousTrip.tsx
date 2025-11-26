@@ -47,7 +47,7 @@ const TripCard = ({ trip }) => {
                 </View>
             </View>
             {/* Visual Route Timeline */}
-            <View className="relative h-20 mt-4 w-[90%] items-center justify-center mx-auto">
+            <View className="relative h-20 mt-4 w-[80%] items-center justify-center mx-auto">
 
                 {/* The Green Line */}
                 <View className='absolute top-[12px] h-1 w-full bg-[#81C784]' />
@@ -78,10 +78,10 @@ const TripCard = ({ trip }) => {
                                 position: 'absolute',
                                 left: `${wp.position}%`,
                                 transform: [{ translateX: -40 }],
-                                width: 80,
+                                width: 90,
                             }}
                         >
-                            <Text numberOfLines={1} className="text-xs text-center font-semibold text-[#777777]">
+                            <Text numberOfLines={3}  className="text-xs text-center font-semibold text-[#777777]">
                                 {wp.name}
                             </Text>
                             {wp.charge && <Text className="text-xs text-center text-[#777777]">{wp.charge}</Text>}
@@ -89,7 +89,8 @@ const TripCard = ({ trip }) => {
                     ))}
                 </View>
             </View>
-            <View className="flex-row justify-between gap-3">
+            {/* Action Button */}
+            <View className="flex-row justify-between gap-3 mt-4">
                 <Pressable className="flex-1 bg-red-500 py-3 rounded-xl items-center"
                     onPress={deleteTrip}>
                     <Text className="text-white font-semibold">Delete Trip</Text>
@@ -106,8 +107,6 @@ const TripCard = ({ trip }) => {
                 </Pressable>
 
             </View>
-
-
         </View>
     );
 };

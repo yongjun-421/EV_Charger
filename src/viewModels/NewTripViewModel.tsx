@@ -7,6 +7,8 @@ export const useNewTripViewModel = () => {
   const [sliderValue, setSliderValue] = useState(50);
   const [targetSOC, setTargetSOC] = useState(100);
   const [vehicle, setVehicle] = useState(defaultVehicle);
+  const [start, setStart]=useState('');
+  const [end, setEnd]=useState('');
 
   const handleAddWaypoint = () => {
     const newWaypoint = {
@@ -41,6 +43,10 @@ export const useNewTripViewModel = () => {
     sliderValue,
     vehicle,
     targetSOC,
+    start,
+    end,
+    setStart,
+    setEnd,
     handleAddWaypoint,
     handleRemoveWaypoint,
     handleWaypointChange,

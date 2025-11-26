@@ -75,10 +75,10 @@ const Reservation_History = () => {
                                 {/* Header: Title and Status */}
                                 <View className='flex-row justify-between mb-2'>
                                     <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
-                                    <Text className={`font-semibold text-xl ${reservation.status === 'Ongoing' ? 'text-[#FFB300]' :
-                                            reservation.status === 'Cancelled' || reservation.status === 'No Show' ? 'text-[#F44336]' :
+                                    <Text className={`font-semibold text-xl ${reservation.status === 'upcoming' ? 'text-[#FFB300]' :
+                                            reservation.status === 'cancelled' || reservation.status === 'no show' ? 'text-[#F44336]' :
                                                 'text-[#4CAF50]'
-                                        }`}>
+                                        } capitalize`}>
                                         {reservation.status}
                                     </Text>
                                 </View>

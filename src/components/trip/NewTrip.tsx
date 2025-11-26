@@ -6,7 +6,7 @@ import TextField from '~/components/TextField';
 import { useNewTripViewModel } from '~/viewModels/NewTripViewModel';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
-import tripRecommendation from '~/api/tripRecommendation'; 
+import tripRecommendation from '~/api/tripRecommendation';
 
 const NewTrip = () => {
   const {
@@ -23,25 +23,32 @@ const NewTrip = () => {
   } = useNewTripViewModel();
 
   const [loading, setLoading] = useState(false);
-
   // --- 1. HELPER: Convert Address String to Coordinates ---
   const getCoordinates = async (address) => {
     try {
-      // Request permission
+      // 1. Request permission
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert('Permission denied', 'Allow location access to find charging stations.');
         return null;
       }
 
-      // Geocode
       const geocodedLocation = await Location.geocodeAsync(address);
+
       if (geocodedLocation.length > 0) {
+        const { latitude, longitude } = geocodedLocation[0];
+
+        const reverseGeocoded = await Location.reverseGeocodeAsync({
+          latitude,
+          longitude
+        });
+
         return {
-          latitude: geocodedLocation[0].latitude,
-          longitude: geocodedLocation[0].longitude,
+          latitude,
+          longitude
         };
       }
+
       return null;
     } catch (error) {
       console.error("Geocoding error:", error);
@@ -67,8 +74,10 @@ const NewTrip = () => {
     setLoading(true);
 
     try {
-      const startCoords = await getCoordinates(startText);
-      const endCoords = await getCoordinates(endText);
+      const [startCoords, endCoords] = await Promise.all([
+        getCoordinates(startText),
+        getCoordinates(endText)
+      ]);
 
       if (!startCoords || !endCoords) {
         setLoading(false);
@@ -88,8 +97,6 @@ const NewTrip = () => {
         battery_capacity_kwh: 60, // based on vehicle
         preferred_speed: "any"
       };
-
-      console.log("Sending Payload:", payload);
 
       const response = await tripRecommendation.post('', payload);
 
@@ -156,7 +163,7 @@ const NewTrip = () => {
             keyboardShouldPersistTaps="handled"
           />
         </View>
-        
+
         <View>
           <View className="flex-row items-center justify-between mb-2">
             <Text className='text-xl font-semibold'>Vehicle Model</Text>
@@ -188,8 +195,8 @@ const NewTrip = () => {
             />
           </View>
         </View>
-                    <Text className='text-xl font-semibold  mb-2'>Target Charging %</Text>
-          <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
+        <Text className='text-xl font-semibold  mb-2'>Target Charging %</Text>
+        <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
           <Text className='text-[#4CAF50] text-4xl font-semibold text-center'>{targetSOC.toFixed(0)}%</Text>
           <Slider
             style={{ width: '100%', height: 40 }}
