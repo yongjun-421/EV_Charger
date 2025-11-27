@@ -10,6 +10,7 @@ import { stationInfo } from '~/models/StationInfo';
 import ChargerList from '~/components/List/ChargerList';
 import ReviewList from '~/components/List/ReviewList';
 import apiClient from '~/api/client';
+import { useIsFocused } from '@react-navigation/native';
 const screenWidth = Dimensions.get('window').width;
 import * as Location from 'expo-location';
 
@@ -21,6 +22,7 @@ const Station = () => {
   const [bookmarked, setBookmarked] = useState(null);
   const [reviews, setReviews] = useState([]);
   const isCurrentlyBookmarked = bookmarked !== null;
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     if (!stationId) return;
@@ -55,7 +57,7 @@ const Station = () => {
     };
 
     fetchData();
-  }, [stationId]);
+  }, [stationId, isFocused]);
 
   const handleToggleBookmark = () => {
     if (isCurrentlyBookmarked) {
