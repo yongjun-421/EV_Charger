@@ -58,23 +58,18 @@ const Reserve = () => {
         fetchData();
     }, [stationId]);
 
-    // --- HELPER: Format Date Objects ---
     const formatDate = (date) => {
-        // Returns YYYY-MM-DD
         return date.toISOString().split('T')[0];
     };
 
     const formatTime = (date) => {
-        // Returns HH:mm
         if(!date) return null;
         const hours = date.getHours().toString().padStart(2, '0');
         const minutes = date.getMinutes().toString().padStart(2, '0');
         return `${hours}:${minutes}`;
     };
 
-    // --- API ACTION: Submit Reservation ---
     const submitReservation = async () => {
-        // 1. Validation
         if (selectedBay === null || selectedBay === undefined) {
             Alert.alert("Selection Required", "Please select a charger bay.");
             return;
@@ -87,8 +82,6 @@ const Reserve = () => {
         setIsSubmitting(true);
 
         try {
-            // 2. Prepare Payload
-            // Access the actual ID from the stationData using the selectedBay index
             const actualChargerId = stationData.chargers[selectedBay].id; 
 
             const payload = {
@@ -100,11 +93,10 @@ const Reserve = () => {
 
             console.log("Sending payload:", payload);
 
-            // 3. Send Request
             const response = await apiClient.post('/reservations', payload);
 
             if (response.status === 201) {
-                setModalVisible(true); // Show success modal
+                setModalVisible(true);
             }
 
         } catch (e) {
@@ -138,7 +130,6 @@ const Reserve = () => {
         );
     }
 
-    // Wait for data before rendering main UI
     if (!stationData) return null;
 
     return (
