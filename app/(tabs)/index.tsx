@@ -6,7 +6,7 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
 import apiClient from '~/api/client';
 import { useIsFocused } from '@react-navigation/native';
-import {formatTime, formatDate} from '~/utils/timeFormatter';
+import {formatSecondToTime} from '~/utils/timeFormatter';
 import BookmarkList from '~/components/List/BookmarkIndexList';
 import ReservationList from '~/components/List/ReservationIndexList';
 
@@ -16,8 +16,14 @@ const App = () => {
   const [modalVisibile, setModalVisible] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [reservations, setReservations] = useState([]);
-
+  const [dashboard, setDashboard] = useState({
+  total_energy_consumed: 0,
+  total_cost: 0,
+  total_charging_time: 0,
+  total_co2_saved: 0
+});
   useEffect(() => {
+    //Remember to change the id 
     const fetchBookmarks = async () => {
       try {
         const response = await apiClient.get(`/bookmarks/${1}`);
@@ -36,8 +42,18 @@ const App = () => {
       }
     };
 
+    const fetchDashboard = async()=>{
+      try{
+        const response = await apiClient.get(`/sessions/dashboard/${4}`);
+        setDashboard(response.data.data);
+      }catch (error){
+        console.error("Error fetching dashboard:", error);
+      }
+    }
+
     fetchBookmarks();
     fetchReservations();
+    fetchDashboard();
   }, [isFocused]);
 
   const submit = (data) => {
@@ -82,19 +98,19 @@ const App = () => {
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold '>Charging time</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>0 m</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{formatSecondToTime(dashboard.total_charging_time)}</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
                 <Text className='font-bold'>Charging cost</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>MYR 0.00</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>MYR {(dashboard.total_cost).toFixed(2)}</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>Energry consumed</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>0 kWh</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_energy_consumed).toFixed(2)} kWh</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>CO2 Saved</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>0 g</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_co2_saved).toFixed(2)} kg</Text>
               </View>
             </View>
           </View>
