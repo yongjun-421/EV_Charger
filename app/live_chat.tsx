@@ -71,13 +71,15 @@ import {
 import io from 'socket.io-client';
 import { StatusBar } from 'expo-status-bar';
 
-const YOUR_IP = '192.168.1.35';
+// ⚠️ CHANGE THIS TO YOUR COMPUTER'S LOCAL NETWORK IP
+const YOUR_IP = '192.168.1.35'; 
 const SOCKET_URL = `http://${YOUR_IP}:3001`; 
 
 export default function Live_Chat() {
-  const [step, setStep] = useState('setup'); 
+  const [step, setStep] = useState('setup'); // 'setup' | 'chat'
   const [socket, setSocket] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [creatingSession, setCreatingSession] = useState(false);
   const [status, setStatus] = useState('Disconnected');
   
   // Data
@@ -88,67 +90,160 @@ export default function Live_Chat() {
   
   const typingTimeoutRef = useRef(null);
 
-  // --- SOCKET SETUP ---
+  // --- SOCKET INITIALIZATION ---
   useEffect(() => {
     const newSocket = io(SOCKET_URL, {
       transports: ['websocket'],
       autoConnect: false
     });
 
-    newSocket.on('connect', () => setStatus('Online 🟢'));
-    newSocket.on('disconnect', () => setStatus('Offline 🔴'));
+    // Connection Events
+    newSocket.on('connect', () => {
+      console.log('Connected to socket server');
+      setStatus('Connected 🟢');
+    });
+
+    newSocket.on('disconnect', () => {
+      console.log('Disconnected');
+      setStatus('Disconnected 🔴');
+    });
     
+    newSocket.on('connect_error', (err) => {
+      console.log('Connection Error:', err);
+      setStatus('Error ⚠️');
+    });
+
+    // Chat Events
     newSocket.on('member:chat-initiated', (data) => {
       setLoading(false);
-      console.log("Server Response:", data);
       if (data.success) {
-        if (data.sessionId) setFormData(p => ({ ...p, sessionId: data.sessionId.toString() }));
+        if (data.sessionId) {
+          setFormData(prev => ({ ...prev, sessionId: data.sessionId.toString() }));
+        }
+        addSystemMessage(`Chat started! Session ID: ${data.sessionId}.`);
         setStep('chat');
       } else {
-        Alert.alert('Error', 'Could not start chat');
+        Alert.alert('Error', 'Failed to start chat: ' + (data.error || 'Unknown error'));
       }
     });
 
     newSocket.on('message:receive', (data) => {
-      setMessages(prev => [...prev, {
-        id: Date.now().toString(),
-        text: data.message,
-        sender: data.senderType,
-        time: new Date()
-      }]);
+      addMessage(data.message, data.senderType);
     });
 
-    newSocket.on('typing:user-typing', (d) => d.userType === 'admin' && setIsAdminTyping(true));
+    newSocket.on('session:status-changed', (data) => {
+      addSystemMessage(`Chat status changed to: ${data.status}`);
+    });
+
+    newSocket.on('typing:user-typing', (d) => {
+      if (d.userType === 'admin') setIsAdminTyping(true);
+    });
+
     newSocket.on('typing:user-stopped', () => setIsAdminTyping(false));
 
     setSocket(newSocket);
+
+    // Cleanup
     return () => newSocket.disconnect();
   }, []);
 
+  // --- HELPER FUNCTIONS ---
+  const addMessage = (text, sender, type = 'text') => {
+    setMessages(prev => [...prev, {
+      id: Date.now().toString() + Math.random().toString(),
+      text,
+      sender, // 'member', 'admin', or 'system'
+      type,
+      time: new Date()
+    }]);
+  };
+
+  const addSystemMessage = (text) => {
+    addMessage(text, 'system', 'system');
+  };
+
   // --- ACTIONS ---
-  const startChat = () => {
+
+  // 1. Create New Session (Logic from HTML)
+  const createNewSession = () => {
     if (!formData.name || !formData.memberId) return Alert.alert('Required', 'Name and ID needed');
+    
+    setCreatingSession(true);
+
+    // Ensure connection
+    if (!socket.connected) socket.connect();
+
+    // Set up one-time listeners similar to the HTML promise logic
+    const handleSuccess = (data) => {
+      setCreatingSession(false);
+      socket.off('member:session-created', handleSuccess);
+      socket.off('member:session-error', handleError);
+      
+      if (data.session_id) {
+        setFormData(prev => ({ ...prev, sessionId: data.session_id.toString() }));
+        Alert.alert('Success', `New Session Created: ${data.session_id}`);
+      } else {
+        Alert.alert('Info', 'Session created but no ID returned.');
+      }
+    };
+
+    const handleError = (error) => {
+      setCreatingSession(false);
+      socket.off('member:session-created', handleSuccess);
+      socket.off('member:session-error', handleError);
+      Alert.alert('Error', error.error || error.message || 'Failed to create session');
+    };
+
+    // Listen once
+    socket.once('member:session-created', handleSuccess);
+    socket.once('member:session-error', handleError);
+
+    // Emit request
+    socket.emit('member:create-session', {
+      memberId: parseInt(formData.memberId),
+      memberName: formData.name
+    });
+
+    // Timeout safety
+    setTimeout(() => {
+      if (creatingSession) {
+        setCreatingSession(false);
+        socket.off('member:session-created', handleSuccess);
+        socket.off('member:session-error', handleError);
+        Alert.alert('Timeout', 'Server did not respond. Try starting chat directly.');
+      }
+    }, 10000);
+  };
+
+  // 2. Start Chat (Logic from HTML)
+  const startChat = () => {
+    // if (!formData.name || !formData.memberId) return Alert.alert('Required', 'Name and ID needed');
+    
     setLoading(true);
     if (!socket.connected) socket.connect();
     
+    // Allow socket a moment to connect if it wasn't already
     setTimeout(() => {
       socket.emit('member:initiate-chat', {
-        memberId: parseInt(formData.memberId),
+        //rememebr to change to implement with auth
+        memberId: parseInt(1),
         memberName: formData.name,
-        sessionId: formData.sessionId ? formData.sessionId : undefined
+        // Send undefined if string is empty so backend auto-creates session
+        sessionId: formData.sessionId ? parseInt(formData.sessionId) : undefined 
       });
     }, 500);
   };
 
+  // 3. Send Message
   const sendMessage = () => {
     if (!inputText.trim()) return;
     const msg = inputText.trim();
-    
+
     socket.emit('message:send', {
-      sessionId: formData.sessionId,
+      sessionId: parseInt(formData.sessionId),
       message: msg,
       senderType: 'member',
-      senderId: formData.memberId,
+      senderId: parseInt(formData.memberId),
       senderName: formData.name
     });
 
@@ -156,57 +251,53 @@ export default function Live_Chat() {
     setInputText('');
   };
 
+  // 4. Typing Handler
   const handleTyping = (text) => {
     setInputText(text);
-    socket.emit('typing:start', { sessionId: parseInt(formData.sessionId), userType: 'member', userName: formData.name });
     
-    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-    typingTimeoutRef.current = setTimeout(() => {
-      socket.emit('typing:stop', { sessionId: parseInt(formData.sessionId) });
-    }, 2000);
+    if (formData.sessionId) {
+      socket.emit('typing:start', { 
+        sessionId: parseInt(formData.sessionId), 
+        userType: 'member', 
+        userName: formData.name 
+      });
+      
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = setTimeout(() => {
+        socket.emit('typing:stop', { sessionId: parseInt(formData.sessionId) });
+      }, 2000);
+    }
   };
 
-  // --- UI ---
+  // --- RENDER ---
   return (
     <SafeAreaView className="flex-1 bg-white">
       <StatusBar style="dark" />
       
       {/* HEADER */}
-      <View className="p-4 border-b border-gray-200 flex-row justify-between items-center">
-        <Text className="text-lg font-bold">Support Chat</Text>
-        <Text className="text-xs text-gray-500">{status}</Text>
+      <View className="p-4 border-b border-gray-200 flex-row justify-between items-center bg-white">
+        <Text className="text-lg font-bold">Customer Support</Text>
+        <Text className={`text-xs ${status.includes('Connected') ? 'text-green-600' : 'text-red-500'}`}>
+          {status}
+        </Text>
       </View>
 
       {/* SETUP SCREEN */}
       {step === 'setup' && (
-        <View className="flex-1 p-6 justify-center">
-          <Text className="mb-1 font-medium text-gray-700">Name</Text>
-          <TextInput 
-            className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50"
-            value={formData.name} onChangeText={t => setFormData({...formData, name: t})}
-          />
+        <View className="flex-1 p-6 justify-center bg-gray-50">
+
           
-          <Text className="mb-1 font-medium text-gray-700">Member ID</Text>
-          <TextInput 
-            className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50"
-            value={formData.memberId} onChangeText={t => setFormData({...formData, memberId: t})}
-            keyboardType="numeric"
-          />
+          <Text className="font-medium text-gray-700 text-center mb-4">Start chatting with our customer support to get assistance!</Text>
 
-          <Text className="mb-1 font-medium text-gray-700">Session ID (Optional)</Text>
-          <TextInput 
-            className="border border-gray-300 rounded-lg p-3 mb-6 bg-gray-50"
-            value={formData.sessionId} onChangeText={t => setFormData({...formData, sessionId: t})}
-            keyboardType="numeric"
-            placeholder="Leave empty for new session"
-          />
-
-          <TouchableOpacity 
-            className="bg-black py-4 rounded-lg items-center"
-            onPress={startChat}
-          >
-            {loading ? <ActivityIndicator color="#fff"/> : <Text className="text-white font-bold">Start Chat</Text>}
-          </TouchableOpacity>
+          <View className="flex-row">
+            <TouchableOpacity 
+              className="flex-1 bg-[#00c950] py-4 rounded-lg items-center"
+              onPress={startChat}
+              disabled={creatingSession || loading}
+            >
+              {loading ? <ActivityIndicator color="#fff"/> : <Text className="text-white font-bold">Start Chat</Text>}
+            </TouchableOpacity>
+          </View>
         </View>
       )}
 
@@ -218,29 +309,60 @@ export default function Live_Chat() {
             keyExtractor={item => item.id}
             contentContainerStyle={{ padding: 15 }}
             renderItem={({ item }) => {
+              // System Message
+              if (item.sender === 'system') {
+                return (
+                  <View className="items-center py-2 mb-2">
+                    <Text className="text-xs text-gray-500 italic text-center px-4">
+                      {item.text}
+                    </Text>
+                  </View>
+                );
+              }
+
+              // Chat Message
               const isMe = item.sender === 'member';
               return (
                 <View className={`mb-3 flex-row ${isMe ? 'justify-end' : 'justify-start'}`}>
-                  <View className={`px-4 py-2 rounded-2xl max-w-[80%] ${isMe ? 'bg-blue-600' : 'bg-gray-200'}`}>
-                    <Text className={`${isMe ? 'text-white' : 'text-black'}`}>{item.text}</Text>
+                  <View 
+                    className={`px-4 py-3 rounded-2xl max-w-[80%] shadow-sm
+                    ${isMe ? 'bg-[#00c950] rounded-br-none' : 'bg-gray-200 rounded-bl-none'}`}
+                  >
+                    <Text className={`${isMe ? 'text-white' : 'text-gray-800'}`}>
+                      {item.text}
+                    </Text>
+                    <Text className={`text-[10px] mt-1 ${isMe ? 'text-blue-200' : 'text-gray-500'}`}>
+                      {item.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </Text>
                   </View>
                 </View>
               );
             }}
           />
           
-          {isAdminTyping && <Text className="px-4 text-xs text-gray-500 mb-2">Admin is typing...</Text>}
+          <View className="bg-white border-t border-gray-100">
+            {isAdminTyping && (
+               <Text className="px-4 py-2 text-xs text-gray-500 italic animate-pulse">
+                 Admin is typing...
+               </Text>
+            )}
 
-          <View className="p-3 border-t border-gray-200 flex-row items-center gap-2">
-            <TextInput 
-              className="flex-1 bg-gray-100 rounded-full px-4 py-2 border border-gray-300"
-              placeholder="Type message..."
-              value={inputText}
-              onChangeText={handleTyping}
-            />
-            <TouchableOpacity onPress={sendMessage} className="bg-blue-600 p-3 rounded-full">
-              <Text className="text-white font-bold text-xs">SEND</Text>
-            </TouchableOpacity>
+            <View className="p-3 flex-row items-center gap-2">
+              <TextInput 
+                className="flex-1 bg-gray-100 rounded-full px-5 py-3 border border-gray-200 text-sm"
+                placeholder="Type your message..."
+                value={inputText}
+                onChangeText={handleTyping}
+                onSubmitEditing={sendMessage}
+              />
+              <TouchableOpacity 
+                onPress={sendMessage} 
+                className={`p-3 rounded-full ${!inputText.trim() ? 'bg-gray-300' : 'bg-[#00c950]'}`}
+                disabled={!inputText.trim()}
+              >
+                <Text className="text-white font-bold text-xs px-2">SEND</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </KeyboardAvoidingView>
       )}
