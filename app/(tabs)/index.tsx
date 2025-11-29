@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,7 +12,7 @@ import ReservationList from '~/components/List/ReservationIndexList';
 
 const App = () => {
   const isFocused = useIsFocused();
-  const [show, setShow] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [modalVisibile, setModalVisible] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [reservations, setReservations] = useState([]);
@@ -22,39 +22,30 @@ const App = () => {
     total_charging_time: 0,
     total_co2_saved: 0
   });
-  useEffect(() => {
-    //Remember to change the id 
-    const fetchBookmarks = async () => {
-      try {
-        const response = await apiClient.get(`/bookmarks/${1}`);
-        setBookmarks(response.data);
-      } catch (error) {
-        console.error("Error fetching bookmarks:", error);
-      }
-    };
+useEffect(() => {
+  const fetchAll = async () => {
+    setIsLoading(true);
 
-    const fetchReservations = async () => {
-      try {
-        const response = await apiClient.get(`/reservations/${1}`);
-        setReservations(response.data.data);
-      } catch (error) {
-        console.error("Error fetching reservations:", error);
-      }
-    };
+    try {
+      const [bookmarksRes, reservationsRes, dashboardRes] = await Promise.all([
+        apiClient.get(`/bookmarks/${1}`),
+        apiClient.get(`/reservations/${1}`),
+        apiClient.get(`/sessions/dashboard/${4}`)
+      ]);
 
-    const fetchDashboard = async () => {
-      try {
-        const response = await apiClient.get(`/sessions/dashboard/${4}`);
-        setDashboard(response.data.data);
-      } catch (error) {
-        console.error("Error fetching dashboard:", error);
-      }
+      setBookmarks(bookmarksRes.data);
+      setReservations(reservationsRes.data.data);
+      setDashboard(dashboardRes.data.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    fetchBookmarks();
-    fetchReservations();
-    fetchDashboard();
-  }, [isFocused]);
+  fetchAll();
+}, [isFocused]);
+
 
   const submit = (data) => {
     submitFeedback(data.selectedOption, data.description);
@@ -87,6 +78,14 @@ const App = () => {
 
   const navigateReservation = (reservationId) => {
     router.push({ pathname: "../reservation/reservation_detail", params: { reservationId: reservationId } })
+  }
+
+  if(isLoading){
+            return (
+                <View className="flex-1 items-center justify-center bg-gray-100">
+                    <ActivityIndicator size="large" color="#4CAF50" />
+                </View>
+            );
   }
 
   return (
@@ -129,7 +128,7 @@ const App = () => {
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-            {show ? (
+            
               <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
                 <View className='flex-row items-center'>
                   <CircularProgress
@@ -178,11 +177,11 @@ const App = () => {
                   </View>
                 </View>
               </TouchableOpacity>
-            ) : (
-              <View className='flex-1 items-center justify-center mt-14 mb-14'>
+            
+              {/* <View className='flex-1 items-center justify-center mt-14 mb-14'>
                 <Text className='text-gray-500'>No ongoing session.</Text>
-              </View>
-            )}
+              </View> */}
+            
           </View>
           {/* Reservation */}
           <View className='w-full flex-row justify-between items-center'>
