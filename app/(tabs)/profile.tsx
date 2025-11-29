@@ -1,47 +1,32 @@
-import React from 'react';
+import React, { use } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView, ScrollView, Text, View, TouchableOpacity, FlatList, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
+import { useState, useEffect } from 'react';
+import apiClient from '~/api/client';
 
 
 const profileMenus = [
-    {
-        id: '1',
-        name: 'My Vehicles',
-        icon: 'directions-car',
-        path: '/myvehicles'
-    },
+    { id: '1', name: 'My Vehicles (IMAGE URI)', icon: 'directions-car', path: '/myvehicles' },
     // {
     //     id: '2',
     //     name: 'My Favorites',
     //     icon: 'favorite',
     //     path: '/favorites'
     // },
-     {
-        id: '2',
-        name: 'Add Vehicle',
-        icon: 'favorite',
-        path: '/addvehicle'
-    },
-    {
-        id: '3',
-        name: 'Notification',
-        icon: 'notifications',
-        path: '/notification/notificationList'
-    },
-    {
-        id: '4',
-        name: 'Help and Support',
-        icon: 'help',
-        path: '/faq'
-    },
-    {
-        id: '5',
-        name: 'Login',
-        icon: 'help',
-        path: '/login'
-    },
+    { id: '2', name: 'Add Vehicle (Image URI)', icon: 'favorite', path: '/addvehicle' },
+    { id: '3', name: 'Notification', icon: 'notifications', path: '/notification/notificationList' },
+    { id: '4', name: 'Help and Support', icon: 'help', path: '/faq' },
+    { id: '5', name: 'Login', icon: 'help', path: '/login' },
+    { id: '6', name: 'Membership Plan (UI)', icon: 'help', path: '/membership' },
+    { id: '7', name: 'Tier (UI)', icon: 'help', path: '/tier' },
+    { id: '8', name: 'Register (Pending API)', icon: 'help', path: '/register' },
+    { id: '9', name: 'Point History(UI)', icon: 'help', path: '/point_history' },
+    { id: '10', name: 'Voucher', icon: 'help', path: '/voucher' },
+    { id: '11', name: ' ', icon: 'help', path: '/' },
+    { id: '12', name: 'P ', icon: 'help', path: '/' },
+    { id: '13', name: '', icon: 'help', path: '' },
 ];
 
 const user = {
@@ -126,18 +111,18 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth, gradient }) => {
 
                     <View className="mt-4">
                         <Text className="text-2xl font-bold text-gray-800">{tier.name}</Text>
-                        <Text className="text-gray-500">{pointsToGoText()}</Text>
+                        <Text className="text-gray-500 mt-1">{pointsToGoText()}</Text>
                     </View>
 
                     {/* Progress Bar */}
                     <View className="mt-6 relative items-center">
                         <View className="w-full h-2 bg-white rounded-full">
-                            <View className="h-2 bg-[#81C784] rounded-full" style={{ width: `${progressPercentage}%` }} />
+                            <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${progressPercentage}%` }} />
                         </View>
                         {/* Only show the bolt icon on the current tier's progress bar */}
                         {isCurrentTier && (
-                            <View className="absolute" style={{ left: `${Math.max(0, progressPercentage - 5)}%`, top: -8 }}>
-                                <MaterialIcons name="bolt" size={24} color="#facc15" />
+                            <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 6), 92)}%`, top: -14 }}>
+                                <MaterialIcons name="bolt" size={32} color="#facc15" />
                             </View>
                         )}
                     </View>
@@ -175,7 +160,7 @@ const { width: screenWidth } = Dimensions.get('window');
 const cardWidth = screenWidth - PADDING * 3;
 const ITEM_FULL_WIDTH = cardWidth + PADDING;
 
-const AccountStat = ({ iconName, value, label, onPress}) => (
+const AccountStat = ({ iconName, value, label, onPress }) => (
     <TouchableOpacity className="items-center flex-1" onPress={onPress}>
         <View className="bg-[#4CAF50] w-14 h-14 rounded-full justify-center items-center mb-2">
             <MaterialIcons name={iconName} size={28} color="white" />
@@ -186,6 +171,7 @@ const AccountStat = ({ iconName, value, label, onPress}) => (
 );
 
 const Profile = () => {
+    const [points, setPoints] = useState([0]);
     const handleNavigation = (path) => {
         router.push(path);
     };
@@ -203,9 +189,13 @@ const Profile = () => {
         offset: ITEM_FULL_WIDTH * index,
         index,
     });
+
+
     return (
         <SafeAreaView className="flex-1 bg-gray-100">
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false}
+                nestedScrollEnabled={true}
+                contentContainerStyle={{ paddingBottom: 50 }}>
                 <View className="px-4 ">
                     <View className="flex-row justify-between items-center">
                         <View className='flex-row justify-start items-baseline'>
@@ -223,7 +213,7 @@ const Profile = () => {
                                 </View>
                             </View>
                         </View>
-                        <TouchableOpacity className='justify-items-end' onPress={()=>router.push('membership')}>
+                        <TouchableOpacity className='justify-items-end' onPress={() => router.push('membership')}>
                             <Text className="text-green-600 font-normal ">Renew Now</Text>
                         </TouchableOpacity>
                     </View>
@@ -260,11 +250,11 @@ const Profile = () => {
                 <View className="px-4 mt-2">
                     <Text className="text-xl font-bold text-gray-800 mb-3">My Account</Text>
                     <View className="bg-[#D8EBCC] rounded-2xl p-4 flex-row justify-around items-center">
-                        <AccountStat iconName="account-balance-wallet" value="88.88" label="Wallet (MYR)"/>
+                        <AccountStat iconName="account-balance-wallet" value="88.88" label="Wallet (MYR)" />
                         <View className="w-px h-16 bg-[#4CAF50]" />
-                        <AccountStat iconName="bolt" value="286" label="Bolts" />
+                        <AccountStat iconName="bolt" value={points ?? 0} label="Bolts" onPress={() => router.push('../point_history')} />
                         <View className="w-px h-16 bg-[#4CAF50]" />
-                        <AccountStat iconName="redeem" value="286" label="Vouchers" onPress={()=> router.push('../voucher')}/>
+                        <AccountStat iconName="redeem" value="286" label="Vouchers" onPress={() => router.push('../voucher')} />
                     </View>
                 </View>
 
