@@ -89,15 +89,12 @@ const NotificationSettings = () => {
                 member_id : 1,
                 allow_all : currentSettings.allow_all,
                 account_updates : currentSettings.account_updates,
-                charging_updats : currentSettings.charging_updats,
-                charging_completed : currentSettings.charging_completed,
-                charging_interrupted : currentSettings.charging_interrupted,
-                reservation_confirmed : currentSettings.reservation_confirmed,
-                reservation_reminder : currentSettings.reservation_reminder,
+                charging_updates : currentSettings.charging_updates,
+                reservation_updates : currentSettings.reservation_updates,
             }
             apiClient.put(`/notification-settings`,notificationSettings)
             .then((response)=>{
-                console.log("success");
+                console.log("success",response.data);
             }).catch(()=>{
                 console.log("error");
             })
@@ -166,36 +163,13 @@ const NotificationSettings = () => {
                             onValueChange={() => handleToggle('charging_updates')}
                         />
                     </View>
-                    <View className="pt-2">
-                        <SettingsRow
-                            label="Charging Completed"
-                            value={settings.charging_completed}
-                            onValueChange={() => handleToggle('charging_completed')}
-                        />
-                    </View>
-
-                    <View className="pt-2">
-                        <SettingsRow
-                            label="Charging Interrupted"
-                            value={settings.charging_interrupted}
-                            onValueChange={() => handleToggle('charging_interrupted')}
-                        />
-                    </View>
-
 
                     <Text className="text-lg font-semibold text-gray-700 mt-6 mb-3 px-1">Reservation</Text>
                     <View className="space-y-2">
                         <SettingsRow
-                            label="Reservation Confirmed"
-                            value={settings.reservation_confirmed}
-                            onValueChange={() => handleToggle('reservation_confirmed')}
-                        />
-                    </View>
-                    <View className="pt-2">
-                        <SettingsRow
-                            label="Reservation Reminder"
-                            value={settings.reservation_reminder}
-                            onValueChange={() => handleToggle('reservation_reminder')}
+                            label="Reservation Updates"
+                            value={settings.reservation_updates}
+                            onValueChange={() => handleToggle('reservation_updates')}
                         />
                     </View>
                 </>

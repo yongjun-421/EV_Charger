@@ -6,7 +6,7 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
 import apiClient from '~/api/client';
 import { useIsFocused } from '@react-navigation/native';
-import {formatSecondToTime} from '~/utils/timeFormatter';
+import { formatSecondToTime } from '~/utils/timeFormatter';
 import BookmarkList from '~/components/List/BookmarkIndexList';
 import ReservationList from '~/components/List/ReservationIndexList';
 
@@ -17,11 +17,11 @@ const App = () => {
   const [bookmarks, setBookmarks] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [dashboard, setDashboard] = useState({
-  total_energy_consumed: 0,
-  total_cost: 0,
-  total_charging_time: 0,
-  total_co2_saved: 0
-});
+    total_energy_consumed: 0,
+    total_cost: 0,
+    total_charging_time: 0,
+    total_co2_saved: 0
+  });
   useEffect(() => {
     //Remember to change the id 
     const fetchBookmarks = async () => {
@@ -32,9 +32,9 @@ const App = () => {
         console.error("Error fetching bookmarks:", error);
       }
     };
-    
+
     const fetchReservations = async () => {
-      try{
+      try {
         const response = await apiClient.get(`/reservations/${1}`);
         setReservations(response.data.data);
       } catch (error) {
@@ -42,11 +42,11 @@ const App = () => {
       }
     };
 
-    const fetchDashboard = async()=>{
-      try{
+    const fetchDashboard = async () => {
+      try {
         const response = await apiClient.get(`/sessions/dashboard/${4}`);
         setDashboard(response.data.data);
-      }catch (error){
+      } catch (error) {
         console.error("Error fetching dashboard:", error);
       }
     }
@@ -65,7 +65,7 @@ const App = () => {
     const feedbackData = {
       member_id: 1,
       reason: reason,
-      description: description 
+      description: description
     };
     console.log("Feedback:", feedbackData);
     apiClient.post('/feedbacks', feedbackData)
@@ -82,11 +82,11 @@ const App = () => {
   }
 
   const navigateBookmarked = (stationId) => {
-    router.push({ pathname: "/station", params:{stationId:stationId}})
+    router.push({ pathname: "/station", params: { stationId: stationId } })
   }
 
   const navigateReservation = (reservationId) => {
-    router.push({ pathname: "../reservation/reservation_detail", params : {reservationId:reservationId}})
+    router.push({ pathname: "../reservation/reservation_detail", params: { reservationId: reservationId } })
   }
 
   return (
@@ -130,58 +130,58 @@ const App = () => {
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             {show ? (
-            <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
-              <View className='flex-row items-center'>
-                <CircularProgress
-                  value={22}
-                  maxValue={100}
-                  radius={80}
-                  valuePrefix={<MaterialCommunityIcons name="lightning-bolt-outline" size={34} />}
-                  valueSuffix={<MaterialIcons name='percent' size={34} />}
-                  progressValueColor={'#4CAF50'}
-                  activeStrokeColor={'#4CAF50'}
-                  inActiveStrokeColor={'#D9D9D9'}
-                  inActiveStrokeOpacity={1}
-                  inActiveStrokeWidth={20}
-                  activeStrokeWidth={20}
-                  title={22 + 'kWh'}
-                  titleColor={'#4CAF50'}
-                  subtitle={'consumed'}
-                  progressValueFontSize={32}
-                  titleFontSize={15}
-                  subtitleFontSize={10}
-                  titleStyle={{ fontWeight: 'bold' }}
-                  strokeLinecap={'round'}
-                />
-                <View className='flex-col ml-4 w-full'>
-                  <View className='mb-2 '>
-                    <View className='flex flex-row items-center font-medium '>
-                      <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
-                      <Text className=''>Charging time</Text>
+              <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
+                <View className='flex-row items-center'>
+                  <CircularProgress
+                    value={22}
+                    maxValue={100}
+                    radius={80}
+                    valuePrefix={<MaterialCommunityIcons name="lightning-bolt-outline" size={34} />}
+                    valueSuffix={<MaterialIcons name='percent' size={34} />}
+                    progressValueColor={'#4CAF50'}
+                    activeStrokeColor={'#4CAF50'}
+                    inActiveStrokeColor={'#D9D9D9'}
+                    inActiveStrokeOpacity={1}
+                    inActiveStrokeWidth={20}
+                    activeStrokeWidth={20}
+                    title={22 + 'kWh'}
+                    titleColor={'#4CAF50'}
+                    subtitle={'consumed'}
+                    progressValueFontSize={32}
+                    titleFontSize={15}
+                    subtitleFontSize={10}
+                    titleStyle={{ fontWeight: 'bold' }}
+                    strokeLinecap={'round'}
+                  />
+                  <View className='flex-col ml-4 w-full'>
+                    <View className='mb-2 '>
+                      <View className='flex flex-row items-center font-medium '>
+                        <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
+                        <Text className=''>Charging time</Text>
+                      </View>
+                      <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
                     </View>
-                    <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
-                  </View>
-                  <View className='mb-2'>
-                    <View className='flex-row items-center'>
-                      <MaterialIcons name='money' size={20} className='w-[10%]' />
-                      <Text className=''>Cost est.</Text>
+                    <View className='mb-2'>
+                      <View className='flex-row items-center'>
+                        <MaterialIcons name='money' size={20} className='w-[10%]' />
+                        <Text className=''>Cost est.</Text>
+                      </View>
+                      <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
                     </View>
-                    <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
-                  </View>
-                  <View className=''>
-                    <View className='flex-row items-center'>
-                      <MaterialIcons name="bolt" size={24} className='w-[10%]' />
-                      <Text className=''>Charging watt</Text>
+                    <View className=''>
+                      <View className='flex-row items-center'>
+                        <MaterialIcons name="bolt" size={24} className='w-[10%]' />
+                        <Text className=''>Charging watt</Text>
+                      </View>
+                      <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
                     </View>
-                    <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
                   </View>
                 </View>
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
             ) : (
-            <View className='flex-1 items-center justify-center mt-14 mb-14'>
-              <Text className='text-gray-500'>No ongoing session.</Text>
-            </View>
+              <View className='flex-1 items-center justify-center mt-14 mb-14'>
+                <Text className='text-gray-500'>No ongoing session.</Text>
+              </View>
             )}
           </View>
           {/* Reservation */}
@@ -196,11 +196,11 @@ const App = () => {
             <ReservationList reservations={reservations} navigateReservation={navigateReservation} />
           </View>
           <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} isReport={false} />
-        <View>
-          <Pressable onPress={()=>setModalVisible(true)}>
-            <Text>Feedback</Text>
-          </Pressable>
-        </View>
+          <View>
+            <Pressable onPress={() => setModalVisible(true)}>
+              <Text>Feedback</Text>
+            </Pressable>
+          </View>
 
         </ScrollView>
       </View>
@@ -210,10 +210,3 @@ const App = () => {
 
 
 export default App;
-
-
-
-
-
-
-
