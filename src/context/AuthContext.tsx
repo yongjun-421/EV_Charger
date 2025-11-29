@@ -72,7 +72,7 @@ export const AuthProvider = ({ children }) => {
         // Remove Authorization header from Axios
         delete apiClient.defaults.headers.common['Authorization'];
 
-        router.replace('/login');
+        router.replace('login');
     };
 
     return (

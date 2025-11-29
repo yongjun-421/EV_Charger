@@ -29,6 +29,9 @@ const RootLayout = () => {
 
                 <Stack.Screen name='myvehicles' options={{ headerTitle: 'My Vehicle' }} />
                 <Stack.Screen name='addvehicle' options={{ headerTitle: 'Vehicle' }} />
+                <Stack.Screen name='tier' options={{ headerTitle: 'Tier' }} />
+                <Stack.Screen name='point_history' options={{ headerTitle: 'Point History' }} />
+
 
                 <Stack.Screen name='settings' options={{ headerTitle: 'Settings' }} />
                 <Stack.Screen name='membership' options={{ headerTitle: 'Membership' }} />
@@ -44,12 +47,10 @@ const RootLayout = () => {
                         </TouchableOpacity>
                     ),
                 }} />
-            <Stack.Screen name='maproute' options={{ headerShown: false}}/>
+                <Stack.Screen name='maproute' options={{ headerShown: false }} />
             </Stack>
         </AuthProvider>
     );
-}
-
-
+};
 export default RootLayout;
 
