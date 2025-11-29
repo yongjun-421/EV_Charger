@@ -1,57 +1,163 @@
-// viewModels/NewTripViewModel.js
-import { use, useState } from 'react';
-import { initialWaypoints, defaultVehicle } from '../models/NewTripModel';
+// ~/viewModels/NewTripViewModel.js
+import { useState, useCallback } from 'react';
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
+import * as Location from 'expo-location';
+import tripRecommendation from '~/api/tripRecommendation';
 
 export const useNewTripViewModel = () => {
-  const [waypoints, setWaypoints] = useState(initialWaypoints);
+  // --- State ---
+  const [waypoints, setWaypoints] = useState([
+    { id: 1, placeholder: 'Start Location', name: '' },
+    { id: 2, placeholder: 'End Location', name: '' },
+  ]);
+  const [vehicle, setVehicle] = useState({ model: 'Tesla Model 3', battery: '60' }); // Example default
   const [sliderValue, setSliderValue] = useState(50);
-  const [targetSOC, setTargetSOC] = useState(100);
-  const [vehicle, setVehicle] = useState(defaultVehicle);
-  const [start, setStart]=useState('');
-  const [end, setEnd]=useState('');
+  const [targetSOC, setTargetSOC] = useState(20);
+  
+  // UI State
+  const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [errorText, setErrorText] = useState('');
+  const [modalHeader, setModalHeader] = useState('');
+
+  // --- Actions ---
+
+  const handleWaypointChange = (text, id) => {
+    setWaypoints((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, name: text } : item))
+    );
+  };
 
   const handleAddWaypoint = () => {
-    const newWaypoint = {
-      id: `waypoint_${Date.now()}_${Math.random()}`,
-      name: '',
-      placeholder: `Waypoint ${waypoints.length + 1}`,
-    };
-    setWaypoints([...waypoints, newWaypoint]);
+    const newId = waypoints.length + 1;
+    setWaypoints([...waypoints, { id: newId, placeholder: `Stop ${newId - 1}`, name: '' }]);
   };
 
   const handleRemoveWaypoint = (id) => {
-    if (waypoints.length > 2) {
-      setWaypoints(waypoints.filter((waypoint) => waypoint.id !== id));
+    setWaypoints(waypoints.filter((item) => item.id !== id));
+  };
+
+  const handleVehicleChange = () => {
+    // Navigate to vehicle selection screen or open modal
+    console.log("Change vehicle logic here");
+  };
+
+  // --- Business Logic (Location & API) ---
+
+  const getCoordinates = async (address) => {
+    try {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission denied', 'Allow location access to find charging stations.');
+        return null;
+      }
+      const geocodedLocation = await Location.geocodeAsync(address);
+      if (geocodedLocation.length > 0) {
+        return {
+          latitude: geocodedLocation[0].latitude,
+          longitude: geocodedLocation[0].longitude
+        };
+      }
+      return null;
+    } catch (error) {
+      console.error("Geocoding error:", error);
+      return null;
     }
   };
 
-  const handleWaypointChange = (text, id) => {
-    const updatedWaypoints = waypoints.map((waypoint) =>
-      waypoint.id === id ? { ...waypoint, name: text } : waypoint
-    );
-    setWaypoints(updatedWaypoints);
+  const onPlanTripPress = async () => {
+    // 1. Validation
+    if (waypoints.length < 2) {
+      setErrorText("Please add a Start and End location.");
+      setModalHeader("Input Error");
+      setModalVisible(true);
+      return;
+    }
+
+    const startText = waypoints[0].name;
+    const endText = waypoints[waypoints.length - 1].name;
+
+    if (!startText || !endText) {
+      setErrorText("Please fill in the location names.");
+      setModalHeader("Input Error");
+      setModalVisible(true);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // 2. Geocoding
+      const [startCoords, endCoords] = await Promise.all([
+        getCoordinates(startText),
+        getCoordinates(endText)
+      ]);
+
+      if (!startCoords || !endCoords) {
+        throw new Error("Could not find coordinates for these locations.");
+      }
+
+      // 3. API Call
+      const payload = {
+        start_lat: startCoords.latitude,
+        start_lng: startCoords.longitude,
+        end_lat: endCoords.latitude,
+        end_lng: endCoords.longitude,
+        current_soc: Math.round(sliderValue),
+        target_soc: Math.round(targetSOC),
+        battery_capacity_kwh: parseFloat(vehicle.battery) || 60,
+        preferred_speed: "any"
+      };
+
+      const response = await tripRecommendation.post('', payload);
+
+      if (response.status === 200) {
+        // 4. Navigation (Success)
+        router.push({
+          pathname: "maproute",
+          params: {
+            apiData: JSON.stringify(response.data),
+            startBattery: Math.round(sliderValue),
+            endBattery: Math.round(targetSOC),
+          }
+        });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      const errorMessage = error.message || error.response?.detail || "Could not connect to server.";
+      setErrorText(errorMessage);
+      setModalHeader("Trip Planning Failed");
+      setModalVisible(true);
+    } finally {
+      setLoading(false);
+    }
   };
-  
-  // A function to handle the change of vehicle, could be more complex
-  const handleVehicleChange = () => {
-      alert("Change Vehicle function triggered!");
-      // In a real app, this would likely open a modal or navigate to another screen
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setErrorText('');
   };
 
   return {
+    // State
     waypoints,
     sliderValue,
-    vehicle,
     targetSOC,
-    start,
-    end,
-    setStart,
-    setEnd,
+    vehicle,
+    loading,
+    modalVisible,
+    errorText,
+    modalHeader,
+    // Setters (if needed strictly by UI)
+    setSliderValue,
+    setTargetSOC,
+    // Actions
+    handleWaypointChange,
     handleAddWaypoint,
     handleRemoveWaypoint,
-    handleWaypointChange,
-    setSliderValue,
     handleVehicleChange,
-    setTargetSOC
+    onPlanTripPress,
+    closeModal
   };
 };

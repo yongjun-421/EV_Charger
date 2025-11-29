@@ -91,7 +91,7 @@ const Search = () => {
         <View className="flex-1">
         {loading ? (
           <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" />
+            <ActivityIndicator size="large" color="#4CAF50"/>
           </View>
         ) : searchResults.length > 0 ? (
           searchResults.map((station) => (

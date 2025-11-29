@@ -1,82 +1,194 @@
-import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
-import { Alert, Linking, Platform } from 'react-native';
-import { storeData } from '~/utils/storage';
+// import * as Device from 'expo-device';
+// import * as Notifications from 'expo-notifications';
+// import Constants from 'expo-constants';
+// import { Alert, Linking, Platform } from 'react-native';
 
-async function ensureNotificationPermissions(){
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+// async function ensureNotificationPermissions(){
+//   const { status: existingStatus } = await Notifications.getPermissionsAsync();
     
-    let finalStatus = existingStatus;
+//     let finalStatus = existingStatus;
 
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
+//     if (existingStatus !== 'granted') {
+//       const { status } = await Notifications.requestPermissionsAsync();
+//       finalStatus = status;
+//     }
 
-    if (finalStatus !== 'granted') {
+//     if (finalStatus !== 'granted') {
       
-      Alert.alert(
-        "Notifications Disabled",
-        "To receive updates, you must enable notifications in your settings.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { 
-            text: "Open Settings", 
-            onPress: () => {
-              if (Platform.OS === 'ios') {
-                Linking.openURL('app-settings:');
-              } else {
-                Linking.openSettings();
-              }
-            } 
-          }
-        ]
-      );
-      return false;
-    }
+//       Alert.alert(
+//         "Notifications Disabled",
+//         "To receive updates, you must enable notifications in your settings.",
+//         [
+//           { text: "Cancel", style: "cancel" },
+//           { 
+//             text: "Open Settings", 
+//             onPress: () => {
+//               if (Platform.OS === 'ios') {
+//                 Linking.openURL('app-settings:');
+//               } else {
+//                 Linking.openSettings();
+//               }
+//             } 
+//           }
+//         ]
+//       );
+//       return false;
+//     }
 
-    return true;
-};
+//     return true;
+// };
 
-async function registerForPushNotificationsAsync() {
-  let token;
+// async function registerForPushNotificationsAsync() {
+//   let token;
 
-  if (Device.isDevice) {
-    const hasPermission = await ensureNotificationPermissions();
-    if(!hasPermission){
-      console.log('Failed to get push token for push notification!');
-      return;
-    }
+//   if (Device.isDevice) {
+//     const hasPermission = await ensureNotificationPermissions();
+//     if(!hasPermission){
+//       console.log('Failed to get push token for push notification!');
+//       return;
+//     }
 
-    console.log('Attempting to get token with projectId:', Constants.expoConfig?.extra?.eas?.projectId);
-    try {
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+//     console.log('Attempting to get token with projectId:', Constants.expoConfig?.extra?.eas?.projectId);
+//     try {
+//       const projectId = Constants.expoConfig?.extra?.eas?.projectId;
 
-      if (!projectId) {
-        throw new Error('Project ID is not defined in app.json. Please run "eas project:id" and add it to "extra.eas.projectId".');
-      }
-      token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
-    } catch (e) {
-      console.error('Failed to get push token:', e);
-    }
-    console.log(token);
-  } else {
-    alert('Must use physical device for Push Notifications');
-  }
+//       if (!projectId) {
+//         throw new Error('Project ID is not defined in app.json. Please run "eas project:id" and add it to "extra.eas.projectId".');
+//       }
+//       token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+//     } catch (e) {
+//       console.error('Failed to get push token:', e);
+//     }
+//     console.log(token);
+//   } else {
+//     alert('Must use physical device for Push Notifications');
+//   }
 
-  if (Platform.OS === 'android') {
-    Notifications.setNotificationChannelAsync('default', {
+//   if (Platform.OS === 'android') {
+//     Notifications.setNotificationChannelAsync('default', {
+//       name: 'default',
+//       importance: Notifications.AndroidImportance.MAX,
+//       vibrationPattern: [0, 250, 250, 250],
+//       lightColor: '#FF231F7C',
+//     });
+    
+//   }
+
+//   console.log('Push notification token:', token);
+//   return token;
+// }
+
+// export { registerForPushNotificationsAsync, ensureNotificationPermissions };
+import messaging from '@react-native-firebase/messaging';
+import * as Device from 'expo-device';
+import { Alert, Linking, Platform } from 'react-native';
+import apiClient from '~/api/client';
+import { getData, storeData } from '~/utils/storage';
+import * as Notifications from 'expo-notifications';
+
+async function ensureNotificationPermissions() {
+    if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#FF231F7C',
     });
-    
+  }
+  const authStatus = await messaging().hasPermission();
+  
+  const enabled =
+    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+  if (enabled) {
+    return true;
   }
 
-  console.log('Push notification token:', token);
+  // 2. Request permissions if not already granted
+  try {
+    const newStatus = await messaging().requestPermission();
+    
+    const granted =
+      newStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      newStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+    if (granted) {
+      return true;
+    }
+  } catch (error) {
+    console.error('Permission request failed:', error);
+  }
+
+  // 3. If denied, show Alert with settings link
+  Alert.alert(
+    "Notifications Disabled",
+    "To receive updates, you must enable notifications in your settings.",
+    [
+      { text: "Cancel", style: "cancel" },
+      { 
+        text: "Open Settings", 
+        onPress: () => {
+          if (Platform.OS === 'ios') {
+            Linking.openURL('app-settings:');
+          } else {
+            Linking.openSettings();
+          }
+        } 
+      }
+    ]
+  );
+  return false;
+}
+
+async function registerForPushNotificationsAsync() {
+  let token;
+
+  try {
+    if (!Device.isDevice && Platform.OS === 'ios') {
+       console.log('FCM is not supported on iOS Simulators (unless on macOS 13+ with specific setup)');
+       return;
+    }
+
+    const hasPermission = await ensureNotificationPermissions();
+    if (!hasPermission) {
+      console.log('Failed to get FCM token: Permission denied');
+      return;
+    }
+
+    if (Platform.OS === 'ios') {
+      await messaging().registerDeviceForRemoteMessages();
+    }
+
+    token = await messaging().getToken();
+    console.log('FCM Token:', token);
+
+  } catch (e) {
+    console.error('Failed to get FCM token:', e);
+  }
+
   return token;
 }
 
-export { registerForPushNotificationsAsync, ensureNotificationPermissions };
+async function syncDeviceToken(userId: number) {
+  try {
+    const token = await registerForPushNotificationsAsync();
+    if (!token) return;
+
+    const storedToken = await getData('device_token');
+
+    // Only hit the API if the token changed or hasn't been sent yet
+    if (token !== storedToken) {
+      await apiClient.post('/store-device-token', {
+        member_id: userId, // Pass dynamic ID
+        device_token: token,
+      });
+      await storeData('device_token', token);
+      console.log('Token synced with backend');
+    }
+  } catch (error) {
+    console.error('Token sync failed:', error);
+  }
+}
+
+export { registerForPushNotificationsAsync, ensureNotificationPermissions, syncDeviceToken };

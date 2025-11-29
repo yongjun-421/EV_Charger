@@ -33,7 +33,7 @@ const BookmarkList = ({ bookmarks, navigateBookmarked }) => {
 
             {/* Availability Row */}
             <View className="border border-gray-300 rounded-b-lg p-2 bg-[#81C784] flex-row justify-between">
-              <Text>Type 2 (cable)</Text>
+              <Text>{(bookmark.station.connector_types).join(', ')}</Text>
               <Text>
                 {bookmark.station.available_chargers_count} / {bookmark.station.chargers.length}
               </Text>

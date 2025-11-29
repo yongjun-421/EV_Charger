@@ -1,130 +1,42 @@
-import { use, useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, Pressable, Platform, ActivityIndicator, Alert } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, TouchableOpacity, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
-import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 import PopUpModal from '~/components/Modal/PopUpModal';
-import { useLocalSearchParams, useRouter } from 'expo-router'; // Added useRouter
-import apiClient from '~/api/client';
+// Import VM
+import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 
 const Reserve = () => {
-    const { stationId } = useLocalSearchParams();
-    const router = useRouter();
-
-    // View Model Hook
     const {
+        stationData,
         timeSlot,
-        selectedBay, // This is likely an index (0, 1, 2...)
-        bays,
+        selectedBay,
         today,
-        minTime,
-        maxTime,
+        isLoading,
+        isSubmitting,
+        error,
+        modalVisible,
+        errorModalVisible,
+        modalMessage,
         handleDateChange,
         handleStartTimeChange,
         handleEndTimeChange,
         handleBaySelection,
+        submitReservation,
+        closeModal,
+        closeErrorModal
     } = useReserveViewModel();
 
-    // UI State
+    // 2. Local UI state for pickers (presentation only)
     const [showPicker, setShowPicker] = useState(false);
     const [showStartTime, setShowStartTime] = useState(false);
     const [showEndTime, setShowEndTime] = useState(false);
-    
-    // Data Fetching State
-    const [stationData, setStationData] = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    // Reservation Submission State
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [modalVisible, setModalVisible] = useState(false);
-
-    // Fetch Station Data
-    useEffect(() => {
-        if (!stationId) return;
-        const fetchData = async () => {
-            setError(null);
-            setIsLoading(true);
-            try {
-                const { data } = await apiClient.get(`/stations/${stationId}`);
-                setStationData(data);
-            } catch (e) {
-                setError(e.message || "Failed to load station data.");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchData();
-    }, [stationId]);
-
-    // --- HELPER: Format Date Objects ---
-    const formatDate = (date) => {
-        // Returns YYYY-MM-DD
-        return date.toISOString().split('T')[0];
-    };
-
-    const formatTime = (date) => {
-        // Returns HH:mm
-        if(!date) return null;
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${hours}:${minutes}`;
-    };
-
-    // --- API ACTION: Submit Reservation ---
-    const submitReservation = async () => {
-        // 1. Validation
-        if (selectedBay === null || selectedBay === undefined) {
-            Alert.alert("Selection Required", "Please select a charger bay.");
-            return;
-        }
-        if (!timeSlot.startTime || !timeSlot.endTime) {
-            Alert.alert("Time Required", "Please select start and end times.");
-            return;
-        }
-
-        setIsSubmitting(true);
-
-        try {
-            // 2. Prepare Payload
-            // Access the actual ID from the stationData using the selectedBay index
-            const actualChargerId = stationData.chargers[selectedBay].id; 
-
-            const payload = {
-                charger_id: actualChargerId,
-                date: formatDate(timeSlot.date),
-                start_time: formatTime(timeSlot.startTime),
-                end_time: formatTime(timeSlot.endTime),
-            };
-
-            console.log("Sending payload:", payload);
-
-            // 3. Send Request
-            const response = await apiClient.post('/reservations', payload);
-
-            if (response.status === 201) {
-                setModalVisible(true); // Show success modal
-            }
-
-        } catch (e) {
-            console.error("Reservation failed", e);
-            const errorMessage = e.response?.data?.message || "Could not complete reservation.";
-            Alert.alert("Error", errorMessage);
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const closeModal = () => {
-        setModalVisible(false);
-        router.back();
-    }
 
     if (isLoading) {
         return (
             <View className='flex-1 justify-center items-center'>
-                <ActivityIndicator size="large" />
+                <ActivityIndicator size="large" color="#4CAF50"/>
                 <Text>Loading station data...</Text>
             </View>
         );
@@ -138,7 +50,6 @@ const Reserve = () => {
         );
     }
 
-    // Wait for data before rendering main UI
     if (!stationData) return null;
 
     return (
@@ -148,7 +59,7 @@ const Reserve = () => {
                 <View className='flex-row justify-between mb-2'>
                     <View className='flex-col w-[70%]'>
                         <Text className='font-semibold text-xl'>{stationData.name}</Text>
-                        <Text className=''>{stationData.address}</Text>
+                        <Text className='text-gray-500 text-sm mt-1'>{stationData.address}</Text>
                     </View>
                     {stationData.picture && (
                          <Image
@@ -250,7 +161,6 @@ const Reserve = () => {
                 <Text className='text-2xl font-semibold'>Select Connector</Text>
             </View>
             
-            {/* Check if stationData exists before mapping */}
             {stationData.chargers && stationData.chargers.map((bay, i) => (
                 <Pressable key={bay.id} onPress={() => handleBaySelection(i)}>
                     <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border ${selectedBay === i ? 'border-[#4CAF50] bg-green-50' : 'border-gray-300'}`}>
@@ -276,7 +186,7 @@ const Reserve = () => {
             <Button 
                 title={isSubmitting ? "Reserving..." : "Reserve"}
                 disabled={isSubmitting}
-                onPress={submitReservation} // Updated to call API function
+                onPress={submitReservation}
                 className={`w-[48%] rounded-lg mt-auto ${isSubmitting ? 'bg-gray-400' : 'bg-[#81C784]'}`} 
             />
 
@@ -291,6 +201,19 @@ const Reserve = () => {
                 buttonColor="#4CAF50"
                 icon="check-circle"
                 color="#4CAF50"
+            />
+
+            {/* Error Modal (New addition to replace Alert, but kept hidden in UI until error) */}
+            <PopUpModal
+                showModal={errorModalVisible}
+                closeModal={closeErrorModal}
+                action={closeErrorModal}
+                header="Error"
+                text={modalMessage}
+                buttonText="OK"
+                buttonColor="#F44336"
+                icon="error-outline"
+                color="#F44336"
             />
         </View>
     );
