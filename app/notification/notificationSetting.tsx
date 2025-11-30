@@ -5,7 +5,7 @@ import apiClient from '~/api/client';
 import { registerForPushNotificationsAsync , ensureNotificationPermissions } from '~/services/notificationService';
 import { useIsFocused } from '@react-navigation/native';
 import { storeData, getData } from '~/utils/storage';
-
+import { useAuth } from '~/context/AuthContext';
 const SettingsRow = ({ label, value, onValueChange, icon, iconBgColor }) => {
     const iconContainerStyle = `w-8 h-8 rounded-lg items-center justify-center mr-4`;
     return (
@@ -30,6 +30,7 @@ const SettingsRow = ({ label, value, onValueChange, icon, iconBgColor }) => {
 };
 
 const NotificationSettings = () => {
+    const { user, token } = useAuth();
     const isFocused = useIsFocused();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -42,6 +43,9 @@ const NotificationSettings = () => {
         updateNotificationSettings(newSettings);
     };
     useEffect(() => {
+        if (!isFocused || !user || !token) {
+            return;
+        }
         async function checkPermission(){
             const hasPermission = await ensureNotificationPermissions();
             setHasNotiPermision(hasPermission);
@@ -54,7 +58,7 @@ const NotificationSettings = () => {
             const storedToken = await getData('device_token');
             if (token && token !== storedToken) {
                 await apiClient.post('/store-device-token', {
-                    member_id: 1,
+                    member_id: user.id,
                     device_token: token,
                 }).then(() => {
                     storeData('device_token', token);
@@ -69,7 +73,7 @@ const NotificationSettings = () => {
         const getNotificationSettings = async () => {
             setIsLoading(true);
             try {
-                const response = await apiClient.get(`/notification-settings/${1}`);
+                const response = await apiClient.get(`/notification-settings`);
                 if (response) {
                     setSettings(response.data);             
                 }
@@ -81,12 +85,11 @@ const NotificationSettings = () => {
         initPush();
         getNotificationSettings();
         setTimeout(() => { setIsLoading(false); }, 700);
-    }, [isFocused]);
+    }, [isFocused, user, token]);
 
     const updateNotificationSettings = async (currentSettings) => {
         try{
             const notificationSettings = {
-                member_id : 1,
                 allow_all : currentSettings.allow_all,
                 account_updates : currentSettings.account_updates,
                 charging_updates : currentSettings.charging_updates,

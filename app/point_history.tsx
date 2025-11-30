@@ -92,7 +92,7 @@ const PointHistory = () => {
 
                 <View className="bg-[#4CAF50] rounded-2xl p-6 shadow-lg flex-row justify-between items-center relative overflow-hidden">
                     {/* Background Pattern */}
-                    <MaterialCommunityIcons name="bolt" size={120} color="white" style={{ position: 'absolute', right: -20, bottom: -20, opacity: 0.15 }} />
+                    <MaterialIcons name="bolt" size={120} color="white" style={{ position: 'absolute', right: -20, bottom: -20, opacity: 0.15 }} />
                     
                     <View>
                         <Text className="text-green-100 font-medium text-sm uppercase tracking-wider">Available Balance</Text>

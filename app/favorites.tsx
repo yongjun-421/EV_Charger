@@ -3,18 +3,24 @@ import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
 import ChargingStation from '~/components/ChargingStation';
 import apiClient from '~/api/client';
+import { useAuth } from '~/context/AuthContext';
+
 const screenHeight = Dimensions.get('window').height;
 
 const Map = () => {
+    const { user, token } = useAuth();
     const [bookmarks, setBookmarks] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     useEffect(() => {
         const fetchFavoriteStations = async () => {
+            if(!user || !token) {
+                return;
+            }
             try {
                 setIsLoading(true);
                 setError(null);
-                const response = await apiClient.get(`/bookmarks/${1}`);
+                const response = await apiClient.get(`/bookmarks`);
                 setBookmarks(response.data);
             } catch (error) {
                 console.error("Error fetching favorite stations:", error);
@@ -24,7 +30,7 @@ const Map = () => {
             }
         };
         fetchFavoriteStations();
-    }, []);
+    }, [user, token]);
 
     if (isLoading) {
         return (

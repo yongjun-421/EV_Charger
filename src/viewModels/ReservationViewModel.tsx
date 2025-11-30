@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import apiClient from '~/api/client';
-
+import { useAuth } from '~/context/AuthContext';
 export const useReserveViewModel = () => {
     const { stationId } = useLocalSearchParams();
     const router = useRouter();
-
+    const {user, token} = useAuth();
     // Data State
     const [stationData, setStationData] = useState(null);
     const [timeSlot, setTimeSlot] = useState({
@@ -27,7 +27,7 @@ export const useReserveViewModel = () => {
 
     // Fetch Data
     useEffect(() => {
-        if (!stationId) return;
+        if (!stationId || !user || !token) return;
         const fetchData = async () => {
             setError(null);
             setIsLoading(true);
@@ -41,7 +41,7 @@ export const useReserveViewModel = () => {
             }
         };
         fetchData();
-    }, [stationId]);
+    }, [stationId, user, token]);
 
     // Helpers
     const formatDate = (date) => date.toISOString().split('T')[0];
@@ -119,6 +119,8 @@ export const useReserveViewModel = () => {
 
     return {
         // Data
+        user,
+        token,
         stationData,
         timeSlot,
         selectedBay,

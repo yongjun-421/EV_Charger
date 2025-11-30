@@ -5,18 +5,18 @@ import * as Location from 'expo-location';
 import polyline from '@mapbox/polyline';
 import apiClient from '~/api/client';
 import { showNavigationOptions } from '~/services/navigationService';
+import { useAuth } from '~/context/AuthContext';
 
 export const useRouteViewModel = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
-
+  const {user, token} = useAuth();
   // State
   const [routeData, setRouteData] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // --- Helpers ---
   const getRefinedName = async (latitude, longitude) => {
     try {
       const reverseGeocoded = await Location.reverseGeocodeAsync({ latitude, longitude });
@@ -115,12 +115,10 @@ export const useRouteViewModel = () => {
   // --- Actions ---
 
   const handleSaveTrip = async () => {
-    if (!routeData) return;
+    if (!routeData || !user || !token) return;
 
     try {
-      // Step A: Save Trip
       const tripPayload = {
-        member_id: 1, // Replace with dynamic auth ID if available
         vehicles_id: 1,
         start_battery_percent: params.startBattery || 50,
         end_battery_percent: params.endBattery,
@@ -134,13 +132,12 @@ export const useRouteViewModel = () => {
       if (response.status === 200 || response.status === 201) {
         const newTripId = response.data.data.id;
 
-        // Step B: Save Waypoints
         if (routeData.waypoints?.length > 0) {
           await Promise.all(
             routeData.waypoints.map((point, index) => 
               apiClient.post('/trips/waypoints', {
                 trip_id: newTripId,
-                station_id: point.station_id, // Fixed: use correct property from build step
+                station_id: point.station_id,
                 sequence_order: index + 1,
                 name: point.name,
                 latitude: point.latitude,

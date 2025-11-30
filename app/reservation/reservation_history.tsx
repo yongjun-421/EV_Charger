@@ -1,22 +1,25 @@
 import { View, Text, SafeAreaView, ScrollView, Pressable, FlatList, Image, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
-// import { reservations } from '../../src/models/ReservationHistoryModel';
 import apiClient from '~/api/client';
 import { useEffect, useState } from 'react';
 import {formatTime, formatDate} from '~/utils/timeFormatter';
+import { useAuth } from '~/context/AuthContext';
 
 const Reservation_History = () => {
-
+    const { user, token } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [reservations, setReservations] = useState([]);
     useEffect(() => {
+        if(!user || !token) {
+            return;
+        }
         const fetchData = async () => {
             setIsLoading(true);
             setError(null);
 
             try {
-                const response = await apiClient.get(`/reservations/${1}`);
+                const response = await apiClient.get(`/reservations`);
                 const result = response.data.data ? response.data.data : response.data;
 
                 setReservations(result);
@@ -29,7 +32,7 @@ const Reservation_History = () => {
             }
         }
         fetchData();
-    }, []);
+    }, [user, token]);
 
     const handleNavigation = (id) => {
         router.push({
