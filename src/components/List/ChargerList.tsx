@@ -3,17 +3,25 @@ import { View, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
 const ChargerList = ({ chargers }) => {
-  // Helper to determine color based on status
   const getStatusColor = (status) => {
     switch (status) {
-      case 'available': return 'text-[#4CAF50]'; // Green
+      case 'available': 
+        return 'text-[#4CAF50]';
+
       case 'occupied': 
-      case 'reserved': return 'text-[#FFB300]'; // Amber
-      default: return 'text-[#F44336]'; // Red
+      case 'reserved': 
+        return 'text-[#FFB300]';
+
+      case 'unavailable':
+      case 'faulted':
+      case 'maintenance':
+      case 'offline':
+      case 'unknown':
+      default: 
+        return 'text-[#F44336]';
     }
   };
 
-  // 1. Empty State Placeholder
   if (!chargers || chargers.length === 0) {
     return (
       <View className="w-full bg-gray-100 rounded-xl p-6 border border-dashed border-gray-300 flex justify-center items-center mb-4">
