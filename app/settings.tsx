@@ -3,10 +3,9 @@ import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, Touchabl
 import { MaterialIcons } from '@expo/vector-icons';
 import {Link, router} from 'expo-router';
 import { navigate } from 'expo-router/build/global-state/routing';
+import { useAuth } from '~/context/AuthContext';
 
 
-const handleNavigate = (screen) => console.log(`Navigating to ${screen}...`);
-const handleLogout = () => router.push({ pathname: '/login' });
 const SettingItem = ({ title, onPress, isLast = false }) => {
     return (
         <TouchableOpacity
@@ -21,6 +20,10 @@ const SettingItem = ({ title, onPress, isLast = false }) => {
 };
 
 const Settings = () => {
+    const {logout} = useAuth();
+    const handleNavigate = (screen) => console.log(`Navigating to ${screen}...`);
+    const handleLogout = () => {logout()};
+
     return (
         <SafeAreaView className='flex-1 bg-gray-100 p-2'>
             <View className="mt-4 mx-4">

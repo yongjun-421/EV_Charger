@@ -7,7 +7,6 @@ import { showNavigationOptions } from '~/services/navigationService';
 
 const TripCard = ({ trip }) => {
 
-    // Helper for marker colors
     const getIconColor = (type) => {
         if (type === 'start') return '#81C784'; // Green
         if (type === 'end') return '#F44336';   // Red
@@ -31,7 +30,7 @@ const TripCard = ({ trip }) => {
             {/* Header: Info */}
             <View className='flex-row justify-between mb-4'>
                 <View>
-                    <Text className="text-xl font-bold">Vehicle #{trip.vehicleId}</Text>
+                    <Text className="text-xl font-bold">{trip.vehicle.license_plate}</Text>
                     <Text className="text-sm text-gray-600">Cost: RM {trip.estimatedCost}</Text>
                     <Text className="text-xs text-gray-500">{trip.date}</Text>
                 </View>
@@ -119,7 +118,6 @@ const PreviousTrip = () => {
         try {
             const response = await apiClient.get('/trips');
             const formattedData = response.data.data.map(transformTripData);
-
             setTrips(formattedData);
         } catch (error) {
             console.error("Fetch error:", error);
@@ -136,12 +134,11 @@ const PreviousTrip = () => {
     const transformTripData = (apiTrip) => {
         const waypoints = apiTrip.waypoints || [];
 
-        // Sort waypoints by sequence just in case
         waypoints.sort((a, b) => a.sequence_order - b.sequence_order);
 
         const count = waypoints.length;
         const coordinates = [];
-        // Map waypoints to visual positions (0%, 50%, 100%, etc.)
+
         const visualWaypoints = waypoints.map((wp, index) => {
             let position = 0;
             let type = 'stop';
@@ -150,12 +147,11 @@ const PreviousTrip = () => {
                 latitude: wp.latitude,
                 longitude: wp.longitude
             })
-            // Calculate Position Percentage
+
             if (count > 1) {
                 position = (index / (count - 1)) * 100;
             }
 
-            // Determine Type & Labels
             if (index === 0) {
                 type = 'start';
                 chargeLabel = `${apiTrip.start_battery_percent}%`;
@@ -163,7 +159,6 @@ const PreviousTrip = () => {
                 type = 'end';
                 chargeLabel = `${apiTrip.end_battery_percent || '?'}%`;
             } else {
-                // It's a charger stop
                 type = 'charger';
                 chargeLabel = 'Charging';
             }
@@ -178,7 +173,7 @@ const PreviousTrip = () => {
 
         return {
             id: apiTrip.id,
-            vehicleId: apiTrip.vehicles_id,
+            vehicle: apiTrip.vehicle,
             estimatedCost: apiTrip.estimated_cost,
             totalDistance: apiTrip.total_distance,
             drivingTime: apiTrip.driving_time,

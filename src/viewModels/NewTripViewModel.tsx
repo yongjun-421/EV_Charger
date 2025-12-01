@@ -1,19 +1,22 @@
-// ~/viewModels/NewTripViewModel.js
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Alert } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router'; 
 import * as Location from 'expo-location';
 import tripRecommendation from '~/api/tripRecommendation';
+import apiClient from '~/api/client';
 
 export const useNewTripViewModel = () => {
+  const params = useLocalSearchParams();
+
   // --- State ---
   const [waypoints, setWaypoints] = useState([
     { id: 1, placeholder: 'Start Location', name: '' },
     { id: 2, placeholder: 'End Location', name: '' },
   ]);
-  const [vehicle, setVehicle] = useState({ model: 'Tesla Model 3', battery: '60' }); // Example default
+  const [vehicle, setVehicle] = useState(false);
   const [sliderValue, setSliderValue] = useState(50);
-  const [targetSOC, setTargetSOC] = useState(20);
+  const [targetSOC, setTargetSOC] = useState(100);
+  const [vehicleOptions, setVehicleOptions] = useState([]);
   
   // UI State
   const [loading, setLoading] = useState(false);
@@ -21,7 +24,56 @@ export const useNewTripViewModel = () => {
   const [errorText, setErrorText] = useState('');
   const [modalHeader, setModalHeader] = useState('');
 
-  // --- Actions ---
+  // --- 3. NEW: Listener for Returning Vehicle Data ---
+  useEffect(() => {
+    if (params.selectedVehicle) {
+      try {
+        const parsed = JSON.parse(params.selectedVehicle);
+        
+        // We assume the MyVehicle screen sends back the full object in 'parsed.vehicle'
+        // or we construct it from the specific fields sent back.
+        // Let's ensure the state structure matches what onPlanTripPress expects:
+        const rawVehicle = parsed.vehicle || parsed; // Handle both full object or flat return
+
+        setVehicle({
+          id: rawVehicle.id,
+          license_plate: rawVehicle.license_plate,
+          // Handle nested model data safely
+          battery: rawVehicle.model?.battery_capacity, 
+          model: rawVehicle.model?.name,
+        });
+      } catch (e) {
+        console.error("Error parsing selected vehicle:", e);
+      }
+    }
+  }, [params.selectedVehicle]);
+
+  useEffect(() => {
+    const fetchVehicleOptions = async () => {
+      // Only fetch default if we haven't selected one manually via params yet
+      if (params.selectedVehicle) return; 
+
+      try {
+        const response = await apiClient.get('/vehicles');
+        setVehicleOptions(response.data.data);
+
+        const defaultVehicle = response.data.data.find(v => v.is_default);
+        const rawVehicle = defaultVehicle || response.data.data[0];
+        
+        if (rawVehicle) {
+          setVehicle({
+            id: rawVehicle.id,
+            license_plate: rawVehicle.license_plate,
+            battery: rawVehicle.model.battery_capacity,
+            model: rawVehicle.model.name,
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching vehicle options:", error);
+      }
+    };
+    fetchVehicleOptions();
+  }, []);
 
   const handleWaypointChange = (text, id) => {
     setWaypoints((prev) =>
@@ -38,12 +90,18 @@ export const useNewTripViewModel = () => {
     setWaypoints(waypoints.filter((item) => item.id !== id));
   };
 
+ 
   const handleVehicleChange = () => {
-    console.log("Change vehicle logic here");
+    router.push({
+      pathname: "myvehicles",
+      params: { selectionMode: "true" }
+    });
   };
 
+  // ... (Geocoding and PlanTrip logic remains the same) ...
   const getCoordinates = async (address) => {
-    try {
+     // ... same as before
+     try {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert('Permission denied', 'Allow location access to find charging stations.');
@@ -64,6 +122,7 @@ export const useNewTripViewModel = () => {
   };
 
   const onPlanTripPress = async () => {
+    // ... same as before
     if (waypoints.length < 2) {
       setErrorText("Please add a Start and End location.");
       setModalHeader("Input Error");
@@ -84,7 +143,6 @@ export const useNewTripViewModel = () => {
     setLoading(true);
 
     try {
-      // 2. Geocoding
       const [startCoords, endCoords] = await Promise.all([
         getCoordinates(startText),
         getCoordinates(endText)
@@ -94,7 +152,6 @@ export const useNewTripViewModel = () => {
         throw new Error("Could not find coordinates for these locations.");
       }
 
-      // 3. API Call
       const payload = {
         start_lat: startCoords.latitude,
         start_lng: startCoords.longitude,
@@ -109,13 +166,13 @@ export const useNewTripViewModel = () => {
       const response = await tripRecommendation.post('', payload);
 
       if (response.status === 200) {
-        // 4. Navigation (Success)
         router.push({
           pathname: "maproute",
           params: {
             apiData: JSON.stringify(response.data),
             startBattery: Math.round(sliderValue),
             endBattery: Math.round(targetSOC),
+            vehicleId: vehicle.id
           }
         });
       }
@@ -136,7 +193,6 @@ export const useNewTripViewModel = () => {
   };
 
   return {
-    // State
     waypoints,
     sliderValue,
     targetSOC,
@@ -145,10 +201,10 @@ export const useNewTripViewModel = () => {
     modalVisible,
     errorText,
     modalHeader,
-    // Setters (if needed strictly by UI)
+    vehicleOptions,
+
     setSliderValue,
     setTargetSOC,
-    // Actions
     handleWaypointChange,
     handleAddWaypoint,
     handleRemoveWaypoint,

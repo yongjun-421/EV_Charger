@@ -1,8 +1,8 @@
-// context/AuthContext.js
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
-// You don't even need to import apiClient here anymore unless you use it for logout
+import apiClient from '~/api/client';
+
 
 const AuthContext = createContext();
 
@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
                 if (storedUser && storedToken) {
                     setUser(JSON.parse(storedUser));
                     setToken(storedToken);
-                    
+
                     // REMOVED: apiClient.defaults.headers.common... 
                     // The interceptor in apiClient.js handles this now.
                 }
@@ -42,20 +42,26 @@ export const AuthProvider = ({ children }) => {
         await SecureStore.setItemAsync('user_token', authToken);
 
         // REMOVED: apiClient.defaults.headers.common...
-        
+
         router.replace('/(tabs)');
     };
 
     const logout = async () => {
-        setUser(null);
-        setToken(null);
+        try {
+            if (token) {
+                await apiClient.post('/auth/logout');
+            }
+        } catch (e) {
+            console.error("Logout error:", e);
+        } finally {
+            setUser(null);
+            setToken(null);
 
-        await SecureStore.deleteItemAsync('user_info');
-        await SecureStore.deleteItemAsync('user_token');
+            await SecureStore.deleteItemAsync('user_info');
+            await SecureStore.deleteItemAsync('user_token');
 
-        // REMOVED: delete apiClient.defaults.headers.common...
-
-        router.replace('login');
+            router.replace('login');
+        }
     };
 
     return (

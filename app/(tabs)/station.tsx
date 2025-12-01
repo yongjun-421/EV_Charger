@@ -1,12 +1,9 @@
-import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, Dimensions, ScrollView, Image, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import Button from '../../src/components/Button';
 import { MaterialIcons } from '@expo/vector-icons';
 import ReportModal from '~/components/Modal/ReportModal';
-import { reviews } from '~/models/ReviewModel';
-import { bays } from '~/models/ChargerModel';
-import { stationInfo } from '~/models/StationInfo';
 import ChargerList from '~/components/List/ChargerList';
 import ReviewList from '~/components/List/ReviewList';
 import apiClient from '~/api/client';
@@ -25,39 +22,40 @@ const Station = () => {
   const [reviews, setReviews] = useState([]);
   const isCurrentlyBookmarked = bookmarked !== null;
   const isFocused = useIsFocused();
+  const [refreshing, setRefreshing] = useState(false);
+  const fetchData = async () => {
+    setIsLoading(true);
+    setError(null);
 
+    try {
+      const [stationResponse, bookmarkResponse, reviewsResponse] = await Promise.all([
+        apiClient.get(`/stations/${stationId}`),
+
+        apiClient.get(`/bookmarks/${user.id}/${stationId}`)
+          .catch(error => {
+            if (error.response && error.response.status === 404) {
+              return { data: null };
+            }
+            throw error;
+          }),
+        apiClient.get(`/reviews/${stationId}`)
+      ]);
+
+      setStationData(stationResponse.data);
+      setBookmarked(bookmarkResponse.data);
+      setReviews(reviewsResponse.data);
+
+    } catch (e) {
+      console.error("Failed to fetch initial data:", e);
+      setError("Failed to load station data.");
+    } finally {
+      setIsLoading(false);
+      setRefreshing(false);
+    }
+  };
+  
   useEffect(() => {
     if (!stationId || !user || !token) return;
-    const fetchData = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const [stationResponse, bookmarkResponse, reviewsResponse] = await Promise.all([
-          apiClient.get(`/stations/${stationId}`),
-
-          apiClient.get(`/bookmarks/${user.id}/${stationId}`)
-            .catch(error => {
-              if (error.response && error.response.status === 404) {
-                return { data: null };
-              }
-              throw error;
-            }),
-          apiClient.get(`/reviews/${stationId}`)
-        ]);
-
-        setStationData(stationResponse.data);
-        setBookmarked(bookmarkResponse.data);
-        setReviews(reviewsResponse.data);
-
-      } catch (e) {
-        console.error("Failed to fetch initial data:", e);
-        setError("Failed to load station data.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchData();
   }, [stationId, isFocused, user, token]);
 
@@ -134,6 +132,10 @@ const Station = () => {
         }
       });
   }
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchData();
+  };
 
   if (isLoading) {
     return (
@@ -155,7 +157,8 @@ const Station = () => {
   return (
     <>
       <View className='flex-1'>
-        <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80, }} >
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80, }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} >
           <View className='relative'>
             <TouchableOpacity className='absolute top-1 left-1 z-10 m-4' onPress={() => router.push({ pathname: "/map/map" })}>
               <View className='border border-white/30 rounded-full w-11 h-11 bg-white/30 justify-center items-center'>

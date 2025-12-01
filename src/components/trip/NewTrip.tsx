@@ -76,12 +76,13 @@ const NewTrip = () => {
           <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
             <View className='flex-row justify-between mb-2'>
               <View className='flex-col'>
-                <Text className='font-bold'>{vehicle.model}</Text>
+                <Text className='text-lg font-bold'>{vehicle.license_plate}</Text>
+                <Text className='text-xs'>{vehicle.model}</Text>
                 <Text className='text-xs'>{vehicle.battery} kWh</Text>
               </View>
               <View className='flex-col items-end'>
                 <Text className='text-[#777777]'>Charging State</Text>
-                <Text className='text-[#4CAF50] text-4xl font-semibold'>{sliderValue.toFixed(0)}%</Text>
+                <Text className='text-[#4CAF50] text-3xl font-semibold'>{sliderValue.toFixed(0)}%</Text>
               </View>
             </View>
             <Slider
@@ -101,7 +102,7 @@ const NewTrip = () => {
         {/* TARGET SOC SLIDER */}
         <Text className='text-xl font-semibold mb-2'>Target Charging %</Text>
         <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
-          <Text className='text-[#4CAF50] text-4xl font-semibold text-center'>{targetSOC.toFixed(0)}%</Text>
+          <Text className='text-[#4CAF50] text-3xl font-semibold text-center'>{targetSOC.toFixed(0)}%</Text>
           <Slider
             style={{ width: '100%', height: 40 }}
             minimumValue={0}
