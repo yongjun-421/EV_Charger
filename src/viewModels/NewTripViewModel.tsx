@@ -39,11 +39,8 @@ export const useNewTripViewModel = () => {
   };
 
   const handleVehicleChange = () => {
-    // Navigate to vehicle selection screen or open modal
     console.log("Change vehicle logic here");
   };
-
-  // --- Business Logic (Location & API) ---
 
   const getCoordinates = async (address) => {
     try {
@@ -67,7 +64,6 @@ export const useNewTripViewModel = () => {
   };
 
   const onPlanTripPress = async () => {
-    // 1. Validation
     if (waypoints.length < 2) {
       setErrorText("Please add a Start and End location.");
       setModalHeader("Input Error");

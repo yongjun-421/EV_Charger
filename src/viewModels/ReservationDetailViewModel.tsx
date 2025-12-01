@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import apiClient from '~/api/client';
-
+import { useAuth } from '~/context/AuthContext';
 export const useReservationDetailViewModel = () => {
+    const {user, token} = useAuth();
     const router = useRouter();
     const { reservationId } = useLocalSearchParams();
 
@@ -35,7 +36,7 @@ export const useReservationDetailViewModel = () => {
     };
 
     const fetchLatestData = async () => {
-        if (!reservationId) return;
+        if (!reservationId || !user ||!token) return;
         try {
             setIsLoading(true);
             const response = await apiClient.get(`/reservations/detail/${reservationId}`);
@@ -58,7 +59,7 @@ export const useReservationDetailViewModel = () => {
 
     useEffect(() => {
         fetchLatestData();
-    }, [reservationId]);
+    }, [reservationId, token, user]);
 
     // Handlers
     const handleDateChange = (event, selectedDate) => {

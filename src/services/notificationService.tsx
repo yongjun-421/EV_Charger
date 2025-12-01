@@ -170,7 +170,7 @@ async function registerForPushNotificationsAsync() {
   return token;
 }
 
-async function syncDeviceToken(userId: number) {
+async function syncDeviceToken() {
   try {
     const token = await registerForPushNotificationsAsync();
     if (!token) return;
@@ -180,7 +180,6 @@ async function syncDeviceToken(userId: number) {
     // Only hit the API if the token changed or hasn't been sent yet
     if (token !== storedToken) {
       await apiClient.post('/store-device-token', {
-        member_id: userId, // Pass dynamic ID
         device_token: token,
       });
       await storeData('device_token', token);

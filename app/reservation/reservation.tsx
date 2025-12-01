@@ -9,6 +9,8 @@ import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 
 const Reserve = () => {
     const {
+        user,
+        token,
         stationData,
         timeSlot,
         selectedBay,

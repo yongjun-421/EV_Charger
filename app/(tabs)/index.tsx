@@ -9,8 +9,10 @@ import { useIsFocused } from '@react-navigation/native';
 import { formatSecondToTime } from '~/utils/timeFormatter';
 import BookmarkList from '~/components/List/BookmarkIndexList';
 import ReservationList from '~/components/List/ReservationIndexList';
+import { useAuth } from '~/context/AuthContext';
 
 const App = () => {
+  const { user, token } = useAuth();
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const [modalVisibile, setModalVisible] = useState(false);
@@ -22,29 +24,33 @@ const App = () => {
     total_charging_time: 0,
     total_co2_saved: 0
   });
-useEffect(() => {
-  const fetchAll = async () => {
-    setIsLoading(true);
+  useEffect(() => {
+    const fetchAll = async () => {
 
-    try {
-      const [bookmarksRes, reservationsRes, dashboardRes] = await Promise.all([
-        apiClient.get(`/bookmarks/${1}`),
-        apiClient.get(`/reservations/${1}`),
-        apiClient.get(`/sessions/dashboard/${4}`)
-      ]);
+      if (!user || !token) {
+        return;
+      }
+      setIsLoading(true);
 
-      setBookmarks(bookmarksRes.data);
-      setReservations(reservationsRes.data.data);
-      setDashboard(dashboardRes.data.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      try {
+        const [bookmarksRes, reservationsRes, dashboardRes] = await Promise.all([
+          apiClient.get(`/bookmarks`),
+          apiClient.get(`/reservations`),
+          apiClient.get(`/sessions/dashboard`)
+        ]);
 
-  fetchAll();
-}, [isFocused]);
+        setBookmarks(bookmarksRes.data);
+        setReservations(reservationsRes.data.data);
+        setDashboard(dashboardRes.data.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAll();
+  }, [isFocused, user, token]);
 
 
   const submit = (data) => {
@@ -80,12 +86,12 @@ useEffect(() => {
     router.push({ pathname: "../reservation/reservation_detail", params: { reservationId: reservationId } })
   }
 
-  if(isLoading){
-            return (
-                <View className="flex-1 items-center justify-center bg-gray-100">
-                    <ActivityIndicator size="large" color="#4CAF50" />
-                </View>
-            );
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-gray-100">
+        <ActivityIndicator size="large" color="#4CAF50" />
+      </View>
+    );
   }
 
   return (
@@ -97,19 +103,19 @@ useEffect(() => {
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>
                 <Text className='font-bold '>Charging time</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>{formatSecondToTime(dashboard.total_charging_time)}</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{formatSecondToTime(dashboard.total_charging_time ?? 0)}</Text>
               </View >
               <View className='w-[48%] h-[48%] '>
                 <Text className='font-bold'>Charging cost</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>MYR {(dashboard.total_cost).toFixed(2)}</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>MYR {(dashboard.total_cost ?? 0).toFixed(2)}</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>Energry consumed</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_energy_consumed).toFixed(2)} kWh</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_energy_consumed ?? 0).toFixed(2)} kWh</Text>
               </View>
               <View className='w-[48%] h-[48%]'>
                 <Text className='font-bold'>CO2 Saved</Text>
-                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_co2_saved).toFixed(2)} kg</Text>
+                <Text className='font-bold text-[#4CAF50] text-2xl'>{(dashboard.total_co2_saved ?? 0).toFixed(2)} kg</Text>
               </View>
             </View>
           </View>
@@ -128,60 +134,60 @@ useEffect(() => {
             <Text className='text-2xl font-semibold'>Ongoing Session</Text>
           </View>
           <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-            
-              <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
-                <View className='flex-row items-center'>
-                  <CircularProgress
-                    value={22}
-                    maxValue={100}
-                    radius={80}
-                    valuePrefix={<MaterialCommunityIcons name="lightning-bolt-outline" size={34} />}
-                    valueSuffix={<MaterialIcons name='percent' size={34} />}
-                    progressValueColor={'#4CAF50'}
-                    activeStrokeColor={'#4CAF50'}
-                    inActiveStrokeColor={'#D9D9D9'}
-                    inActiveStrokeOpacity={1}
-                    inActiveStrokeWidth={20}
-                    activeStrokeWidth={20}
-                    title={22 + 'kWh'}
-                    titleColor={'#4CAF50'}
-                    subtitle={'consumed'}
-                    progressValueFontSize={32}
-                    titleFontSize={15}
-                    subtitleFontSize={10}
-                    titleStyle={{ fontWeight: 'bold' }}
-                    strokeLinecap={'round'}
-                  />
-                  <View className='flex-col ml-4 w-full'>
-                    <View className='mb-2 '>
-                      <View className='flex flex-row items-center font-medium '>
-                        <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
-                        <Text className=''>Charging time</Text>
-                      </View>
-                      <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
+
+            <TouchableOpacity onPress={() => router.push({ pathname: "/ongoingSession" })}>
+              <View className='flex-row items-center'>
+                <CircularProgress
+                  value={22}
+                  maxValue={100}
+                  radius={80}
+                  valuePrefix={<MaterialCommunityIcons name="lightning-bolt-outline" size={34} />}
+                  valueSuffix={<MaterialIcons name='percent' size={34} />}
+                  progressValueColor={'#4CAF50'}
+                  activeStrokeColor={'#4CAF50'}
+                  inActiveStrokeColor={'#D9D9D9'}
+                  inActiveStrokeOpacity={1}
+                  inActiveStrokeWidth={20}
+                  activeStrokeWidth={20}
+                  title={22 + 'kWh'}
+                  titleColor={'#4CAF50'}
+                  subtitle={'consumed'}
+                  progressValueFontSize={32}
+                  titleFontSize={15}
+                  subtitleFontSize={10}
+                  titleStyle={{ fontWeight: 'bold' }}
+                  strokeLinecap={'round'}
+                />
+                <View className='flex-col ml-4 w-full'>
+                  <View className='mb-2 '>
+                    <View className='flex flex-row items-center font-medium '>
+                      <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
+                      <Text className=''>Charging time</Text>
                     </View>
-                    <View className='mb-2'>
-                      <View className='flex-row items-center'>
-                        <MaterialIcons name='money' size={20} className='w-[10%]' />
-                        <Text className=''>Cost est.</Text>
-                      </View>
-                      <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>00:10m</Text>
+                  </View>
+                  <View className='mb-2'>
+                    <View className='flex-row items-center'>
+                      <MaterialIcons name='money' size={20} className='w-[10%]' />
+                      <Text className=''>Cost est.</Text>
                     </View>
-                    <View className=''>
-                      <View className='flex-row items-center'>
-                        <MaterialIcons name="bolt" size={24} className='w-[10%]' />
-                        <Text className=''>Charging watt</Text>
-                      </View>
-                      <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>MYR 10.00</Text>
+                  </View>
+                  <View className=''>
+                    <View className='flex-row items-center'>
+                      <MaterialIcons name="bolt" size={24} className='w-[10%]' />
+                      <Text className=''>Charging watt</Text>
                     </View>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'>22 kWh</Text>
                   </View>
                 </View>
-              </TouchableOpacity>
-            
-              {/* <View className='flex-1 items-center justify-center mt-14 mb-14'>
+              </View>
+            </TouchableOpacity>
+
+            {/* <View className='flex-1 items-center justify-center mt-14 mb-14'>
                 <Text className='text-gray-500'>No ongoing session.</Text>
               </View> */}
-            
+
           </View>
           {/* Reservation */}
           <View className='w-full flex-row justify-between items-center'>

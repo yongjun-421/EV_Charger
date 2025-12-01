@@ -117,7 +117,7 @@ const PreviousTrip = () => {
 
     const fetchTrips = async () => {
         try {
-            const response = await apiClient.get('/trips/1');
+            const response = await apiClient.get('/trips');
             const formattedData = response.data.data.map(transformTripData);
 
             setTrips(formattedData);

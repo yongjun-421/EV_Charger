@@ -11,10 +11,12 @@ import ChargerList from '~/components/List/ChargerList';
 import ReviewList from '~/components/List/ReviewList';
 import apiClient from '~/api/client';
 import { useIsFocused } from '@react-navigation/native';
+import { useAuth } from '~/context/AuthContext';
 const screenWidth = Dimensions.get('window').width;
 import * as Location from 'expo-location';
 
 const Station = () => {
+  const { user, token } = useAuth();
   const { stationId } = useLocalSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,7 +27,7 @@ const Station = () => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    if (!stationId) return;
+    if (!stationId || !user || !token) return;
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
@@ -34,7 +36,7 @@ const Station = () => {
         const [stationResponse, bookmarkResponse, reviewsResponse] = await Promise.all([
           apiClient.get(`/stations/${stationId}`),
 
-          apiClient.get(`/bookmarks/1/${stationId}`)
+          apiClient.get(`/bookmarks/${user.id}/${stationId}`)
             .catch(error => {
               if (error.response && error.response.status === 404) {
                 return { data: null };
@@ -57,11 +59,10 @@ const Station = () => {
     };
 
     fetchData();
-  }, [stationId, isFocused]);
+  }, [stationId, isFocused, user, token]);
 
   const handleToggleBookmark = () => {
     if (isCurrentlyBookmarked) {
-      // --- REMOVE BOOKMARK ---
       apiClient.delete(`/bookmarks/${bookmarked.id}`)
         .then(() => {
           setBookmarked(null);
@@ -70,10 +71,7 @@ const Station = () => {
           console.error("Failed to remove bookmark:", e);
         });
     } else {
-      // --- ADD BOOKMARK ---
-      // To be replaced with actual member_id when authentication is implemented
       apiClient.post(`/bookmarks`, {
-        member_id: 1,
         station_id: stationId
       }).then((response) => {
         setBookmarked(response.data);
@@ -115,7 +113,6 @@ const Station = () => {
 
   const reportStationIssue = (reason, description) => {
     const reportData = {
-      member_id: 1,
       station_id: stationId,
       reason: reason,
       description: description
