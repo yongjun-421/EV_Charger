@@ -152,7 +152,7 @@ const ReservationDetail = () => {
         action={handleCancelAPI}
       />
 
-      {/* Status Modal (Success/Error) - Replaces Alert */}
+      {/* Status Modal (Success/Error) */}
       <PopUpModal
         showModal={statusModalVisible}
         closeModal={() => setStatusModalVisible(false)}

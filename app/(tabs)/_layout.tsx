@@ -1,6 +1,6 @@
 import React from 'react';
-import { Tabs, router,Redirect } from 'expo-router';
-import { TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Tabs, router, Redirect } from 'expo-router';
+import { TouchableOpacity, ActivityIndicator, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import BottomNavBar from '../../src/components/BottomNavBar';
 import { usePushNotifications } from '~/utils/usePushNotification';
@@ -21,13 +21,20 @@ const HeaderRightButtons = () => (
 );
 
 const TabsLayout = () => {
-  const { user } = useAuth();
-
-  // if (!user) {
-  //   return <Redirect href="/login" />; 
-  // }
-
+  const { user, isLoading } = useAuth();
   usePushNotifications(user?.id);
+  
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-gray-100">
+        <ActivityIndicator size="large" color="#4CAF50" />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return <Redirect href="/login" />; 
+  }
 
   return (
     <Tabs
