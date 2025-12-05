@@ -9,7 +9,7 @@ import Button from '~/components/Button';
 const Filter = () => {
     const [availability, onAvailabilityChange] = useState(false);
     const [power_output, setPowerOutput] = useState(100);
-    const connectorTypes = ['All', 'Type 1','Type 2', 'CCS2', 'CHAdeMO'];
+    const connectorTypes = ['All','Type 2', 'CCS/SAE', 'CHAdeMO'];
     const [connectorFilter, setConnectorFilter] = useState('All');
     const starRatings = [0,1,2,3,4,5];
     const [starFilter, setStarFilter] = useState(0);
