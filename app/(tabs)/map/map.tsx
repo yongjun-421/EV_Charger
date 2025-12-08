@@ -179,11 +179,7 @@ export default function Map() {
               key={station.id}
               coordinate={{ latitude: parseFloat(station.latitude), longitude: parseFloat(station.longitude) }}
               title={station.name}
-              onPress={() => handleMarkerPress(station)}>
-                            <View className="bg-white p-2 rounded-full border border-gray-300 shadow-sm">
-                              <FontAwesome5 name="charging-station" size={13} color="#F44336" />
-                            </View>
-            </Marker>
+              onPress={() => handleMarkerPress(station)}/>
           ))}
 
           {/* Route Line */}

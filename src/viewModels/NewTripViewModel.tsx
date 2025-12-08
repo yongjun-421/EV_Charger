@@ -23,7 +23,7 @@ export const useNewTripViewModel = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const [modalHeader, setModalHeader] = useState('');
-
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     if (params.selectedVehicle) {
       try {
@@ -45,6 +45,7 @@ export const useNewTripViewModel = () => {
 
   useEffect(() => {
     const fetchVehicleOptions = async () => {
+      setIsLoading(true);
       if (params.selectedVehicle) return; 
 
       try {
@@ -64,6 +65,8 @@ export const useNewTripViewModel = () => {
         }
       } catch (error) {
         console.error("Error fetching vehicle options:", error);
+      }finally {
+        setIsLoading(false);
       }
     };
     fetchVehicleOptions();
@@ -192,7 +195,7 @@ export const useNewTripViewModel = () => {
     errorText,
     modalHeader,
     vehicleOptions,
-
+    isLoading,
     setSliderValue,
     setTargetSOC,
     handleWaypointChange,

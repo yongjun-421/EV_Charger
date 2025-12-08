@@ -21,7 +21,7 @@ const PopUpModal = ({ showModal, closeModal, header, text, action, color, button
                     <View className='flex justify-center items-center'>
                         <MaterialIcons name={icon || "help"} size={128} color={`${color || "#FFB300"}`} />
                         <Text className={`font-semibold mb-2 text-2xl text-[${color || "#FFB300"}]`}>{header}</Text>
-                        <Text className=' mb-2 text-sm'>{text}</Text>
+                        <Text className=' mb-2 text-sm text-center'>{text}</Text>
                         <Button title={buttonText || 'Close'} onPress={action} className={`w-[60%] mt-16 rounded-lg bg-[${buttonColor || "#F44336"}]`} />
                     </View>
                 </View>

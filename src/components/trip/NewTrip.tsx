@@ -16,6 +16,7 @@ const NewTrip = () => {
     modalVisible,
     errorText,
     modalHeader,
+    isLoading,
     setSliderValue,
     setTargetSOC,
     handleWaypointChange,
@@ -48,7 +49,14 @@ const NewTrip = () => {
     </View>
   ), [waypoints.length, handleWaypointChange, handleRemoveWaypoint]); 
   // Dependency array ensures it only updates when necessary
-
+  if(isLoading){
+    return (
+      <View className="flex-1 justify-center items-center">
+        <ActivityIndicator size="large" color="#4CAF50" />
+        <Text className="mt-2 text-gray-500">Loading vehicle data...</Text>
+      </View>
+    );
+  }
   return (
     <SafeAreaView className="flex-1">
       <View className="p-4 flex-1">
@@ -65,6 +73,7 @@ const NewTrip = () => {
         </View>
 
         {/* VEHICLE & CHARGE SLIDER */}
+        
         <View>
           <View className="flex-row items-center justify-between mb-2">
             <Text className='text-xl font-semibold'>Vehicle Model</Text>
@@ -72,7 +81,7 @@ const NewTrip = () => {
               <Text className='text-xl text-[#81C784]'>Change</Text>
             </TouchableOpacity>
           </View>
-          
+          {vehicle ? (
           <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
             <View className='flex-row justify-between mb-2'>
               <View className='flex-col'>
@@ -97,8 +106,13 @@ const NewTrip = () => {
               thumbTintColor="#FFFFFF"
             />
           </View>
+          ):(
+            <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
+              <Text className='text-gray-500 text-center py-4'>No vehicle registered. Please register a vehicle to proceed.</Text>
+            </View>
+          )}
         </View>
-
+  
         {/* TARGET SOC SLIDER */}
         <Text className='text-xl font-semibold mb-2'>Target Charging %</Text>
         <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
