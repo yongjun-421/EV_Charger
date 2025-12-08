@@ -162,7 +162,7 @@ export default function Map() {
           showsUserLocation={true} 
           showsMyLocationButton={false}
         >
-          {/* User Location Marker (Blue Pin) - If you want to override default showsUserLocation */}
+          {/* User Location Marker*/}
           {locationData && (
              <Marker
                 coordinate={{
@@ -179,8 +179,11 @@ export default function Map() {
               key={station.id}
               coordinate={{ latitude: parseFloat(station.latitude), longitude: parseFloat(station.longitude) }}
               title={station.name}
-              onPress={() => handleMarkerPress(station)}
-            />
+              onPress={() => handleMarkerPress(station)}>
+                            <View className="bg-white p-2 rounded-full border border-gray-300 shadow-sm">
+                              <FontAwesome5 name="charging-station" size={13} color="#F44336" />
+                            </View>
+            </Marker>
           ))}
 
           {/* Route Line */}
@@ -200,7 +203,7 @@ export default function Map() {
                   edgePadding: {
                     top: 100,
                     right: 50,
-                    bottom: height * 0.45, // Ensure route is above the bottom sheet
+                    bottom: height * 0.45, 
                     left: 50,
                   },
                   animated: true,

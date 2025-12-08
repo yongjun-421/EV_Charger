@@ -34,7 +34,6 @@ const handleExternalNavigation = (app, destination, origin = null, waypoint = nu
     url = `waze://?ll=${destStr}&navigate=yes`;
   }
 
-  // Execute
   Linking.canOpenURL(url).then(supported => {
     if (supported) {
       Linking.openURL(url);

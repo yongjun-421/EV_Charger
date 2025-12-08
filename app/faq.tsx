@@ -2,7 +2,6 @@ import { useState, useEffect, use } from 'react';
 import { View, Pressable, Text, ScrollView, ActivityIndicator } from 'react-native';
 import TextField from '~/components/TextField'; 
 import apiClient from '~/api/client';
-// import { faqs } from '~/models/FaqModel'; // Adjust the import path as necessary
 import { MaterialIcons } from '@expo/vector-icons';
 
 const FAQ = () => {
@@ -13,7 +12,7 @@ const FAQ = () => {
         setIsLoading(true);
         apiClient.get('/faqs')
             .then(response => {
-                setFaq(response.data); // the response contains the FAQs json
+                setFaq(response.data); 
                 setIsLoading(false);
             })
             .catch(error => {

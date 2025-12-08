@@ -31,7 +31,6 @@ export const useRouteViewModel = () => {
     }
   };
 
-  // --- Initialization ---
   useEffect(() => {
     const processRoute = async () => {
       if (!params.apiData) {
@@ -110,7 +109,6 @@ export const useRouteViewModel = () => {
   }, [params.apiData]);
 
   // --- Actions ---
-
   const handleSaveTrip = async () => {
     if (!routeData || !user || !token) return;
 

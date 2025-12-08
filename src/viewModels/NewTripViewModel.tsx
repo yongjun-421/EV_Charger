@@ -24,21 +24,16 @@ export const useNewTripViewModel = () => {
   const [errorText, setErrorText] = useState('');
   const [modalHeader, setModalHeader] = useState('');
 
-  // --- 3. NEW: Listener for Returning Vehicle Data ---
   useEffect(() => {
     if (params.selectedVehicle) {
       try {
         const parsed = JSON.parse(params.selectedVehicle);
         
-        // We assume the MyVehicle screen sends back the full object in 'parsed.vehicle'
-        // or we construct it from the specific fields sent back.
-        // Let's ensure the state structure matches what onPlanTripPress expects:
-        const rawVehicle = parsed.vehicle || parsed; // Handle both full object or flat return
+        const rawVehicle = parsed.vehicle || parsed; 
 
         setVehicle({
           id: rawVehicle.id,
           license_plate: rawVehicle.license_plate,
-          // Handle nested model data safely
           battery: rawVehicle.model?.battery_capacity, 
           model: rawVehicle.model?.name,
         });
@@ -50,7 +45,6 @@ export const useNewTripViewModel = () => {
 
   useEffect(() => {
     const fetchVehicleOptions = async () => {
-      // Only fetch default if we haven't selected one manually via params yet
       if (params.selectedVehicle) return; 
 
       try {
@@ -89,7 +83,6 @@ export const useNewTripViewModel = () => {
   const handleRemoveWaypoint = (id) => {
     setWaypoints(waypoints.filter((item) => item.id !== id));
   };
-
  
   const handleVehicleChange = () => {
     router.push({
@@ -98,9 +91,7 @@ export const useNewTripViewModel = () => {
     });
   };
 
-  // ... (Geocoding and PlanTrip logic remains the same) ...
   const getCoordinates = async (address) => {
-     // ... same as before
      try {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
@@ -122,7 +113,6 @@ export const useNewTripViewModel = () => {
   };
 
   const onPlanTripPress = async () => {
-    // ... same as before
     if (waypoints.length < 2) {
       setErrorText("Please add a Start and End location.");
       setModalHeader("Input Error");

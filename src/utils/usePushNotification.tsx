@@ -18,24 +18,21 @@ export const usePushNotifications = (userId: number) => {
 
     init();
 
-    // 4. Foreground Handler
     const unsubscribeForeground = messaging().onMessage(async remoteMessage => {
       console.log('Foreground Notification:', remoteMessage);
 
-      // BETTER UX: Use a local banner instead of Alert.alert
       await Notifications.scheduleNotificationAsync({
         content: {
           title: remoteMessage.notification?.title || 'New Message',
           body: remoteMessage.notification?.body || '',
           data: remoteMessage.data,
         },
-        trigger: null, // Show immediately
+        trigger: null, 
       });
 
       saveNotification(remoteMessage);
     });
 
-    // 5. Background/Resume Handler
     const unsubscribeBackground = messaging().onNotificationOpenedApp(remoteMessage => {
       console.log('App opened from BACKGROUND:', remoteMessage);
       saveNotification(remoteMessage);

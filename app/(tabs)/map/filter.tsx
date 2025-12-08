@@ -59,7 +59,7 @@ const Filter = () => {
                     step={1}
                     value={power_output}
                     onValueChange={setPowerOutput}
-                    minimumTrackTintColor="#4CAF50" // A nice green
+                    minimumTrackTintColor="#4CAF50"
                     maximumTrackTintColor="#D9D9D9"
                     thumbTintColor="#4CAF50"
                 />
