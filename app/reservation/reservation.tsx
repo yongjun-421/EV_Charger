@@ -205,7 +205,7 @@ const Reserve = () => {
                 color="#4CAF50"
             />
 
-            {/* Error Modal (New addition to replace Alert, but kept hidden in UI until error) */}
+            {/* Error Modal */}
             <PopUpModal
                 showModal={errorModalVisible}
                 closeModal={closeErrorModal}

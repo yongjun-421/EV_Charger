@@ -9,7 +9,7 @@ import Button from '~/components/Button';
 const Filter = () => {
     const [availability, onAvailabilityChange] = useState(false);
     const [power_output, setPowerOutput] = useState(100);
-    const connectorTypes = ['All', 'Type 1','Type 2', 'CCS2', 'CHAdeMO'];
+    const connectorTypes = ['All','Type 2', 'CCS/SAE', 'CHAdeMO'];
     const [connectorFilter, setConnectorFilter] = useState('All');
     const starRatings = [0,1,2,3,4,5];
     const [starFilter, setStarFilter] = useState(0);
@@ -59,7 +59,7 @@ const Filter = () => {
                     step={1}
                     value={power_output}
                     onValueChange={setPowerOutput}
-                    minimumTrackTintColor="#4CAF50" // A nice green
+                    minimumTrackTintColor="#4CAF50"
                     maximumTrackTintColor="#D9D9D9"
                     thumbTintColor="#4CAF50"
                 />

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ const App = () => {
   const { user, token } = useAuth();
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [modalVisibile, setModalVisible] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [reservations, setReservations] = useState([]);
@@ -24,31 +25,30 @@ const App = () => {
     total_charging_time: 0,
     total_co2_saved: 0
   });
+  const fetchAll = async () => {
+    setIsLoading(true);
+
+    try {
+      const [bookmarksRes, reservationsRes, dashboardRes] = await Promise.all([
+        apiClient.get(`/bookmarks`),
+        apiClient.get(`/reservations`),
+        apiClient.get(`/sessions/dashboard`)
+      ]);
+
+      setBookmarks(bookmarksRes.data);
+      setReservations(reservationsRes.data.data);
+      setDashboard(dashboardRes.data.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
+      setRefreshing(false);
+    }
+  };
   useEffect(() => {
-    const fetchAll = async () => {
-
-      if (!user || !token) {
-        return;
-      }
-      setIsLoading(true);
-
-      try {
-        const [bookmarksRes, reservationsRes, dashboardRes] = await Promise.all([
-          apiClient.get(`/bookmarks`),
-          apiClient.get(`/reservations`),
-          apiClient.get(`/sessions/dashboard`)
-        ]);
-
-        setBookmarks(bookmarksRes.data);
-        setReservations(reservationsRes.data.data);
-        setDashboard(dashboardRes.data.data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
+    if (!user || !token) {
+      return;
+    }
     fetchAll();
   }, [isFocused, user, token]);
 
@@ -93,12 +93,16 @@ const App = () => {
       </View>
     );
   }
-
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchAll();
+  };
   return (
     <>
       {/* the home dashboard */}
       <View className="flex-1">
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100, }} >
+        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100, }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} >
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
             <View className=' flex-1 flex-row flex-wrap justify-between'>
               <View className='w-[48%] h-[48%] mb-4'>

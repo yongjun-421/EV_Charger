@@ -129,7 +129,7 @@ const ReservationDetail = () => {
       </View>
 
       {/* Buttons */}
-      {reservationData.status !== 'cancelled' && (
+      {reservationData.status === 'upcoming' && (
         <>
           <Button
             title={isUpdating ? "Saving..." : "Update Reservation"}
@@ -152,7 +152,7 @@ const ReservationDetail = () => {
         action={handleCancelAPI}
       />
 
-      {/* Status Modal (Success/Error) - Replaces Alert */}
+      {/* Status Modal (Success/Error) */}
       <PopUpModal
         showModal={statusModalVisible}
         closeModal={() => setStatusModalVisible(false)}

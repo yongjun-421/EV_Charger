@@ -1,6 +1,6 @@
 import React from 'react';
-import { Tabs, router } from 'expo-router';
-import { TouchableOpacity } from 'react-native';
+import { Tabs, router, Redirect } from 'expo-router';
+import { TouchableOpacity, ActivityIndicator, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import BottomNavBar from '../../src/components/BottomNavBar';
 import { usePushNotifications } from '~/utils/usePushNotification';
@@ -21,10 +21,20 @@ const HeaderRightButtons = () => (
 );
 
 const TabsLayout = () => {
-  // TODO: Replace '1' with actual dynamic user ID from your Auth Context/Store
-  const currentUserId = 1;
+  const { user, isLoading } = useAuth();
+  usePushNotifications(user?.id);
+  
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-gray-100">
+        <ActivityIndicator size="large" color="#4CAF50" />
+      </View>
+    );
+  }
 
-  usePushNotifications(currentUserId);
+  if (!user) {
+    return <Redirect href="/login" />; 
+  }
 
   return (
     <Tabs
@@ -37,9 +47,9 @@ const TabsLayout = () => {
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ headerShown: true, title: 'Welcome, [User]' }}
+      <Tabs.Screen 
+        name="index" 
+        options={{ headerShown: true, title: `Welcome, ${user?.full_name || 'Guest'}` }} 
       />
       <Tabs.Screen name="map/map" />
       <Tabs.Screen
@@ -51,7 +61,7 @@ const TabsLayout = () => {
         name="profile"
         options={{
           headerShown: true,
-          headerTitle: 'Hello [user]',
+          headerTitle: `Welcome, ${user?.full_name || 'Guest'}`,
           headerRight: () => <HeaderRightButtons />,
         }}
       />

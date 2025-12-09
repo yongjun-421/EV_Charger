@@ -31,7 +31,6 @@ export const useRouteViewModel = () => {
     }
   };
 
-  // --- Initialization ---
   useEffect(() => {
     const processRoute = async () => {
       if (!params.apiData) {
@@ -44,7 +43,6 @@ export const useRouteViewModel = () => {
         const trip = data.trip;
         if (!trip) throw new Error("No trip data found");
 
-        // 1. Build Waypoints
         const waypointsList = [];
 
         // Origin
@@ -77,14 +75,12 @@ export const useRouteViewModel = () => {
           });
         }
 
-        // 2. Decode Polyline
         let coordinates = [];
         if (trip.polyline) {
           const points = polyline.decode(trip.polyline);
           coordinates = points.map(p => ({ latitude: p[0], longitude: p[1] }));
         }
 
-        // 3. Set Data
         setRouteData({
           path: coordinates,
           waypoints: waypointsList,
@@ -113,13 +109,12 @@ export const useRouteViewModel = () => {
   }, [params.apiData]);
 
   // --- Actions ---
-
   const handleSaveTrip = async () => {
     if (!routeData || !user || !token) return;
 
     try {
       const tripPayload = {
-        vehicles_id: 1,
+        vehicles_id: params.vehicleId,
         start_battery_percent: params.startBattery || 50,
         end_battery_percent: params.endBattery,
         estimated_cost: routeData.cost_est,
