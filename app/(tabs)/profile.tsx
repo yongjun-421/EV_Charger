@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState, useEffect } from 'react';
 import apiClient from '~/api/client';
-
+import ReportModal from '~/components/Modal/ReportModal';
 
 const profileMenus = [
     { id: '1', name: 'My Vehicles (IMAGE URI)', icon: 'directions-car', path: '/myvehicles' },
@@ -29,7 +29,7 @@ const profileMenus = [
     { id: '13', name: 'Activate', icon: 'help', path: '/activate' },
     { id: '14', name: 'ongoing', icon: 'help', path: '/ongoingSession' },
     { id: '15', name: ' Wallet', icon: 'help', path: '/wallet' },
-    { id: '165', name: ' Summary', icon: 'help', path: '/summary'},
+    { id: '165', name: ' Summary', icon: 'help', path: '/summary' },
 ];
 
 const user = {
@@ -192,7 +192,31 @@ const Profile = () => {
         offset: ITEM_FULL_WIDTH * index,
         index,
     });
+    const [modalVisibile, setModalVisible] = useState(false);
+    const submit = (data) => {
+        submitFeedback(data.selectedOption, data.description);
+        setModalVisible(false);
+    }
 
+    const submitFeedback = (reason, description) => {
+        const feedbackData = {
+            member_id: 1,
+            reason: reason,
+            description: description
+        };
+        console.log("Feedback:", feedbackData);
+        apiClient.post('/feedbacks', feedbackData)
+            .then((response) => {
+                console.log("Report submitted successfully:", response.data);
+            })
+            .catch((error) => {
+                if (error.response) {
+                    console.error("Failed to submit report. Server responded with:", error.response.data);
+                } else {
+                    console.error("Failed to submit report:", error.message);
+                }
+            });
+    }
 
     return (
         <SafeAreaView className="flex-1 bg-gray-100">
@@ -272,7 +296,16 @@ const Profile = () => {
                             <MaterialIcons name="chevron-right" size={22} color="#9CA3AF" />
                         </TouchableOpacity>
                     ))}
+                    <TouchableOpacity onPress={() => setModalVisible(true)} className="flex-row items-center justify-between bg-white rounded-xl p-4 mb-3 shadow-sm">
+                        <View className="flex-row items-center">
+                            <MaterialIcons name={'feedback'} size={24} color="#4B5563" style={{ width: 28 }} />
+                            <Text className="text-lg text-gray-800 ml-4 font-medium">Feedback</Text>
+                        </View>
+                        <MaterialIcons name="chevron-right" size={22} color="#9CA3AF" />
+                    </TouchableOpacity>
                 </View>
+
+                <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} isReport={false} />
             </ScrollView>
         </SafeAreaView>
     );

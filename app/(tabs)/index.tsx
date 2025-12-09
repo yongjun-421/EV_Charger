@@ -3,7 +3,6 @@ import { View, Text, Pressable, TouchableOpacity, ScrollView, ActivityIndicator,
 import { router } from 'expo-router';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
-import ReportModal from '~/components/Modal/ReportModal';
 import apiClient from '~/api/client';
 import { useIsFocused } from '@react-navigation/native';
 import { formatSecondToTime } from '~/utils/timeFormatter';
@@ -16,7 +15,6 @@ const App = () => {
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [modalVisibile, setModalVisible] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [dashboard, setDashboard] = useState({
@@ -51,32 +49,6 @@ const App = () => {
     }
     fetchAll();
   }, [isFocused, user, token]);
-
-
-  const submit = (data) => {
-    submitFeedback(data.selectedOption, data.description);
-    setModalVisible(false);
-  }
-
-  const submitFeedback = (reason, description) => {
-    const feedbackData = {
-      member_id: 1,
-      reason: reason,
-      description: description
-    };
-    console.log("Feedback:", feedbackData);
-    apiClient.post('/feedbacks', feedbackData)
-      .then((response) => {
-        console.log("Report submitted successfully:", response.data);
-      })
-      .catch((error) => {
-        if (error.response) {
-          console.error("Failed to submit report. Server responded with:", error.response.data);
-        } else {
-          console.error("Failed to submit report:", error.message);
-        }
-      });
-  }
 
   const navigateBookmarked = (stationId) => {
     router.push({ pathname: "/station", params: { stationId: stationId } })
@@ -204,13 +176,6 @@ const App = () => {
           <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4  mb-4 border border-gray-300'>
             <ReservationList reservations={reservations} navigateReservation={navigateReservation} />
           </View>
-          <ReportModal showModal={modalVisibile} closeModal={setModalVisible} action={submit} isReport={false} />
-          <View>
-            <Pressable onPress={() => setModalVisible(true)}>
-              <Text>Feedback</Text>
-            </Pressable>
-          </View>
-
         </ScrollView>
       </View>
     </>

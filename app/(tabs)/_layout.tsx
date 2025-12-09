@@ -6,6 +6,7 @@ import BottomNavBar from '../../src/components/BottomNavBar';
 import { usePushNotifications } from '~/utils/usePushNotification';
 import '../../src/services/notificationsSetup';
 import { StripeProvider } from '@stripe/stripe-react-native';
+import { AuthProvider, useAuth } from '~/context/AuthContext';
 const HeaderRightButtons = () => (
   <>
     <TouchableOpacity className="p-2">

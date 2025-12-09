@@ -8,7 +8,8 @@ const ReservationList = ({ reservations, navigateReservation }) => {
     .filter(
       (r) =>
         r.status !== "cancelled" &&
-        r.status !== "completed" 
+        r.status !== "completed" &&
+        r.status !== "ongoing"
         // &&
         // r.status !== "No Show"
     )
@@ -36,7 +37,7 @@ const ReservationList = ({ reservations, navigateReservation }) => {
             {/* Top Section */}
             <View className="border border-gray-300 rounded-t-lg p-2 bg-[#F5F5F5] flex-row justify-between">
               <Text className="font-semibold">
-                {reservation.charger.station.name}
+                {reservation.charger.station?.name ?? 'Station Name'}
               </Text>
             </View>
 

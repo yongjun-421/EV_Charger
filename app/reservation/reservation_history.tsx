@@ -82,7 +82,7 @@ const Reservation_History = () => {
                             <View className='border border-gray-300 rounded-lg p-2 bg-[#F5F5F5]'>
                                 {/* Header: Title and Status */}
                                 <View className='flex-row justify-between mb-2'>
-                                    <Text className='font-semibold text-xl'>TARUMT Parking Lot</Text>
+                                    <Text className='font-semibold text-xl'>{reservation.charger.station?.name ?? "Station Name"}</Text>
                                     <Text className={`font-semibold text-xl ${reservation.status === 'upcoming' ? 'text-[#FFB300]' :
                                         reservation.status === 'cancelled' || reservation.status === 'no show' ? 'text-[#F44336]' :
                                             'text-[#4CAF50]'
@@ -100,7 +100,7 @@ const Reservation_History = () => {
                                         </Text>
                                     </View>
                                     <Image
-                                        source={{ uri: reservation.charger.station.picture }}
+                                        source={{ uri: reservation.charger.station?.picture || 'https://via.placeholder.com/150' }}
                                         className='rounded-lg w-[30%] h-14'
                                     />
                                 </View>
