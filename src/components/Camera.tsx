@@ -2,32 +2,49 @@ import App from 'App';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import * as Linking from 'expo-linking';
 import { useState, useRef, useEffect } from 'react';
-import { Button, StyleSheet, Text, TouchableOpacity, View, Dimensions, AppState } from 'react-native';
+import { Button, StyleSheet, Text, TouchableOpacity, View, Dimensions, AppState, Vibration } from 'react-native';
 const { width } = Dimensions.get('window');
 
-export default function Camera() {
+export default function Camera({ onReadCode}) {
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
-  
+
   const qrLock = useRef(false);
   const appState = useRef(AppState.currentState);
 
   const [torchOn, setTorchOn] = useState(false);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change",(nextAppState) =>{
-        if(
-            appState.current.match(/inactive|background/) &&
-            nextAppState === "active"
-        ){
-            qrLock.current = false
-        }
-        appState.current = nextAppState
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === "active"
+      ) {
+        qrLock.current = false
+      }
+      appState.current = nextAppState
     });
     return () => {
-        subscription.remove();
+      subscription.remove();
     }
-  },[]);
+  }, []);
+
+  const handleBarcodeScanned = ({ data }) => {
+    if (data && !qrLock.current) {
+      qrLock.current = true;
+      Vibration.vibrate();
+
+      // Pass data to parent
+      if (onReadCode) {
+        onReadCode(data);
+      }
+
+      // Add a delay before allowing next scan
+      setTimeout(() => {
+        qrLock.current = false;
+      }, 2000);
+    }
+  };
 
   if (!permission) {
     // Camera permissions are still loading.
@@ -50,19 +67,12 @@ export default function Camera() {
 
   return (
     <View className="mt-14">
-      <CameraView 
-      style={styles.camera} 
-      facing={facing} 
-      className='w-80 h-80'
-      onBarcodeScanned={({data}) =>{
-        if(data && !qrLock.current){
-            qrLock.current = true;
-            setTimeout(async () =>{
-                await Linking.openURL(data);
-            }, 500);
-        }
-      }}
-      enableTorch={torchOn}
+      <CameraView
+        style={styles.camera}
+        facing={facing}
+        className='w-80 h-80'
+        onBarcodeScanned={handleBarcodeScanned}
+        enableTorch={torchOn}
       >
         {/* <View style={styles.buttonContainer}>
           <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
@@ -71,7 +81,7 @@ export default function Camera() {
         </View> */}
       </CameraView>
 
-      <TouchableOpacity className='mt-4 mb-14 items-center' onPress = {()=>setTorchOn(!torchOn)}>
+      <TouchableOpacity className='mt-4 mb-14 items-center' onPress={() => setTorchOn(!torchOn)}>
         <Text>Flash</Text>
       </TouchableOpacity>
     </View>

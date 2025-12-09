@@ -40,7 +40,7 @@ const Login = () => {
 
 
 
-        } catch (error) {
+        } catch ( error) {
             console.error(error);
             // // Handle Laravel 401/403 errors
             const message = error.response?.data?.message || 'Invalid email or password.';
@@ -124,7 +124,5 @@ const Login = () => {
             </View>
         </SafeAreaView>
     );
-
-}
-
+};
 export default Login;

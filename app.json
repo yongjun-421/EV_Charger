@@ -37,7 +37,16 @@
           }
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "paymentSettings": {
+            "returnUrl": "EVCharger://stripe-redirect"
+          },
+          "merchantIdentifier": "merchant.com.yourapp"
+        }
+      ]
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

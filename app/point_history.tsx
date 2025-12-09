@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { 
-    SafeAreaView, 
-    View, 
-    Text, 
-    FlatList, 
-    ActivityIndicator, 
+import {
+    SafeAreaView,
+    View,
+    Text,
+    FlatList,
+    ActivityIndicator,
     StatusBar,
-    Image 
+    Image
 } from 'react-native';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -28,7 +28,7 @@ const PointHistory = () => {
                 apiClient.get('/my-points'),
                 apiClient.get('/point-history')
             ]);
-            
+
             setBalance({
                 available: balanceRes.data.data.available_points,
                 accumulated: balanceRes.data.data.accumulated_points
@@ -43,19 +43,19 @@ const PointHistory = () => {
 
     const renderItem = ({ item }) => {
         const isPositive = item.points > 0;
-        
+
         return (
             <View className="bg-white p-4 mb-3 rounded-xl flex-row items-center justify-between shadow-sm border border-gray-100">
                 <View className="flex-row items-center flex-1">
                     {/* Icon based on earning vs spending */}
                     <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isPositive ? 'bg-green-100' : 'bg-red-100'}`}>
-                        <MaterialCommunityIcons 
-                            name={isPositive ? "arrow-down-left" : "arrow-up-right"} 
-                            size={20} 
-                            color={isPositive ? "#2E7D32" : "#C62828"} 
+                        <MaterialCommunityIcons
+                            name={isPositive ? "arrow-down-left" : "arrow-up-right"}
+                            size={20}
+                            color={isPositive ? "#2E7D32" : "#C62828"}
                         />
                     </View>
-                    
+
                     <View className="flex-1">
                         <Text className="text-gray-800 font-bold text-base">{item.description}</Text>
                         <Text className="text-gray-400 text-xs">
@@ -82,18 +82,13 @@ const PointHistory = () => {
     return (
         <SafeAreaView className="flex-1 bg-gray-50">
             <StatusBar barStyle="dark-content" />
-            
+
             {/* Header / Balance Card */}
             <View className="bg-white p-6 pb-8 rounded-b-[30px] shadow-sm z-10">
-                <View className="flex-row items-center mb-4">
-                    <MaterialIcons name="arrow-back" size={24} color="#333" onPress={() => router.back()} />
-                    <Text className="text-xl font-bold text-gray-800 ml-4">My Points</Text>
-                </View>
-
                 <View className="bg-[#4CAF50] rounded-2xl p-6 shadow-lg flex-row justify-between items-center relative overflow-hidden">
                     {/* Background Pattern */}
                     <MaterialIcons name="bolt" size={120} color="white" style={{ position: 'absolute', right: -20, bottom: -20, opacity: 0.15 }} />
-                    
+
                     <View>
                         <Text className="text-green-100 font-medium text-sm uppercase tracking-wider">Available Balance</Text>
                         <Text className="text-white text-4xl font-bold mt-1">{balance.available}</Text>
@@ -101,7 +96,7 @@ const PointHistory = () => {
                     </View>
 
                     <View className="bg-white/20 p-3 rounded-full">
-                         <MaterialIcons name="redeem" size={28} color="white" />
+                        <MaterialIcons name="redeem" size={28} color="white" />
                     </View>
                 </View>
             </View>
@@ -109,7 +104,7 @@ const PointHistory = () => {
             {/* Transaction List */}
             <View className="flex-1 px-5 pt-6">
                 <Text className="text-gray-800 font-bold text-lg mb-4">Transaction History</Text>
-                
+
                 <FlatList
                     data={history}
                     keyExtractor={(item) => item.id.toString()}

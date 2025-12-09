@@ -3,7 +3,7 @@ import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicat
 import Icon from 'react-native-vector-icons/FontAwesome6';
 import { router } from 'expo-router';
 import apiClient from '~/api/client';
-import { useAuth } from '~/context/AuthContext';
+// import { useAuth } from '~/context/AuthContext';
 
 // 1. Helper to format the display data safely
 const getVehicleDisplayData = (vehicle) => {
@@ -74,7 +74,7 @@ const VehicleCard = ({ vehicle, isSelected, onPress }) => {
 };
 
 const MyVehicle = () => {
-    const { token } = useAuth(); // Token is used inside apiClient headers automatically, but good to trigger effect
+    // const { token } = useAuth(); // Token is used inside apiClient headers automatically, but good to trigger effect
     const [vehicles, setVehicles] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -150,6 +150,5 @@ const MyVehicle = () => {
         </SafeAreaView>
     );
 
-}
-
+};
 export default MyVehicle;

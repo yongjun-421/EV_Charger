@@ -23,10 +23,13 @@ const profileMenus = [
     { id: '7', name: 'Tier (UI)', icon: 'help', path: '/tier' },
     { id: '8', name: 'Register (Pending API)', icon: 'help', path: '/register' },
     { id: '9', name: 'Point History(UI)', icon: 'help', path: '/point_history' },
-    { id: '10', name: 'Voucher', icon: 'help', path: '/voucher' },
-    { id: '11', name: ' ', icon: 'help', path: '/' },
-    { id: '12', name: 'P ', icon: 'help', path: '/' },
-    { id: '13', name: '', icon: 'help', path: '' },
+    { id: '10', name: 'VoucherCenter', icon: 'help', path: '/voucher_center' },
+    { id: '11', name: 'VC Detail', icon: 'help', path: '/voucher_detail' },
+    { id: '12', name: 'my vc ', icon: 'help', path: '/voucher' },
+    { id: '13', name: 'Activate', icon: 'help', path: '/activate' },
+    { id: '14', name: 'ongoing', icon: 'help', path: '/ongoingSession' },
+    { id: '15', name: ' Wallet', icon: 'help', path: '/wallet' },
+    { id: '165', name: ' Summary', icon: 'help', path: '/summary'},
 ];
 
 const user = {

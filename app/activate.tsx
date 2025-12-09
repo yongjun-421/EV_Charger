@@ -1,30 +1,20 @@
-import React, { useState } from 'react';
-import {
-    Text,
-    Alert,
-    Pressable,
-    SafeAreaView,
-    ActivityIndicator,
-    TouchableOpacity,
-    View,
-    Modal,
-    ScrollView,
-    StatusBar
-} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { Text, Alert, Pressable, SafeAreaView, ActivityIndicator, TouchableOpacity, View, Modal, ScrollView } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { MaterialIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import apiClient from '~/api/client';
+import { useStripe } from '@stripe/stripe-react-native';
 
 
+const DEPOSIT_AMOUNT = 50; // Minimum deposit 
 
-
-const DetailRow = ({ label, value }) => (
+const DetailRow = ({ label, value, classname }) => (
     <View className="flex-row justify-between items-center mb-2">
         <Text className="text-gray-500 text-base">{label}</Text>
-        <Text className="text-gray-800 font-bold text-base">{value}</Text>
+        <Text className={`text-gray-800 font-bold text-base ${classname}`}>{value}</Text>
     </View>
 );
-
 
 const ActivationSuccessModal = ({ visible, onClose }) => {
     return (
@@ -63,40 +53,225 @@ const ActivationSuccessModal = ({ visible, onClose }) => {
 };
 
 const Activate = () => {
-    const [sliderState, setSliderState] = useState(0);
+
+    const { chargerId } = useLocalSearchParams();
+    const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
+
+
+    const [isLoading, setIsLoading] = useState(true);
+    const [isActivating, setIsActivating] = useState(false);
     const [isModalVisible, setModalVisible] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [addingCard, setAddingCard] = useState(false);
+
+
+    const [charger, setCharger] = useState(null);
+    const [vehicle, setVehicle] = useState(null);
+    const [wallet, setWallet] = useState(null);
+    const [savedCards, setSavedCards] = useState([]);
+
+    const [initialSoc, setInitialSoc] = useState(20);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
+    const [selectedCard, setSelectedCard] = useState(null);
 
-    const [walletBalance, setWalletBalance] = useState(1);
-    const isWalletBalanceInsufficient = walletBalance < 100;
+    const loadData = async () => {
+        try {
+            const [chargerRes, vehicleRes, walletRes, savedCardsRes] = await Promise.all([
+                apiClient.get(`/chargers/${chargerId}`),
+                apiClient.get('/vehicles'),
+                apiClient.get('/wallet'),
+                apiClient.get('/payment/cards'),
+            ]);
 
-    const handleActivation = () => {
-        // Guard clause to prevent multiple presses while loading
-        if (isLoading) return;
+            setCharger(chargerRes.data);
+            if (chargerRes.data.status !== 'available') {
+                Alert.alert("Charger Unavailable", "The selected charger is currently not available. Please choose another charger.");
+                router.back();
+                return;
+            }
 
-        // 1. Show loading state immediately
-        setIsLoading(true);
+            // Find default vehicle or take first one
+            const defaultCar = vehicleRes.data.data[0];
+            setVehicle(defaultCar);
+            setWallet(walletRes.data.data);
+            setSavedCards(savedCardsRes.data.data);
 
-        // 2. Simulate an API call to the charger (e.g., takes 2 seconds)
-        setTimeout(() => {
-            console.log('Charger responded: Success!');
-            // 3. Turn off loading and show the success modal
+            if (savedCardsRes.data.data.length > 0) {
+                // Find the card where is_default is 1 or true
+                const defaultCard = savedCardsRes.data.data.find(c => c.is_default) || savedCardsRes.data.data[0];
+                setSelectedCard(defaultCard);
+            }
+        } catch (error) {
+            console.error(error);
+            // Alert.alert("Error", "Failed to load charger details.");
+            router.back();
+        } finally {
             setIsLoading(false);
-            setModalVisible(true);
-
-            // 4. Set another timer for how long the modal should be visible (e.g., 2 seconds)
-            setTimeout(() => {
-                // 5. Hide the modal and navigate to the ongoing session screen
-                setModalVisible(false);
-                console.log('Navigating to Ongoing Session...');
-
-                router.push('ongoingSession')
-
-            }, 2000); // Modal visible duration
-
-        }, 2000); // API call duration
+        }
     };
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const handleStripeDeposit = async () => {
+        console.log("Initiating Stripe Deposit with card:", selectedCard);
+        if (!selectedCard) {
+            Alert.alert("Selection Required", "Please select a bank card to proceed.");
+            return null;
+        }
+
+        try {
+            // 1. Call backend to create a Manual Capture intent using the SAVED CARD ID
+            const response = await apiClient.post('/payment/create-hold-intent', {
+                amount: DEPOSIT_AMOUNT,
+                payment_method_id: selectedCard.payment_method_id // Pass the Stripe ID from DB
+            });
+
+            const { paymentIntentId, status } = response.data;
+
+            // 2. Check status  
+            if (status === 'requires_action') {
+                Alert.alert("Authentication Required", "Please authorize this transaction in your banking app.");
+                return null;
+            }
+
+            return paymentIntentId; // Success: Return the ID to start session
+
+        } catch (error) {
+            console.error("Deposit Error:", error);
+            const msg = error.response?.data?.message || "Card authorization failed.";
+            Alert.alert("Payment Failed", msg);
+            return null;
+        }
+    };
+
+    const handleAddCard = async () => {
+        setAddingCard(true);
+        try {
+            // A. Get Setup Intent
+            const response = await apiClient.get('/payment/setup-intent');
+            const clientSecret = response.data.client_secret;
+
+            // B. Initialize Sheet
+            const { error: initError } = await initPaymentSheet({
+                setupIntentClientSecret: clientSecret,
+                merchantDisplayName: 'EV Charger App',
+                defaultBillingDetails: { name: 'Member' } // Can preload user name here
+            });
+
+            if (initError) throw new Error(initError.message);
+
+            // C. Present Sheet
+            const { error: sheetError } = await presentPaymentSheet();
+
+            if (sheetError) {
+                if (sheetError.code !== 'Canceled') {
+                    Alert.alert("Error", sheetError.message);
+                }
+            } else {
+                // D. Success - Retrieve Details
+                const { setupIntent, error: retrieveError } = await retrieveSetupIntent(clientSecret);
+
+                if (retrieveError) {
+                    Alert.alert("Error", "Card verified but details retrieval failed.");
+                    return;
+                }
+
+                // E. Save to Backend
+                await apiClient.post('/payment/save-card', {
+                    payment_method_id: setupIntent.paymentMethodId
+                });
+
+                Alert.alert("Success", "Card added successfully!");
+                loadData(); // Refresh the list immediately
+            }
+        } catch (error) {
+            console.error("Add Card Error:", error);
+            if (error.response?.status === 409) {
+                Alert.alert("Duplicate", "This card is already in your wallet.");
+            } else {
+                Alert.alert("Error", error.response?.data?.message || "Failed to add card.");
+            }
+        } finally {
+            setAddingCard(false);
+        }
+    };
+
+    const handleActivation = async () => {
+        if (!vehicle) {
+            Alert.alert("No Vehicle", "Please add a vehicle first.");
+            return;
+        }
+
+        if (initialSoc >= 100) {
+            Alert.alert("Battery Full", "Your battery is already set to 100%.");
+            return;
+        }
+
+        setIsActivating(true);
+        let paymentReferenceId = null;
+
+        if (selectedPaymentMethod === 'wallet') {
+            if (wallet?.balance < DEPOSIT_AMOUNT) {
+                Alert.alert("Insufficient Wallet Balance", `Please top up at least RM ${DEPOSIT_AMOUNT.toFixed(2)}.`);
+                setIsActivating(false);
+                return;
+            }
+        }
+        else if (selectedPaymentMethod === 'card') {
+            // Run Stripe Flow
+            paymentReferenceId = await handleStripeDeposit();
+            if (!paymentReferenceId) {
+                setIsActivating(false);
+                return; // Stop if stripe failed/cancelled
+            }
+        }
+
+        try {
+            console.log("Starting session with:", {
+                charger_id: chargerId,
+                vehicle_id: vehicle.id,
+                initial_soc: initialSoc,
+                payment_method: selectedPaymentMethod,
+                payment_intent_id: paymentReferenceId
+            });
+            
+            const startRes = await apiClient.post('/charging-sessions/start', {
+                charger_id: chargerId,
+                vehicle_id: vehicle.id,
+                initial_soc: initialSoc,
+                payment_method: selectedPaymentMethod,
+                payment_intent_id: paymentReferenceId
+            });
+
+            // console.log("Session Start Response:", startRes.data);
+
+            // 3. Success UI
+            setModalVisible(true);
+            setTimeout(() => {
+                setModalVisible(false);
+                router.replace({
+                    pathname: '/ongoingSession',
+                    params: { sessionId: startRes.data.data.id }
+                });
+            }, 2000);
+
+        } catch (error) {
+            console.error("Activation Error:", error.response);
+            const msg = error.response?.data?.message || "Failed to communicate with charger.";
+            Alert.alert("Activation Failed", msg);
+        } finally {
+            setIsActivating(false);
+        }
+    };
+    if (isLoading) {
+        return (
+            <SafeAreaView className="flex-1 justify-center items-center bg-[#F5F5F5]">
+                <ActivityIndicator size="large" color="#4CAF50" />
+            </SafeAreaView>
+        );
+    }
+
     return (
         <SafeAreaView className='flex-1 bg-[#F5F5F5]'>
 
@@ -107,97 +282,192 @@ const Activate = () => {
             <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}>
                 <View className="bg-white rounded-xl shadow-sm p-5 my-4">
                     <Text className="text-lg font-semibold mb-4 text-gray-800">Charger Detail</Text>
-                    <DetailRow label="Location" value="TARUMT" />
-                    <DetailRow label="Connector" value="CCS 2" />
-                    <DetailRow label="Power Output" value="120.0 kW max" />
-                    <DetailRow label="Charging Fee" value="MYR 1.05 / kWh" />
-                    <DetailRow label="Estimated Charging Time" value="50 min" />
+
+
+                    <DetailRow classname="" label="Location" value={charger?.station?.name || "Unknown Location"} />
+                    <DetailRow classname="" label="Connector" value={charger?.connector_type || "Unknown"} />
+                    <DetailRow classname="" label="Power Output" value={`${charger?.power_output || 0} kW`} />
+                    <DetailRow classname="" label="Rate" value={`MYR ${charger?.fee || '1.00'} / kWh`} />
+                    <DetailRow classname="capitalize" label="Status" value={charger?.status || "Unknown"} />
                 </View>
 
 
                 <View className="flex-row justify-between items-center mt-4 mb-2">
-                    <Text className="text-lg font-semibold text-gray-800">Vehicle Model</Text>
-                    <TouchableOpacity>
+                    <Text className="text-lg font-semibold text-gray-800">Select Vehicle</Text>
+                    <TouchableOpacity onPress={() => router.push('/myvehicles')}>
                         <Text className="text-[#81C784] font-semibold">Change</Text>
                     </TouchableOpacity>
                 </View>
 
 
                 <View className="bg-white rounded-xl shadow-sm p-5">
-                    <View className="flex-row justify-between">
-                        <View>
-                            <Text className="text-xl font-bold text-gray-900">Xiaomi SU7 Max</Text>
-                            <Text className="text-gray-500 mt-1">SYA 9626</Text>
-                            <Text className="text-gray-500">101 kWh (Type 2 (AC), CCS 2 (DC))</Text>
-                        </View>
-                        <View className="items-end">
-                            <Text className="text-gray-500">Charging State</Text>
+                    {vehicle ? (
+                        <>
+                            <View className="flex-row justify-between">
+                                <View>
+                                    <Text className="text-xl font-bold text-gray-900">{vehicle.model?.name}</Text>
+                                    <Text className="text-gray-500 mt-1">{vehicle.license_plate}</Text>
+                                    <Text className="text-gray-400 text-xs mt-1">
+                                        {vehicle.model?.battery_capacity} kWh • {vehicle.model?.connector_type}
+                                    </Text>
+                                </View>
+                                <View className="items-end justify-center">
+                                    <Text className="text-xs text-gray-400 mb-1">Battery State</Text>
+                                    <Text className="text-4xl font-bold text-[#4CAF50]">{initialSoc}%</Text>
+                                </View>
+                            </View>
 
-                            <Text className="text-4xl font-bold text-[#81C784]">{sliderState}%</Text>
-                        </View>
-                    </View>
-                    <Slider
-                        value={sliderState}
-                        onValueChange={(value) => { setSliderState(value) }}
-                        // onSlidingComplete=
-                        style={{ width: '100%', height: 40, marginTop: 10, }}
-                        step={1}
-                        minimumValue={0}
-                        maximumValue={100}
-                        minimumTrackTintColor="#81C784"
-                        maximumTrackTintColor="#E5E7EB"
-                        thumbTintColor="#81C784"
-                    //TODO
-                    />
+                            {/* Slider */}
+                            <Slider
+                                value={initialSoc}
+                                onValueChange={setInitialSoc}
+                                style={{ width: '100%', height: 40, marginTop: 15 }}
+                                step={5}
+                                minimumValue={0}
+                                maximumValue={100}
+                                minimumTrackTintColor="#4CAF50"
+                                maximumTrackTintColor="#E5E7EB"
+                                thumbTintColor="#4CAF50"
+                            />
+                        </>
+                    ) : (
+                        <TouchableOpacity onPress={() => router.push('/addvehicle')} className="py-4 items-center">
+                            <Text className="text-gray-500">No vehicle found.</Text>
+                            <Text className="text-[#4CAF50] font-bold mt-2">+ Add Vehicle</Text>
+                        </TouchableOpacity>
+                    )}
+
                 </View>
+                <Text className="text-lg font-semibold text-gray-800 mt-6 mb-2">Payment Methods</Text>
 
-                <Text className="text-lg font-semibold text-gray-800 mt-6 mb-2">Payment Method</Text>
-
-                <TouchableOpacity onPress={() => setSelectedPaymentMethod('wallet')}>
-                    <View className={`bg-white rounded-xl shadow-sm overflow-hidden border-2 
+                {/* --- OPTION 1: WALLET --- */}
+                <TouchableOpacity onPress={() => setSelectedPaymentMethod('wallet')} activeOpacity={0.9}>
+                    <View className={`bg-white rounded-xl shadow-sm overflow-hidden border-2 mb-4
                         ${selectedPaymentMethod === 'wallet' ? 'border-[#81C784]' : 'border-transparent'}`}
                     >
                         <View className="p-4 flex-row justify-between items-start">
-                            <Text className="text-xl font-bold text-gray-900 ">Wallet</Text>
+                            <View className="flex-row items-center">
+                                <MaterialIcons name="account-balance-wallet" size={24} color={selectedPaymentMethod === 'wallet' ? '#4CAF50' : 'gray'} />
+                                <Text className="text-xl font-bold text-gray-900 ml-3">Wallet</Text>
+                            </View>
                             <View className="items-end">
-                                <Text className="text-[#81C784] font-bold text-3xl">{walletBalance.toFixed(2)}</Text>
-                                <Text className="text-gray-500 ">MYR</Text>
+                                <Text className="text-[#81C784] font-bold text-3xl">{wallet?.balance || '0.00'}</Text>
+                                <Text className="text-gray-500">MYR</Text>
                             </View>
                         </View>
-                        {isWalletBalanceInsufficient && selectedPaymentMethod === 'wallet' && (
+
+                        {/* Logic: Insufficient vs Sufficient */}
+                        {selectedPaymentMethod === 'wallet' && (
                             <>
-                                <Text className="text-[#F44236] text-xs px-4 -mt-2 mb-3">
-                                    Please have at least MYR 100.00 in wallet before start charger
-                                </Text>
-                                <TouchableOpacity className="bg-[#81C784] p-3">
-                                    <Text className="text-white text-center font-bold text-base">Top Up</Text>
-                                </TouchableOpacity>
+                                {wallet?.balance < DEPOSIT_AMOUNT ? (
+                                    <>
+                                        <Text className="text-[#F44236] text-xs px-4 -mt-2 mb-3">
+                                            Insufficient balance. You need at least <Text className="font-bold">RM {DEPOSIT_AMOUNT.toFixed(2)}</Text> to start a session.
+                                        </Text>
+                                        <TouchableOpacity
+                                            onPress={() => router.push('/wallet/topup')}
+                                            className="bg-[#81C784] p-3"
+                                        >
+                                            <Text className="text-white text-center font-bold text-base">Top Up </Text>
+                                        </TouchableOpacity>
+                                    </>
+                                ) : (
+                                    <Text className="text-xs text-[#F44236]  px-4 -mt-2 mb-3">
+                                        A holding deposit of <Text className="font-bold">RM {DEPOSIT_AMOUNT.toFixed(2)}</Text> will be reserved.
+                                    </Text>
+                                )}
                             </>
                         )}
                     </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => setSelectedPaymentMethod('card')} className="mt-4">
-                    <View className={`bg-white rounded-xl shadow-sm border-2
+                {/* BANK CARD */}
+                {/* --- OPTION 2: BANK CARD --- */}
+                <TouchableOpacity onPress={() => setSelectedPaymentMethod('card')} activeOpacity={0.9}>
+                    <View className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden
                         ${selectedPaymentMethod === 'card' ? 'border-[#81C784]' : 'border-transparent'}`}
                     >
-                        <View className='p-4 flex-row justify-between items-start'>
-
-                            <Text className="text-xl font-bold text-gray-900">Linked Bank Card</Text>
-                            <View className="items-end">
-                                <Text className="text-lg text-gray-700">Visa 4678</Text>
+                        {/* Header */}
+                        <View className='p-4 flex-row justify-between items-center border-b border-gray-100'>
+                            <View className="flex-row items-center">
+                                <MaterialIcons name="credit-card" size={24} color={selectedPaymentMethod === 'card' ? '#1565C0' : 'gray'} />
+                                <Text className="text-xl font-bold text-gray-900 ml-3">Linked Bank Card</Text>
                             </View>
                         </View>
+
+                        {/* Card List Area */}
+                        <View className="bg-white">
+                            {savedCards.length > 0 ? (
+                                savedCards.map((card) => {
+                                    // Logic: Card is selected if IDs match AND the Payment Method is 'card'
+                                    const isSelected = selectedCard?.id === card.id && selectedPaymentMethod === 'card';
+
+                                    return (
+                                        <TouchableOpacity
+                                            key={card.id}
+                                            onPress={() => {
+                                                setSelectedCard(card);
+                                                setSelectedPaymentMethod('card');
+                                            }}
+                                            className={`p-4 pl-6 flex-row justify-between items-center border-b border-gray-100 active:bg-gray-50 
+                                                ${isSelected ? 'bg-green-50' : 'bg-white'}`}
+                                        >
+                                            {/* LEFT: Icon + Brand */}
+                                            <View className="flex-row items-center">
+                                                <MaterialIcons
+                                                    name="payment"
+                                                    size={24}
+                                                    color={isSelected ? "#4CAF50" : "gray"}
+                                                />
+                                                <Text className={`ml-3 text-base capitalize ${isSelected ? 'font-bold text-gray-800' : 'font-medium text-gray-600'}`}>
+                                                    {card.card_type}
+                                                </Text>
+                                            </View>
+
+                                            {/* RIGHT: Number + Selection Indicator */}
+                                            <View className="flex-row items-center">
+                                                <Text className={`mr-3 text-base ${isSelected ? 'text-gray-800 font-bold' : 'text-gray-500 font-medium'}`}>
+                                                    •••• {card.card_no}
+                                                </Text>
+
+
+                                                <View style={{ width: 24, alignItems: 'center' }}>
+                                                    <MaterialIcons
+                                                        name={isSelected ? "check-circle" : "radio-button-unchecked"}
+                                                        size={24}
+                                                        color={isSelected ? "#4CAF50" : "#BDBDBD"}
+                                                    />
+                                                </View>
+                                            </View>
+                                        </TouchableOpacity>
+                                    );
+                                })
+                            ) : (
+                                <View className="p-6 items-center">
+                                    <Text className="text-gray-400 italic">No cards saved yet.</Text>
+                                </View>
+                            )}
+
+                            {/* Add New Card Button */}
+                            <TouchableOpacity
+                                onPress={handleAddCard}
+                                className="p-4 pl-6 flex-row items-center active:bg-gray-50"
+                            >
+                                <View className="w-6 h-6 border rounded-sm border-gray-300 mr-4 items-center justify-center bg-white ">
+                                    <MaterialIcons name="add" size={18} color="#4b5563" />
+                                </View>
+                                <Text className="font-medium text-gray-600">Add New Card</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Deposit Warning for Card */}
                         {selectedPaymentMethod === 'card' && (
-                            <Text className="text-[#F44236] text-xs mb-3 px-4">
-                                Balance should be at least MYR 200.00 in bank account before start charger
-                            </Text>
+                            <View className="p-4 pt-2">
+                                <Text className="text-xs text-[#F44236]">
+                                    A holding deposit of <Text className="font-bold">RM {DEPOSIT_AMOUNT.toFixed(2)}</Text> will be reserved.
+                                </Text>
+                            </View>
                         )}
-
-
-                    </View>
-                    <View className="h-10 items-center justify-center mt-2">
-
                     </View>
                 </TouchableOpacity>
 
@@ -208,16 +478,16 @@ const Activate = () => {
             <View className="absolute bottom-0 w-full bg-[#F5F5F5] p-4 pt-2">
                 <TouchableOpacity
                     onPress={handleActivation}
-                    disabled={isLoading} // Disable the button while loading
+                    disabled={isLoading || isActivating} // Disable the button while loading
                     activeOpacity={0.8}
                     className={`rounded-xl p-4 shadow-lg flex-row justify-center items-center 
-                        ${isLoading ? 'bg-[#81C784]' : 'bg-[#81C784]'}`}
+                        ${isLoading || isActivating ? 'bg-[#81C784]' : 'bg-[#81C784]'}`}
                 >
-                    {isLoading ? (
-                        // Show a loading spinner when loading
+                    {isLoading || isActivating ? (
                         <ActivityIndicator size="small" color="white" />
                     ) : (
-                        // Show the text when not loading
+
+                        //TODO use swipe button is better
                         <Text className="text-white text-center font-bold text-lg">Start Charger</Text>
                     )}
                 </TouchableOpacity>
