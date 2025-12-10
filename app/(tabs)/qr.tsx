@@ -27,7 +27,7 @@ const Qr = () => {
     <>
       <View className="flex-1 items-center">
         <Camera onReadCode={onCodeScanned} />
-        <TouchableOpacity onPress={() => router.push({ pathname: '/activate' , params: { chargerId: "11" }})}>
+        <TouchableOpacity onPress={() => router.push({ pathname: '/activate' , params: { chargerId: "12" }})}>
           <Text className="">Can't Scan QR?</Text>
         </TouchableOpacity>
       </View>
