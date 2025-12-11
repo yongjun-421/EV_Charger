@@ -4,7 +4,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
 import PopUpModal from '~/components/Modal/PopUpModal';
-// Import VM
 import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 
 const Reserve = () => {
@@ -30,7 +29,7 @@ const Reserve = () => {
         closeErrorModal
     } = useReserveViewModel();
 
-    // 2. Local UI state for pickers (presentation only)
+    
     const [showPicker, setShowPicker] = useState(false);
     const [showStartTime, setShowStartTime] = useState(false);
     const [showEndTime, setShowEndTime] = useState(false);

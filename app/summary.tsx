@@ -13,6 +13,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
+import ReviewModal from '~/components/Modal/ReviewModal';
 
 const PaymentSummary = () => {
     const router = useRouter();
@@ -39,7 +40,12 @@ const PaymentSummary = () => {
     // Selection
     const [selectedVoucher, setSelectedVoucher] = useState(null);
     const [showVoucherModal, setShowVoucherModal] = useState(false);
+    const [modalVisibile, setModalVisible] = useState(false);
 
+    const closeModal = () => {
+        setModalVisible(false);
+        router.replace('/(tabs)');
+    };
     // --- 1. FETCH DATA ---
     useEffect(() => {
         const loadData = async () => {
@@ -129,7 +135,8 @@ const PaymentSummary = () => {
             Alert.alert(
                 "Payment Successful",
                 `You have successfully paid RM ${parseFloat(result.net_amount).toFixed(2)}. `,
-                [{ text: "OK", onPress: () => router.replace('/(tabs)') }]
+                // [{ text: "OK", onPress: () => router.replace('/(tabs)') }]
+                [{ text: "OK", onPress: () => setModalVisible(true) }]
             );
 
         } catch (error) {
@@ -378,7 +385,7 @@ const PaymentSummary = () => {
                     )}
                 </TouchableOpacity>
             </View>
-
+            <ReviewModal showModal={modalVisibile} closeModal={closeModal} stationId={session.charger?.station_id}/>
             {renderVoucherModal()}
         </SafeAreaView>
     );

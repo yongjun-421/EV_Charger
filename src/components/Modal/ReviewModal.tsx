@@ -18,24 +18,20 @@ const ReviewModal = ({ showModal, closeModal, stationId }) => {
         setIsSubmitting(true);
 
         try {
-            // Make the POST request
             const response = await apiClient.post('/reviews', {
                 rating: starRating,
                 comment: reviewText,
                 station_id: stationId ?? 1
             });
 
-            // Success Handling
             Alert.alert('Success', 'Thank you for your review!');
             
-            // Reset Form
             setReviewText('');
             setStarRating(1);
             closeModal();
 
         } catch (error) {
             console.error("Review Error:", error);
-            // Handle validation errors from Laravel (422)
             if (error.response && error.response.status === 422) {
                 const message = Object.values(error.response.data.errors).flat().join('\n');
                 Alert.alert('Validation Error', message);
@@ -87,11 +83,11 @@ const ReviewModal = ({ showModal, closeModal, stationId }) => {
                         editable={!isSubmitting}
                         multiline
                         numberOfLines={4}
-                        maxLength={200} // Increased slightly
+                        maxLength={200}
                         onChangeText={setReviewText}
                         value={reviewText}
                         placeholder='Write your comment here...'
-                        textAlignVertical="top" // Ensures text starts at top
+                        textAlignVertical="top"
                         className='mb-4 border p-3 bg-white rounded-lg border-black/10 h-32'
                     />
 
