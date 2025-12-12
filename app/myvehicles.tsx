@@ -3,7 +3,7 @@ import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicat
 import { MaterialIcons } from '@expo/vector-icons'; // Changed to Expo standard icons
 import { router, useLocalSearchParams } from 'expo-router';
 import apiClient from '~/api/client';
-// import { useAuth } from '~/context/AuthContext';
+import { useAuth } from '~/context/AuthContext';
 
 // --- 1. Robust Helper to display data ---
 const getVehicleDisplayData = (vehicle) => {

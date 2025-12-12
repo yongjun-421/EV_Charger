@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
-const localhost = '10.212.30.240';
+const localhost = '192.168.1.35';
 
 const apiClient = axios.create({
   baseURL: `http://${localhost}:8000/api/mobile`,

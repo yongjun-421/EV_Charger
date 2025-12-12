@@ -68,6 +68,7 @@ const ReportModal = ({ showModal, closeModal, action, isReport = true }) => {
                         maxLength={40}
                         onChangeText={text => setDescription(text)}
                         value={description}
+                        textAlignVertical="top"
                         className='mb-2 border rounded-lg border-black/30 h-32'
                     />
                     <View className='flex justify-center items-center'>

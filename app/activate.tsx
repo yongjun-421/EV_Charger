@@ -81,9 +81,9 @@ const Activate = () => {
                 apiClient.get('/wallet'),
                 apiClient.get('/payment/cards'),
             ]);
-
+            const allowedStatuses = ['available', 'reserved'];
             setCharger(chargerRes.data);
-            if (chargerRes.data.status !== 'available') {
+            if (!allowedStatuses.includes(chargerRes.data.status)) {
                 Alert.alert("Charger Unavailable", "The selected charger is currently not available. Please choose another charger.");
                 router.back();
                 return;

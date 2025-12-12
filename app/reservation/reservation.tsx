@@ -4,7 +4,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Button from '~/components/Button';
 import PopUpModal from '~/components/Modal/PopUpModal';
-// Import VM
 import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 
 const Reserve = () => {
@@ -30,7 +29,7 @@ const Reserve = () => {
         closeErrorModal
     } = useReserveViewModel();
 
-    // 2. Local UI state for pickers (presentation only)
+    
     const [showPicker, setShowPicker] = useState(false);
     const [showStartTime, setShowStartTime] = useState(false);
     const [showEndTime, setShowEndTime] = useState(false);
@@ -38,7 +37,7 @@ const Reserve = () => {
     if (isLoading) {
         return (
             <View className='flex-1 justify-center items-center'>
-                <ActivityIndicator size="large" color="#4CAF50"/>
+                <ActivityIndicator size="large" color="#4CAF50" />
                 <Text>Loading station data...</Text>
             </View>
         );
@@ -64,10 +63,10 @@ const Reserve = () => {
                         <Text className='text-gray-500 text-sm mt-1'>{stationData.address}</Text>
                     </View>
                     {stationData.picture && (
-                         <Image
+                        <Image
                             source={{ uri: stationData.picture }}
-                            className='rounded-lg w-[30%] h-full' 
-                         />
+                            className='rounded-lg w-[30%] h-full'
+                        />
                     )}
                 </View>
             </View>
@@ -123,7 +122,7 @@ const Reserve = () => {
                         )}
                         <TouchableOpacity onPress={() => setShowStartTime(true)}>
                             <Text className='text-[#4CAF50] font-semibold text-xl'>
-                                {timeSlot.startTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) || '--:--'}
+                                {timeSlot.startTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '--:--'}
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -151,7 +150,7 @@ const Reserve = () => {
                         )}
                         <TouchableOpacity onPress={() => setShowEndTime(true)}>
                             <Text className='text-[#4CAF50] font-semibold text-xl'>
-                                {timeSlot.endTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) || '--:--'}
+                                {timeSlot.endTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '--:--'}
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -162,7 +161,7 @@ const Reserve = () => {
             <View className='w-full mb-2'>
                 <Text className='text-2xl font-semibold'>Select Connector</Text>
             </View>
-            
+
             {stationData.chargers && stationData.chargers.map((bay, i) => (
                 <Pressable key={bay.id} onPress={() => handleBaySelection(i)}>
                     <View className={`w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border ${selectedBay === i ? 'border-[#4CAF50] bg-green-50' : 'border-gray-300'}`}>
@@ -185,12 +184,18 @@ const Reserve = () => {
             ))}
 
             {/* Reserve Button */}
-            <Button 
-                title={isSubmitting ? "Reserving..." : "Reserve"}
-                disabled={isSubmitting}
+            <TouchableOpacity
                 onPress={submitReservation}
-                className={`w-[48%] rounded-lg mt-auto ${isSubmitting ? 'bg-gray-400' : 'bg-[#81C784]'}`} 
-            />
+                disabled={isSubmitting}
+                className={`w-[48%] rounded-lg mt-auto items-center justify-center py-3 ${isSubmitting ? 'bg-gray-400' : 'bg-[#81C784]'
+                    }`}
+            >
+                {isSubmitting ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                    <Text className="text-white font-semibold">Reserve</Text>
+                )}
+            </TouchableOpacity>
 
             {/* Success Modal */}
             <PopUpModal
