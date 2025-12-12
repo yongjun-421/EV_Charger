@@ -365,7 +365,7 @@ const Activate = () => {
                                             Insufficient balance. You need at least <Text className="font-bold">RM {DEPOSIT_AMOUNT.toFixed(2)}</Text> to start a session.
                                         </Text>
                                         <TouchableOpacity
-                                            onPress={() => router.push('/wallet/topup')}
+                                            onPress={() => router.push('/topup')}
                                             className="bg-[#81C784] p-3"
                                         >
                                             <Text className="text-white text-center font-bold text-base">Top Up </Text>

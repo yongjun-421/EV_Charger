@@ -63,7 +63,6 @@ const VehicleCard = ({ vehicle, isSelected, onPress }) => {
 
 const MyVehicle = () => {
     // const { token } = useAuth(); // Token is used inside apiClient headers automatically, but good to trigger effect
-    const { token } = useAuth();
     
     // Get parameters from TripPlanner (if any)
     const { selectionMode } = useLocalSearchParams();
