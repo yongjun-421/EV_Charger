@@ -86,13 +86,12 @@ const Register = () => {
                     </View>
                 </View>
                 <View className="px-4">
-
                     <View className="mb-4">
                         <Text className="text-base text-gray-700 mb-2">Name</Text>
                         <TextInput
                             className="bg-white p-4 rounded-xl border border-gray-300 text-gray-800"
                             placeholder="Enter your full name"
-                            placeholderTextColor="4b5563"
+                            placeholderTextColor="#4b5563"
                             keyboardType="default"
                             autoCapitalize="none"
                             value={name}
@@ -104,7 +103,7 @@ const Register = () => {
                         <TextInput
                             className="bg-white p-4 rounded-xl border border-gray-300 text-gray-800"
                             placeholder="Enter your email address"
-                            placeholderTextColor="4b5563"
+                            placeholderTextColor="#4b5563"
                             keyboardType="email-address"
                             autoCapitalize="none"
                             value={email}
@@ -118,7 +117,7 @@ const Register = () => {
                         <TextInput
                             className="bg-white p-4 rounded-xl border border-gray-300 text-gray-800"
                             placeholder="Minimum 6 characters"
-                            placeholderTextColor="4b5563"
+                            placeholderTextColor="#4b5563"
                             secureTextEntry={true}
                             value={password}
                             onChangeText={setPassword}
@@ -130,7 +129,7 @@ const Register = () => {
                         <TextInput
                             className="bg-white p-4 rounded-xl border border-gray-300 text-gray-800"
                             placeholder="Re-enter your password"
-                            placeholderTextColor="4b5563"
+                            placeholderTextColor="#4b5563"
                             secureTextEntry={true}
                             value={confirmPassword}
                             onChangeText={setConfirmPassword}
@@ -141,7 +140,7 @@ const Register = () => {
                         <TextInput
                             className="bg-white p-4 rounded-xl border border-gray-300 text-gray-800"
                             placeholder="Enter your referral code"
-                            placeholderTextColor="4b5563"
+                            placeholderTextColor="#4b5563"
                             keyboardType="default"
                             autoCapitalize="none"
                             value={referralCode}

@@ -1,11 +1,9 @@
-import React, { useState, useEffect, use } from 'react';
+import React from 'react';
 import { View, Text, Switch, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import apiClient from '~/api/client';
-import { registerForPushNotificationsAsync , ensureNotificationPermissions } from '~/services/notificationService';
-import { useIsFocused } from '@react-navigation/native';
-import { storeData, getData } from '~/utils/storage';
-import { useAuth } from '~/context/AuthContext';
+import { useNotificationSettingsViewModel } from '~/viewModels/useNotificationSettingsViewModel';
+
+
 const SettingsRow = ({ label, value, onValueChange, icon, iconBgColor }) => {
     const iconContainerStyle = `w-8 h-8 rounded-lg items-center justify-center mr-4`;
     return (
@@ -30,115 +28,48 @@ const SettingsRow = ({ label, value, onValueChange, icon, iconBgColor }) => {
 };
 
 const NotificationSettings = () => {
-    const { user, token } = useAuth();
-    const isFocused = useIsFocused();
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [settings, setSettings] = useState([]);
-    const [hasNotiPermission, setHasNotiPermision] = useState(false);
+    const { state, actions } = useNotificationSettingsViewModel();
+    const { isLoading, error, settings, hasNotiPermission } = state;
 
-    const handleToggle = (key) => {
-        const newSettings = { ...settings, [key]: !settings[key] };
-        setSettings(newSettings);
-        updateNotificationSettings(newSettings);
-    };
-    useEffect(() => {
-        if (!isFocused || !user || !token) {
-            return;
-        }
-        async function checkPermission(){
-            const hasPermission = await ensureNotificationPermissions();
-            setHasNotiPermision(hasPermission);
-            if (!hasPermission) {
-                return; 
-            }
-        }
-        async function initPush() {
-            const token = await registerForPushNotificationsAsync();
-            const storedToken = await getData('device_token');
-            if (token && token !== storedToken) {
-                await apiClient.post('/store-device-token', {
-                    member_id: user.id,
-                    device_token: token,
-                }).then(() => {
-                    storeData('device_token', token);
-                    console.log('Push notification token registered successfully!');
-                }).catch(() => {
-                    console.log('Failed to register push notification token.');
-                });
-            }else{
-                console.log("Token is up to date. No server call needed.");
-            }
-        }
-        const getNotificationSettings = async () => {
-            setIsLoading(true);
-            try {
-                const response = await apiClient.get(`/notification-settings`);
-                if (response) {
-                    setSettings(response.data);             
-                }
-            } catch (error) {
-                setError('Failed to load notification settings.' . error);
-            }
-        };
-        checkPermission();
-        initPush();
-        getNotificationSettings();
-        setTimeout(() => { setIsLoading(false); }, 700);
-    }, [isFocused, user, token]);
 
-    const updateNotificationSettings = async (currentSettings) => {
-        try{
-            const notificationSettings = {
-                allow_all : currentSettings.allow_all,
-                account_updates : currentSettings.account_updates,
-                charging_updates : currentSettings.charging_updates,
-                reservation_updates : currentSettings.reservation_updates,
-            }
-            apiClient.put(`/notification-settings`,notificationSettings)
-            .then((response)=>{
-                console.log("success",response.data);
-            }).catch(()=>{
-                console.log("error");
-            })
-        } catch (e){
-            console.log(e)
-        }
-    };
-    if(!hasNotiPermission){
+    if (!hasNotiPermission && !isLoading) {
         return (
             <View className="flex-1 justify-center items-center">
-                <Text>Please Enable Notification Permission</Text>
-                <Pressable onPress={()=>{ensureNotificationPermissions()}}>
-                    <Text>Enable Notification Permission</Text>
+                <Text className="mb-2 text-gray-600">Please Enable Notification Permission</Text>
+                <Pressable onPress={actions.requestPermission} className="bg-blue-500 py-2 px-4 rounded-lg">
+                    <Text className="text-white font-semibold">Enable Notification Permission</Text>
                 </Pressable>
             </View>
         );
     }
 
-    if(isLoading) {
+    if (isLoading) {
         return (
-        <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" color="#4CAF50" />
-        </View>
+            <View className="flex-1 justify-center items-center">
+                <ActivityIndicator size="large" color="#4CAF50" />
+            </View>
         );
     }
 
-    if(error) {
+    if (error) {
         return (
-        <View className="flex-1 justify-center items-center">
-            <Text className="text-red-500">{error}</Text>
-        </View>
+            <View className="flex-1 justify-center items-center">
+                <Text className="text-red-500">{error}</Text>
+            </View>
         );
     }
 
     return (
-        <ScrollView className="flex-1 bg-gray-100 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100, }}>
+        <ScrollView 
+            className="flex-1 bg-gray-100 p-4" 
+            showsVerticalScrollIndicator={false} 
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+        >
             <View>
                 <SettingsRow
                     label="Allow Notifications"
                     value={settings.allow_all}
-                    onValueChange={() => handleToggle('allow_all')}
+                    onValueChange={() => actions.handleToggle('allow_all')}
                     icon="notifications"
                     iconBgColor="#8A2BE2"
                 />
@@ -154,7 +85,7 @@ const NotificationSettings = () => {
                         <SettingsRow
                             label="Account Updates"
                             value={settings.account_updates}
-                            onValueChange={() => handleToggle('account_updates')}
+                            onValueChange={() => actions.handleToggle('account_updates')}
                         />
                     </View>
 
@@ -163,7 +94,7 @@ const NotificationSettings = () => {
                         <SettingsRow
                             label="Charging Updates"
                             value={settings.charging_updates}
-                            onValueChange={() => handleToggle('charging_updates')}
+                            onValueChange={() => actions.handleToggle('charging_updates')}
                         />
                     </View>
 
@@ -172,7 +103,7 @@ const NotificationSettings = () => {
                         <SettingsRow
                             label="Reservation Updates"
                             value={settings.reservation_updates}
-                            onValueChange={() => handleToggle('reservation_updates')}
+                            onValueChange={() => actions.handleToggle('reservation_updates')}
                         />
                     </View>
                 </>
