@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, SafeAreaView, View, Image, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { Text, SafeAreaView, View, Image, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import apiClient from '~/api/client';
 import { useAuth } from '~/context/AuthContext';
@@ -14,7 +14,7 @@ const Login = () => {
     const [password, setPassword] = React.useState('');
     const [loading, setLoading] = React.useState(false);
 
-   const handleLogin = async () => {
+    const handleLogin = async () => {
         // Basic validation
         if (!email || !password) {
             Alert.alert('Error', 'Please enter email and password.');
@@ -25,9 +25,9 @@ const Login = () => {
         try {
             // 3. Call the API
             // Note: Added '/auth' prefix because your Laravel route is inside Route::prefix('auth')
-            const response = await apiClient.post('/auth/login', { 
-                email, 
-                password 
+            const response = await apiClient.post('/auth/login', {
+                email,
+                password
             });
             console.log("Login response:", response);
             // 4. Extract data based on your Controller structure
@@ -40,7 +40,7 @@ const Login = () => {
 
 
 
-        } catch ( error) {
+        } catch (error) {
             console.error(error);
             // // Handle Laravel 401/403 errors
             const message = error.response?.data?.message || 'Invalid email or password.';
@@ -68,7 +68,7 @@ const Login = () => {
                 <View className="mb-4">
                     <Text className="text-base text-gray-700 mb-2">Phone no./ Email</Text>
                     <TextInput
-                        className="bg-white p-3 rounded-lg border border-gray-300"
+                        className="bg-white p-3 rounded-lg border border-gray-300 text-gray-800"
                         placeholder=""
                         keyboardType="email-address"
                         autoCapitalize="none"
@@ -81,7 +81,7 @@ const Login = () => {
                 <View className="mb-6">
                     <Text className="text-base text-gray-700 mb-2">Password</Text>
                     <TextInput
-                        className="bg-white p-3 rounded-lg border border-gray-300"
+                        className="bg-white p-3 rounded-lg border border-gray-300 text-gray-800" 
                         placeholder=""
                         secureTextEntry={true}
                         value={password}
@@ -90,9 +90,15 @@ const Login = () => {
                 </View>
                 <TouchableOpacity
                     className="bg-[#81C784] p-4 rounded-lg"
+                    disabled={loading}
                     onPress={handleLogin}
                 >
-                    <Text className="text-white text-center font-bold text-lg">Login</Text>
+                    {loading ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                        <Text className="text-white text-center font-bold text-lg">Login</Text>
+                    )}
+
                 </TouchableOpacity>
             </View>
 

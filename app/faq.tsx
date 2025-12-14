@@ -1,50 +1,12 @@
-import { useState, useEffect, use } from 'react';
+import React from 'react';
 import { View, Pressable, Text, ScrollView, ActivityIndicator } from 'react-native';
 import TextField from '~/components/TextField'; 
-import apiClient from '~/api/client';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useFAQViewModel } from '~/viewModels/useFAQViewModel';
 
 const FAQ = () => {
-    const [faqs, setFaq] = useState([]); 
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(null);
-    useEffect(() => {
-        setIsLoading(true);
-        apiClient.get('/faqs')
-            .then(response => {
-                setFaq(response.data); 
-                setIsLoading(false);
-            })
-            .catch(error => {
-                setError(error);
-                setIsLoading(false);
-            })
-    }, []);
-
-    const [selectedFAQ, setSelectedFAQ] = useState([]);
-    const toggleFAQ = (id) => {
-        setSelectedFAQ(prevOpenFAQs => {
-            if (prevOpenFAQs.includes(id)) {
-                return prevOpenFAQs.filter(faqId => faqId !== id);
-            } else {
-                return [...prevOpenFAQs, id];
-            }
-        });
-    };
-
-    const [searchQuery, setSearchQuery] = useState('');
-    const [filteredItems, setFilteredItems] = useState([]);
-
-    useEffect(() => {
-        if (searchQuery) {
-            const filtered = faqs.filter(item =>
-                item.question.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-            setFilteredItems(filtered);
-        } else {
-            setFilteredItems(faqs); 
-        }
-    }, [searchQuery, faqs]);
+    const { state, actions } = useFAQViewModel();
+    const { isLoading, error, filteredItems, searchQuery, selectedFAQ } = state;
 
     if(isLoading){
         return (
@@ -65,7 +27,7 @@ const FAQ = () => {
     return (
         <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 50, }}>
            
-            <TextField   value={searchQuery} onInput={setSearchQuery} searchIcon={true} className={''}/>
+            <TextField value={searchQuery} onInput={actions.setSearchQuery} searchIcon={true} className={''}/>
             {filteredItems.length != 0 ? (
             <>
                 {filteredItems.map((faq, i) => {
@@ -73,11 +35,15 @@ const FAQ = () => {
                     return(
                         <View key={faq.id} className='flex bg-[#F5F5F5] w-full  rounded-xl shadow-xl mb-4'>
                             <View className="p-4 rounded-xl border border-gray-300 bg-[#F5F5F5]">
-                                <Pressable className='flex-row items-center justify-between' onPress={() => (toggleFAQ(faq.id))}>
+                                <Pressable className='flex-row items-center justify-between' onPress={() => actions.toggleFAQ(faq.id)}>
                                     <Text className='text-xl font-semibold w-[90%]'>
                                         {faq.question}
                                     </Text>
-                                    <MaterialIcons name="keyboard-arrow-down" size={24} className="" style={{ transform: [{ rotate: selectedFAQ === faq.id ? '180deg' : '0deg' }] }}/>
+                                    <MaterialIcons 
+                                        name="keyboard-arrow-down" 
+                                        size={24} 
+                                        style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}
+                                    />
                                 </Pressable>
                             </View>
                             {isOpen && (

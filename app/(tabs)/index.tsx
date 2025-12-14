@@ -95,11 +95,10 @@ const App = () => {
               </View>
             </View>
           </View>
-          {/* Favorites */}
+          {/* Bookmark */}
           <View className='w-full flex-row justify-between items-center'>
-            <Text className='text-2xl font-semibold'>Favorites</Text>
-            <TouchableOpacity onPress={() => router.push({ pathname: "../favorites" })}>
-              {/* <Text className='text-2xl font-semibold text-[#4CAF50]'>All Favorites</Text> */}
+            <Text className='text-2xl font-semibold'>Bookmarks</Text>
+            <TouchableOpacity onPress={() => router.push({ pathname: "../bookmarks" })}>
               <MaterialIcons name='chevron-right' size={34} color={'#4CAF50'} />
             </TouchableOpacity>
           </View>

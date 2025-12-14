@@ -1,91 +1,14 @@
-import React, { useState } from 'react';
-import { Text, SafeAreaView, Button, Pressable, View, Image, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
-import apiClient from '~/api/client';
+import React from 'react';
+import { Text, SafeAreaView, View, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import PopUpModal from '~/components/Modal/PopUpModal';
-import { router } from 'expo-router';
-const GOOGLE_LOGO = 'https://www.gstatic.com/marketing-cms/assets/images/d5/dc/cfe9ce8b4425b410b49b7f2dd3f3/g.webp=s96-fcrop64=1,00000000ffffffff-rw'
+import { useForgotPasswordViewModel } from '~/viewModels/useForgotPasswordViewModel';
 
 const ForgotPassword = () => {
-    const [email, setEmail] = useState('');
-    const [otp, setOTP] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [sentOTP, setSentOTP] = useState(false);
-    const [modalVisible, setModalVisible] = useState(false);
-    const [errorModalVisible, setErrorModalVisible] = useState(false);
-    const [modalMessage, setModalMessage] = useState('');
-    const [returnToLogin, setReturnToLogin] = useState(false);
-    const closeErrorModal = () => setErrorModalVisible(false);
-    const closeModal = () => setModalVisible(false);
-    const handleRequestOTP = async () => {
-        if (!email) {
-            setModalMessage("Please enter your email address");
-            setErrorModalVisible(true);
-            return;
-        }
-
-        try {
-            setLoading(true);
-            const response = await apiClient.post('/auth/forgot-password', { email: email });
-
-            console.log("Success:", response.data);
-            setModalMessage("Check your email, We have sent you a code.");
-            setModalVisible(true);
-            setSentOTP(true);
-        } catch (e) {
-            setLoading(false);
-
-            if (e.response && e.response.status === 422) {
-                const serverErrors = e.response.data.errors;
-                if (serverErrors && serverErrors.email) {
-                    setModalMessage(serverErrors.email[0]);
-                    setErrorModalVisible(true);
-                } else {
-                    setModalMessage("Validation failed. Please check your inputs.");
-                    setErrorModalVisible(true);
-                }
-            } else {
-                setModalMessage("Could not connect to server.");
-                setErrorModalVisible(true);
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleSuccessDismiss = () => {
-        setModalVisible(false);
-        if(returnToLogin){
-            router.push('/login');
-        }
-    };
-
-    const handleResetPassword = async () => {
-        console.log("Resetting password with:", { email, otp, newPassword, confirmPassword });
-        if (newPassword != confirmPassword) {
-            setModalMessage("Passwords do not match.");
-            setErrorModalVisible(true);
-            return;
-        }
-        try {
-            setLoading(true);
-            const response = await apiClient.post('/auth/reset-password', {
-                email,
-                otp,
-                password: newPassword,
-            });
-            setReturnToLogin(true);
-            setModalVisible(true);
-            setModalMessage("Your password has been successfully reset.");
-        } catch (e) {
-            const errorMessage = e.response?.data?.message || "Could not reset password.";
-            setModalMessage(errorMessage);
-            setErrorModalVisible(true);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const { state, actions } = useForgotPasswordViewModel();
+    const { 
+        email, otp, newPassword, confirmPassword, 
+        loading, sentOTP, modalVisible, errorModalVisible, modalMessage 
+    } = state;
 
     return (
         <SafeAreaView className='flex-1 bg-gray-100 justify-center p-2'>
@@ -101,13 +24,13 @@ const ForgotPassword = () => {
                                 keyboardType="email-address"
                                 autoCapitalize="none"
                                 value={email}
-                                onChangeText={setEmail}
+                                onChangeText={actions.setEmail}
                             />
                         </View>
 
                         <TouchableOpacity
                             className="bg-[#81C784] p-4 rounded-lg"
-                            onPress={() => handleRequestOTP()}
+                            onPress={actions.handleRequestOTP}
                             disabled={loading}
                         >
                             {loading ? (
@@ -130,7 +53,7 @@ const ForgotPassword = () => {
                                 keyboardType="email-address"
                                 autoCapitalize="none"
                                 value={otp}
-                                onChangeText={setOTP}
+                                onChangeText={actions.setOTP}
                             />
                             <Text className="text-base text-gray-700 mb-2 font-semibold">New Password</Text>
                             <TextInput
@@ -139,7 +62,7 @@ const ForgotPassword = () => {
                                 secureTextEntry={true}
                                 autoCapitalize="none"
                                 value={newPassword}
-                                onChangeText={setNewPassword}
+                                onChangeText={actions.setNewPassword}
                             />
                             <Text className="text-base text-gray-700 mb-2 font-semibold">Confrim Password</Text>
                             <TextInput
@@ -148,13 +71,13 @@ const ForgotPassword = () => {
                                 secureTextEntry={true}
                                 autoCapitalize="none"
                                 value={confirmPassword}
-                                onChangeText={setConfirmPassword}
+                                onChangeText={actions.setConfirmPassword}
                             />
                         </View>
 
                         <TouchableOpacity
                             className="bg-[#81C784] p-4 rounded-lg"
-                            onPress={() => handleResetPassword()}
+                            onPress={actions.handleResetPassword}
                             disabled={loading}
                         >
                             {loading ? (
@@ -170,8 +93,8 @@ const ForgotPassword = () => {
             
             <PopUpModal
                 showModal={modalVisible}
-                closeModal={closeModal}
-                action={handleSuccessDismiss}
+                closeModal={actions.closeModal}
+                action={actions.handleSuccessDismiss}
                 header="Success"
                 text={modalMessage}
                 buttonText="Close"
@@ -182,8 +105,8 @@ const ForgotPassword = () => {
 
             <PopUpModal
                 showModal={errorModalVisible}
-                closeModal={closeErrorModal}
-                action={closeErrorModal}
+                closeModal={actions.closeErrorModal}
+                action={actions.closeErrorModal}
                 header="Error"
                 text={modalMessage}
                 buttonText="OK"
@@ -191,11 +114,8 @@ const ForgotPassword = () => {
                 icon="error-outline"
                 color="#F44336"
             />
-
-
         </SafeAreaView>
     );
-
 }
 
 export default ForgotPassword;

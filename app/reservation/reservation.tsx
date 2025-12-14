@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import Button from '~/components/Button';
 import PopUpModal from '~/components/Modal/PopUpModal';
 import { useReserveViewModel } from '../../src/viewModels/ReservationViewModel';
 

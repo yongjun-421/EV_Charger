@@ -1,49 +1,10 @@
-import { View, Text, SafeAreaView, ScrollView, Pressable, FlatList, Image, ActivityIndicator, RefreshControl } from 'react-native';
-import { router } from 'expo-router';
-import apiClient from '~/api/client';
-import { useEffect, useState } from 'react';
+import { View, Text, SafeAreaView, Pressable, FlatList, Image, ActivityIndicator, RefreshControl } from 'react-native';
 import { formatTime, formatDate } from '~/utils/timeFormatter';
-import { useAuth } from '~/context/AuthContext';
+import { useReservationHistoryViewModel } from '~/viewModels/useReservationHistoryViewModel';
 
 const Reservation_History = () => {
-    const { user, token } = useAuth();
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [reservations, setReservations] = useState([]);
-    const [refreshing, setRefreshing] = useState(false);
-    const fetchData = async () => {
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            const response = await apiClient.get(`/reservations`);
-            const result = response.data.data ? response.data.data : response.data;
-
-            setReservations(result);
-
-        } catch (e) {
-            console.error(e);
-            setError(e.response?.data?.message || e.message || "Failed to load reservations");
-        } finally {
-            setIsLoading(false);
-            setRefreshing(false);
-        }
-    }
-    useEffect(() => {
-        if (!user || !token) {
-            return;
-        }
-
-        fetchData();
-    }, [user, token]);
-
-    const handleNavigation = (id) => {
-        router.push({
-            pathname: "/reservation/reservation_detail", params: {
-                reservationId: id
-            }
-        });
-    }
+    const { state, actions } = useReservationHistoryViewModel();
+    const { isLoading, error, reservations, refreshing } = state;
 
     if (isLoading) {
         return (
@@ -60,13 +21,9 @@ const Reservation_History = () => {
             </View>
         );
     }
-    const onRefresh = () => {
-        setRefreshing(true);
-        fetchData();
-    };
+
     return (
         <SafeAreaView className="flex-1 bg-white">
-
             <FlatList
                 data={reservations}
                 keyExtractor={(item) => item.id.toString()}
@@ -75,12 +32,11 @@ const Reservation_History = () => {
                 ListEmptyComponent={() => (
                     <Text className="text-center text-gray-500 mt-10">No reservations found.</Text>
                 )}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={actions.onRefresh} />}
                 renderItem={({ item: reservation }) => (
-                    <Pressable onPress={() => handleNavigation(reservation.id)}>
+                    <Pressable onPress={() => actions.handleNavigation(reservation.id)}>
                         <View className='shadow-lg rounded-lg mb-2'>
                             <View className='border border-gray-300 rounded-lg p-2 bg-[#F5F5F5]'>
-                                {/* Header: Title and Status */}
                                 <View className='flex-row justify-between mb-2'>
                                     <Text className='font-semibold text-xl'>{reservation.charger.station?.name ?? "Station Name"}</Text>
                                     <Text className={`font-semibold text-xl ${reservation.status === 'upcoming' ? 'text-[#FFB300]' :
@@ -91,7 +47,6 @@ const Reservation_History = () => {
                                     </Text>
                                 </View>
 
-                                {/* Body: Date/Time and Image */}
                                 <View className='flex-row justify-between'>
                                     <View>
                                         <Text className='font-semibold text-[#4CAF50]'>{formatDate(reservation.date)}</Text>
