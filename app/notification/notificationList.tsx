@@ -1,8 +1,7 @@
-import React, { useState, useCallback } from 'react';
+import React from 'react';
 import { View, Text, FlatList, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { getNotifications } from '~/utils/storage';
-import { useFocusEffect } from 'expo-router'; 
+import { useNotificationListViewModel } from '~/viewModels/useNotificationListViewModel';
 
 const NOTIFICATION_CONFIG = {
     charging: {
@@ -46,21 +45,7 @@ const NotificationItem = ({ item }) => {
 };
 
 const NotificationList = () => {
-    const [notifications, setNotifications] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    const loadData = async () => {
-        const data = await getNotifications();
-        setNotifications(data);
-        setLoading(false);
-    };
-
-    useFocusEffect(
-        useCallback(() => {
-            loadData();
-        }, [])
-    );
-
+    const { notifications, loading } = useNotificationListViewModel();
 
     const renderEmptyState = () => (
         <View className="flex-1 items-center justify-center py-20">
