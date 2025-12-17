@@ -34,13 +34,14 @@ const App = () => {
         apiClient.get(`/sessions/dashboard`),
       ]);
 
-      const sessionRes = await apiClient.get('/sessions/ongoing');
-      console.log("Active Session Response:", sessionRes);
+      const sessionRes = await apiClient.get('/charging-sessions/active');
 
       setBookmarks(bookmarksRes.data);
       setReservations(reservationsRes.data.data);
       setDashboard(dashboardRes.data.data);
-      if (sessionRes && sessionRes.data && sessionRes.data.success && sessionRes.data.data) {
+      console.log("Active session data:", sessionRes.data.success);
+
+      if (sessionRes.data.success && sessionRes.data.data) {
         setActiveSession(sessionRes.data.data);
       } else {
         setActiveSession(null);
@@ -185,7 +186,7 @@ const App = () => {
                       <MaterialIcons name='money' size={20} className='w-[10%]' />
                       <Text className=''>Cost est.</Text>
                     </View>
-                    <Text className='text-[#4CAF50] font-semibold text-2xl'>{activeSession ? parseFloat(activeSession.cost).toFixed(2) : '0.00'}</Text>
+                    <Text className='text-[#4CAF50] font-semibold text-2xl'> MYR {activeSession ? parseFloat(activeSession.cost).toFixed(2) : '0.00'}</Text>
                   </View>
                   <View className=''>
                     <View className='flex-row items-center'>
