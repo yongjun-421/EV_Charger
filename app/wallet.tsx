@@ -93,7 +93,7 @@ const Wallet = () => {
                 }
 
                 // E. Save to Backend
-                await apiClient.post('/payment/save-card', {
+                await apiClient.post('/save-card', {
                     payment_method_id: setupIntent.paymentMethodId
                 });
 
@@ -114,8 +114,7 @@ const Wallet = () => {
 
     // 3. Logic to Top Up (Placeholder navigation)
     const handleTopUp = () => {
-        // router.push('/wallet/topup'); 
-        Alert.alert("Coming Soon", "Top Up feature will be available shortly.");
+        router.push('/topup');
     };
 
     return (
@@ -160,7 +159,11 @@ const Wallet = () => {
                                 // const logo = getCardLogo(card.card_type);
                                 let logo = null;
                                 return (
-                                    <View key={card.id} className="bg-white p-4 rounded-xl mb-3 shadow-sm border border-gray-100 flex-row items-center justify-between">
+                                    <TouchableOpacity key={card.id}
+                                        onPress={() => router.push({
+                                            pathname: '/card',
+                                            params: { card: JSON.stringify(card) }
+                                        })} className="bg-white p-4 rounded-xl mb-3 shadow-sm border border-gray-100 flex-row items-center justify-between">
                                         <View className="flex-row items-center">
                                             {/* Card Icon */}
                                             <View className="w-12 h-8 bg-gray-50 rounded items-center justify-center mr-4 border border-gray-200">
@@ -187,7 +190,7 @@ const Wallet = () => {
                                                 <Text className="text-green-700 text-[10px] font-bold">DEFAULT</Text>
                                             </View>
                                         )}
-                                    </View>
+                                    </TouchableOpacity>
                                 );
                             })}
 

@@ -20,9 +20,6 @@ export const AuthProvider = ({ children }) => {
                 if (storedUser && storedToken) {
                     setUser(JSON.parse(storedUser));
                     setToken(storedToken);
-
-                    // REMOVED: apiClient.defaults.headers.common... 
-                    // The interceptor in apiClient.js handles this now.
                 }
             } catch (e) {
                 console.error("Failed to load user", e);

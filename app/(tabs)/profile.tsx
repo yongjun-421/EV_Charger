@@ -8,28 +8,23 @@ import apiClient from '~/api/client';
 import ReportModal from '~/components/Modal/ReportModal';
 
 const profileMenus = [
-    { id: '1', name: 'My Vehicles (IMAGE URI)', icon: 'directions-car', path: '/myvehicles' },
-    // {
-    //     id: '2',
-    //     name: 'My Favorites',
-    //     icon: 'favorite',
-    //     path: '/favorites'
-    // },
-    { id: '2', name: 'Add Vehicle (Image URI)', icon: 'favorite', path: '/addvehicle' },
+    { id: '1', name: 'My Vehicles', icon: 'directions-car', path: '/myvehicles' },
+    // { id: '2', name: 'Add Vehicle (Image URI)', icon: 'favorite', path: '/addvehicle' },
     { id: '3', name: 'Notification', icon: 'notifications', path: '/notification/notificationList' },
     { id: '4', name: 'Help and Support', icon: 'help', path: '/faq' },
     { id: '5', name: 'Login', icon: 'help', path: '/login' },
-    { id: '6', name: 'Membership Plan (UI)', icon: 'help', path: '/membership' },
-    { id: '7', name: 'Tier (UI)', icon: 'help', path: '/tier' },
-    { id: '8', name: 'Register (Pending API)', icon: 'help', path: '/register' },
-    { id: '9', name: 'Point History(UI)', icon: 'help', path: '/point_history' },
+    // { id: '6', name: 'Membership Plan (UI)', icon: 'help', path: '/membership' },
+    // { id: '7', name: 'Tier (UI)', icon: 'help', path: '/tier' },
+    // { id: '8', name: 'Register (Pending API)', icon: 'help', path: '/register' },
+    // { id: '9', name: 'Point History(UI)', icon: 'help', path: '/point_history' },
     { id: '10', name: 'VoucherCenter', icon: 'help', path: '/voucher_center' },
     { id: '11', name: 'VC Detail', icon: 'help', path: '/voucher_detail' },
     { id: '12', name: 'my vc ', icon: 'help', path: '/voucher' },
-    { id: '13', name: 'Activate', icon: 'help', path: '/activate' },
-    { id: '14', name: 'ongoing', icon: 'help', path: '/ongoingSession' },
-    { id: '15', name: ' Wallet', icon: 'help', path: '/wallet' },
-    { id: '165', name: ' Summary', icon: 'help', path: '/summary' },
+    // { id: '13', name: 'Activate', icon: 'help', path: '/activate' },
+    // { id: '14', name: 'ongoing', icon: 'help', path: '/ongoingSession' },
+    // { id: '15', name: ' Wallet', icon: 'help', path: '/wallet' },
+    // { id: '16', name: ' Summary', icon: 'help', path: '/summary',   },
+    { id: '17', name: ' Session History', icon: 'help', path: '/session_history', },
 ];
 
 const user = {

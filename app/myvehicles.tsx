@@ -1,13 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Image, RefreshControl, Alert } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons'; // Changed to Expo standard icons
-import { router, useLocalSearchParams } from 'expo-router';
+//Latest
+import React, { useCallback, useState, useRef } from 'react';
+import {
+    SafeAreaView, View, Text, TouchableOpacity, ScrollView,
+    ActivityIndicator, Image, RefreshControl, Alert, Animated
+} from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import apiClient from '~/api/client';
-import { useAuth } from '~/context/AuthContext';
 
-// --- 1. Robust Helper to display data ---
+const PLACEHOLDER_IMAGE = require('../assets/car_placeholder.png');
+
+
 const getVehicleDisplayData = (vehicle) => {
-    // Debug: Ensure we aren't crashing on null objects
     if (!vehicle) return { fullName: 'Unknown', plate: '---', specs: '', imageUrl: null };
 
     const brandName = vehicle.model?.brand?.name || '';
@@ -19,30 +25,77 @@ const getVehicleDisplayData = (vehicle) => {
         fullName: `${brandName} ${modelName}`.trim(),
         plate: vehicle.license_plate || vehicle.registration_number || 'No Plate',
         specs: `${capacity ? parseFloat(capacity).toFixed(0) + ' kWh' : ''} ${connector ? `(${connector})` : ''}`.trim(),
-        // Use a generic car icon if image is null
-        imageUrl: vehicle.model?.image_url || 'https://cdn-icons-png.flaticon.com/512/3202/3202926.png'
+        // 2. Return the remote URL or null (don't return the flaticon string here anymore)
+        imageUrl: vehicle.model?.image_url || null
     };
 };
 
-// --- 2. The Card Component ---
-const VehicleCard = ({ vehicle, isSelected, onPress }) => {
+// --- The Swipeable Card Component ---
+const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefault, onDelete }) => {
     const data = getVehicleDisplayData(vehicle);
+    const swipeableRef = useRef(null);
 
-    return (
-        <TouchableOpacity
-            onPress={onPress}
-            activeOpacity={0.7}
-            className={`bg-white rounded-2xl p-4 shadow-sm flex-row items-center mb-4 border-2 ${isSelected ? 'border-green-500' : 'border-transparent'}`}
+    const closeSwipe = () => {
+        swipeableRef.current?.close();
+    };
+
+    // ... (renderRightActions and renderLeftActions remain the same) ...
+    const renderRightActions = (progress, dragX) => {
+        return (
+            <View className="flex-row items-center mb-4 ml-2">
+                <TouchableOpacity
+                    onPress={() => { closeSwipe(); onDelete(vehicle.id); }}
+                    className="bg-red-500 justify-center items-center w-24 h-full rounded-xl shadow-sm"
+                >
+                    <MaterialIcons name="delete" size={24} color="white" />
+                    <Text className="text-white text-xs font-bold mt-1">Delete</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    };
+
+    const renderLeftActions = (progress, dragX) => {
+        if (vehicle.is_default) return null;
+        return (
+            <View className="flex-row items-center mb-4 mr-2">
+                <TouchableOpacity
+                    onPress={() => { closeSwipe(); onSetDefault(vehicle.id); }}
+                    className="bg-blue-500 justify-center items-center w-24 h-full rounded-xl shadow-sm"
+                >
+                    <MaterialIcons name="star" size={24} color="white" />
+                    <Text className="text-white text-xs font-bold mt-1">Default</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    };
+
+    const CardContent = (
+        <View className={`bg-white rounded-2xl p-4 shadow-lg flex-row items-center mb-4 border-2 
+            ${isSelected ? 'border-green-500 bg-green-50' : 'border-transparent'}`}
         >
+            {isSelectionMode && (
+                <View className="mr-3">
+                    <MaterialIcons
+                        name={isSelected ? "radio-button-checked" : "radio-button-unchecked"}
+                        size={24}
+                        color={isSelected ? "#4CAF50" : "#BDBDBD"}
+                    />
+                </View>
+            )}
             <Image
-                source={{ uri: data.imageUrl }}
+                source={data.imageUrl ? { uri: data.imageUrl } : PLACEHOLDER_IMAGE}
                 className="w-24 h-16"
                 resizeMode="contain"
             />
+
             <View className="ml-4 flex-1">
-                <Text className="text-lg font-bold text-gray-800">
-                    {data.fullName}
-                </Text>
+                <View className="flex-row items-center justify-between">
+                    <Text className="text-lg font-bold text-gray-800 flex-1 mr-2" numberOfLines={1}>
+                        {data.fullName}
+                    </Text>
+
+                </View>
+
                 <View className="bg-gray-100 self-start px-2 py-0.5 rounded-md mt-1">
                     <Text className="text-sm font-bold text-gray-700">
                         {data.plate}
@@ -52,21 +105,45 @@ const VehicleCard = ({ vehicle, isSelected, onPress }) => {
                     {data.specs}
                 </Text>
             </View>
-            {isSelected && (
-                <View className="bg-green-500 rounded-full p-1 ml-2">
-                    <MaterialIcons name="check" size={16} color="white" />
+            {vehicle.is_default ? (
+                <View className="bg-green-100 px-2 py-1 rounded">
+                    <Text className="text-green-700 text-[10px] font-bold">DEFAULT</Text>
                 </View>
+            ) : null}
+
+            {!isSelectionMode && (
+                <MaterialIcons name="chevron-right" size={24} color="#ccc" />
             )}
-        </TouchableOpacity>
+        </View>
+    );
+
+    if (isSelectionMode) {
+        return (
+            <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+                {CardContent}
+            </TouchableOpacity>
+        );
+    }
+
+    return (
+        <Swipeable
+            ref={swipeableRef}
+            renderRightActions={renderRightActions}
+            renderLeftActions={renderLeftActions}
+            friction={2}
+            rightThreshold={40}
+        >
+            <TouchableOpacity className='' onPress={onPress} activeOpacity={0.9}>
+                {CardContent}
+            </TouchableOpacity>
+        </Swipeable>
     );
 };
 
 const MyVehicle = () => {
-    // const { token } = useAuth(); // Token is used inside apiClient headers automatically, but good to trigger effect
-    
-    // Get parameters from TripPlanner (if any)
-    const { selectionMode } = useLocalSearchParams();
-    
+    const { selectionMode, returnPath, chargerId } = useLocalSearchParams(); 
+    const isSelection = selectionMode === "true";
+
     const [vehicles, setVehicles] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -74,66 +151,87 @@ const MyVehicle = () => {
 
     const fetchVehicles = async () => {
         try {
-            console.log("Fetching vehicles...");
             const response = await apiClient.get('/vehicles');
-            
-            // LOG THE DATA TO DEBUG
-            console.log("Vehicle Response:", JSON.stringify(response.data, null, 2));
-
-            // Handle different Laravel response structures (paginated vs non-paginated)
-            let vehicleList = [];
-            if (Array.isArray(response.data)) {
-                vehicleList = response.data;
-            } else if (response.data && Array.isArray(response.data.data)) {
-                vehicleList = response.data.data;
-            } else {
-                console.warn("Unexpected API structure");
-            }
-
+            let vehicleList = response.data.data || [];
+            vehicleList.sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
             setVehicles(vehicleList);
 
-            // If in selection mode, maybe auto-select the first one if none selected
-            if (vehicleList.length > 0 && !selectedVehicleId) {
-                // Check if any is default
-                const def = vehicleList.find(v => v.is_default);
-                setSelectedVehicleId(def ? def.id : vehicleList[0].id);
+            if (isSelection && !selectedVehicleId && vehicleList.length > 0) {
+                const def = vehicleList.find(v => v.is_default) || vehicleList[0];
+                setSelectedVehicleId(def.id);
             }
-
         } catch (error) {
-            console.error("Failed to fetch vehicles", error);
-            Alert.alert("Error", "Could not load vehicles.");
+            console.error("Fetch vehicles error", error);
         } finally {
             setIsLoading(false);
             setRefreshing(false);
         }
     };
 
-    useEffect(() => {
-        fetchVehicles();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            fetchVehicles();
+        }, [])
+    );
 
-    const handlePress = (vehicle) => {
-        setSelectedVehicleId(vehicle.id);
-
-        // LOGIC: If we opened this screen to Select a vehicle (from Trip Planner)
-        if (selectionMode === "true") {
+   const handlePress = (vehicle) => {
+        if (isSelection) {
+            setSelectedVehicleId(vehicle.id);
+            
             const vehicleToReturn = {
                 id: vehicle.id,
                 license_plate: vehicle.license_plate,
                 model: {
                     name: vehicle.model?.name,
-                    battery_capacity: vehicle.model?.battery_capacity
+                    battery_capacity: vehicle.model?.battery_capacity,
+                    image_url: vehicle.model?.image_url
                 }
             };
 
-            // Go back to Trip Planner with the data
+            const targetPath = returnPath || "tripPlanner";
+            
+            console.log("Returning to:", targetPath);
+
             router.navigate({
-                pathname: "tripPlanner", // Ensure this matches your Tabs/File structure
+                pathname: targetPath,
                 params: { 
-                    selectedVehicle: JSON.stringify(vehicleToReturn) 
+                    selectedVehicle: JSON.stringify(vehicleToReturn),
+                    chargerId: chargerId,
                 }
             });
+        } else {
+            router.push({ 
+                pathname: "/editvehicle", 
+                params: { vehicle: JSON.stringify(vehicle) } 
+            });
         }
+    };
+
+    const handleSetDefault = async (id) => {
+        try {
+            await apiClient.post(`/vehicles/${id}/set-default`);
+            Alert.alert("Success", "Default vehicle updated.");
+            fetchVehicles();
+        } catch (error) {
+            Alert.alert("Error", "Failed to update default vehicle.");
+        }
+    };
+
+    const handleDelete = (id) => {
+        Alert.alert("Delete Vehicle", "Are you sure?", [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Delete", style: "destructive",
+                onPress: async () => {
+                    try {
+                        await apiClient.delete(`/vehicles/${id}`);
+                        setVehicles(prev => prev.filter(v => v.id !== id));
+                    } catch (error) {
+                        Alert.alert("Error", "Failed to delete vehicle.");
+                    }
+                }
+            }
+        ]);
     };
 
     const onRefresh = () => {
@@ -145,48 +243,61 @@ const MyVehicle = () => {
         return (
             <View className="flex-1 justify-center items-center bg-gray-100">
                 <ActivityIndicator size="large" color="#4CAF50" />
+                <Text className="mt-2 text-gray-500">Loading vehicles...</Text>
             </View>
         );
     }
 
     return (
-        <SafeAreaView className='flex-1 bg-gray-100'>
-            <ScrollView
-                contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            >
-                {/* Header Text */}
-                <Text className="text-2xl font-bold text-gray-800 mb-4">
-                    {selectionMode === "true" ? "Select Vehicle" : "My Vehicles"}
-                </Text>
-
-                {/* Empty State */}
-                {vehicles.length === 0 && !isLoading && (
-                    <Text className="text-center text-gray-500 mt-10">No vehicles found.</Text>
-                )}
-
-                {/* List */}
-                {vehicles.map((vehicle) => (
-                    <VehicleCard
-                        key={vehicle.id}
-                        vehicle={vehicle}
-                        isSelected={selectedVehicleId === vehicle.id}
-                        onPress={() => handlePress(vehicle)}
-                    />
-                ))}
-
-                {/* Add New Button */}
-                <TouchableOpacity
-                    onPress={() => router.push("/addvehicle")}
-                    className="bg-white rounded-2xl p-4 shadow-sm flex-col items-center justify-center mt-2 h-32 border-2 border-dashed border-gray-300"
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <SafeAreaView className='flex-1 bg-gray-100'>
+                <ScrollView
+                    contentContainerStyle={{ paddingBottom: 100 }}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
                 >
-                    <View className="w-12 h-12 bg-gray-100 rounded-full justify-center items-center mb-2">
-                        <MaterialIcons name="add" size={24} color="#555" />
+                    <View className='p-4 '>
+                        <Text className="text-2xl font-bold text-gray-800 mb-2 px-4">
+                            {isSelection ? "Select Vehicle" : "My Vehicles"}
+                        </Text>
+
+                        {!isSelection && (
+                            <Text className="text-gray-400 text-xs mb-4 px-4">
+                                Swipe left to delete, right to set default.
+                            </Text>
+                        )}
+
+                        {vehicles.length === 0 && (
+                            <View className="items-center mt-10">
+                                <MaterialIcons name="directions-car" size={60} color="#E0E0E0" />
+                                <Text className="text-gray-400 mt-2">No vehicles found.</Text>
+                            </View>
+                        )}
+
+                        {vehicles.map((vehicle) => (
+                            <VehicleCard
+                                key={vehicle.id}
+                                vehicle={vehicle}
+                                isSelectionMode={isSelection}
+                                isSelected={selectedVehicleId === vehicle.id}
+                                onPress={() => handlePress(vehicle)}
+                                onSetDefault={handleSetDefault}
+                                onDelete={handleDelete}
+                            />
+                        ))}
+
+                        <TouchableOpacity
+                            onPress={() => router.push("/addvehicle")}
+                            className="bg-white rounded-2xl p-4 shadow-lg flex-col items-center justify-center border border-gray-300 active:bg-gray-50"
+                        >
+                            <View className="w-12 h-12 bg-gray-100 rounded-full justify-center items-center mb-2">
+                                <MaterialIcons name="add" size={24} color="#555" />
+                            </View>
+                            <Text className="text-gray-600 font-semibold">Add New Vehicle</Text>
+                        </TouchableOpacity>
                     </View>
-                    <Text className="text-gray-600 font-semibold">Add New Vehicle</Text>
-                </TouchableOpacity>
-            </ScrollView>
-        </SafeAreaView>
+                </ScrollView>
+            </SafeAreaView>
+        </GestureHandlerRootView>
     );
 };
 

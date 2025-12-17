@@ -30,19 +30,25 @@ const RootLayout = () => {
                         ),
                     }} />
                     <Stack.Screen name='summary' options={{ headerTitle: 'Session Summary' }} />
+                    <Stack.Screen name='session_history' options={{ headerTitle: 'Session History' }} />
 
                     <Stack.Screen name='myvehicles' options={{ headerTitle: 'My Vehicle' }} />
-                    <Stack.Screen name='addvehicle' options={{ headerTitle: 'Vehicle' }} />
+                    <Stack.Screen name='addvehicle' options={{ headerTitle: 'Add Vehicle' }} />
+                    <Stack.Screen name='editvehicle' options={{ headerTitle: 'Edit Vehicle' }} />
                     <Stack.Screen name='tier' options={{ headerTitle: 'Tier' }} />
                     <Stack.Screen name='point_history' options={{ headerTitle: 'Point History' }} />
 
 
+
                     <Stack.Screen name='settings' options={{ headerTitle: 'Settings' }} />
                     <Stack.Screen name='membership' options={{ headerTitle: 'Membership' }} />
+                    <Stack.Screen name='plan_checkout' options={{ headerTitle: 'Plan Checkout' }} />
                     <Stack.Screen name='voucher_center' options={{ headerTitle: 'Voucher Center' }} />
                     <Stack.Screen name='voucher_detail' options={{ headerTitle: 'Voucher Detail' }} />
                     <Stack.Screen name='voucher' options={{ headerTitle: 'My Voucher' }} />
                     <Stack.Screen name='wallet' options={{ headerTitle: 'Wallet' }} />
+                    <Stack.Screen name='card' options={{ headerTitle: 'Card' }} />
+                    <Stack.Screen name='topup' options={{ headerTitle: 'Top Up' }} />
                     <Stack.Screen name='login' options={{ headerShown: false, headerTitle: 'Login' }} />
                     <Stack.Screen name='register' options={{ headerShown: false, headerTitle: 'Register' }} />
                     <Stack.Screen name='forgotPassword' options={{ headerShown: false, headerTitle: 'Profile' }} />

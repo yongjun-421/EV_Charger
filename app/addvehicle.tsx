@@ -10,7 +10,6 @@ const AddVehicle = () => {
     const [selectedModel, setSelectedModel] = useState(null);
 
     const handleModelSelect = (brand, model) => {
-        // We save the brand info here so we can display it on the next screen
         setSelectedModel({ ...model, brandName: brand.name, brandLogo: brand.logo_url });
     };
 
@@ -68,7 +67,10 @@ const BrandAccordion = ({ brand, isExpanded, onToggle, onSelectModel }) => {
             <TouchableOpacity onPress={onToggle} activeOpacity={0.7} className="flex-row items-center p-4">
                 {/* Handle case where logo might be null */}
                 {brand.logo_url ? (
-                    <Image source={{ uri: brand.logo_url }} className="w-10 h-10 mr-4" resizeMode="contain" />
+                    <View className="w-10 h-10 mr-4 bg-gray-100 rounded-full justify-center items-center">
+                        <Image source={{ uri: brand.logo_url }} className="w-8 h-8" resizeMode="contain" />
+                    </View>
+
                 ) : (
                     <View className="w-10 h-10 mr-4 bg-gray-100 rounded-full justify-center items-center">
                         <Text className="text-gray-500 font-bold">{brand.name.charAt(0)}</Text>
@@ -153,7 +155,7 @@ const VehicleListScreen = ({ onModelSelect }) => {
                 contentContainerStyle={{ padding: 16 }}
                 renderItem={({ item }) => (
                     <BrandAccordion
-                        brand={item} // We pass 'item' as 'brand' prop here
+                        brand={item}
                         isExpanded={expandedBrandId === item.id}
                         onToggle={() => handleToggle(item.id)}
                         onSelectModel={onModelSelect}
@@ -193,7 +195,6 @@ const VehicleFormScreen = ({ selectedModel, onBackPress, router }) => {
             return;
         }
         setSubmitting(true);
-        // setTimeout(() => { setSubmitting(false); }, 1000);
 
         try {
             await apiClient.post('/addvehicle', {
@@ -216,19 +217,11 @@ const VehicleFormScreen = ({ selectedModel, onBackPress, router }) => {
 
     return (
         <View className="flex-1">
-            <View className="flex-row items-center p-4 border-b border-gray-200 bg-white">
-                <TouchableOpacity onPress={onBackPress} className="mr-4">
-                    <MaterialIcons name="arrow-back" size={24} color="#333" />
-                </TouchableOpacity>
-                <Text className="text-xl font-bold text-gray-800">Add Details</Text>
-            </View>
-
             <ScrollView className="flex-1 p-4" keyboardShouldPersistTaps="handled">
                 <View className="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
                     <Text className="text-lg font-semibold mb-4 text-gray-800">Car Detail</Text>
 
                     <View className="flex-row items-center mb-6">
-                        {/* Display Logo safely */}
                         {selectedModel.brandLogo ? (
                             <Image source={{ uri: selectedModel.brandLogo }} className="w-12 h-12 mr-3" resizeMode="contain" />
                         ) : null}

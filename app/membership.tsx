@@ -98,35 +98,10 @@ const MembershipPlan = () => {
         // Find the selected plan object for alert details
         const plan = plans.find(p => p.id === selectedPlanId);
 
-        Alert.alert(
-            "Confirm Subscription",
-            `Subscribe to ${plan.name} for MYR ${plan.price}?`,
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Confirm",
-                    onPress: async () => {
-                        setSubmitting(true);
-                        try {
-                            // Call the Subscribe Endpoint
-                            await apiClient.post('/subscribe', {
-                                membership_plan_id: selectedPlanId
-                            });
-
-                            Alert.alert("Success", "Membership activated successfully!", [
-                                { text: "OK", onPress: () => router.back() }
-                            ]);
-                        } catch (error) {
-                            console.error(error);
-                            const msg = error.response?.data?.message || "Subscription failed.";
-                            Alert.alert("Error", msg);
-                        } finally {
-                            setSubmitting(false);
-                        }
-                    }
-                }
-            ]
-        );
+        router.push({
+            pathname: '/plan_checkout',
+            params: { plan: JSON.stringify(plan) } // Pass plan details
+        });
     };
 
     // 1. Determine Base Price for comparisons (Assuming the first plan is the monthly/base plan)

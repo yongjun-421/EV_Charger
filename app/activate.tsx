@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Text, Alert, Pressable, SafeAreaView, ActivityIndicator, TouchableOpacity, View, Modal, ScrollView } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { MaterialIcons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import apiClient from '~/api/client';
 import { useStripe } from '@stripe/stripe-react-native';
 
 
-const DEPOSIT_AMOUNT = 50; // Minimum deposit 
+const DEPOSIT_AMOUNT = 50.00; // Minimum deposit 
 
 const DetailRow = ({ label, value, classname }) => (
     <View className="flex-row justify-between items-center mb-2">
@@ -16,45 +16,36 @@ const DetailRow = ({ label, value, classname }) => (
     </View>
 );
 
-const ActivationSuccessModal = ({ visible, onClose }) => {
-    return (
-        <Modal
-            animationType="fade"
-            transparent={true}
-            visible={visible}
-            onRequestClose={onClose}
-        >
-            <Pressable onPress={onClose} className="flex-1 justify-center items-center bg-black/50">
-                <Pressable className="w-11/12 bg-white rounded-2xl p-6 items-center shadow-xl">
-
-                    <TouchableOpacity onPress={onClose} className="absolute top-4 right-4">
-                        <MaterialIcons name="close" size={28} />
-                    </TouchableOpacity>
-
-                    <View className='m-4'>
-                        <View className='mt-8 p-8 rounded-full bg-[#87C784]' >
-                            <MaterialIcons name="check" size={80} color='#FFFFFF' />
-                        </View>
-                    </View>
-
-                    <Text className="text-2xl font-bold text-[#81C784] mt-5">
-                        Charger Activated!
-                    </Text>
-                    <Text className="text-base text-gray-600 text-center mt-2">
-                        Final amount will be charged after the session completed.
-                    </Text>
-                    <Text className="text-sm text-gray-500 text-center mt-8">
-                        Charger must be disconnected within 15 minutes session completed to avoid <Text className="text-red-500 font-semibold">penalty</Text>
-                    </Text>
-                </Pressable>
+const ActivationSuccessModal = ({ visible, onClose }) => (
+    <Modal
+        animationType="fade"
+        transparent={true}
+        visible={visible}
+        onRequestClose={onClose}
+    >
+        <Pressable onPress={onClose} className="flex-1 justify-center items-center bg-black/50">
+            <Pressable className="w-11/12 bg-white rounded-2xl p-6 items-center shadow-xl">
+                <TouchableOpacity onPress={onClose} className="absolute top-4 right-4">
+                    <MaterialIcons name="close" size={28} />
+                </TouchableOpacity>
+                <View className='m-4 mt-8 p-8 rounded-full bg-[#87C784]'>
+                    <MaterialIcons name="check" size={80} color='#FFFFFF' />
+                </View>
+                <Text className="text-2xl font-bold text-[#81C784] mt-5">Charger Activated!</Text>
+                <Text className="text-base text-gray-600 text-center mt-2 px-2">
+                    Final amount will be charged after the session completes.
+                </Text>
+                <Text className="text-sm text-gray-500 text-center mt-6">
+                    Please disconnect within 15 minutes of completion to avoid <Text className="text-red-500 font-bold">penalty fees</Text>.
+                </Text>
             </Pressable>
-        </Modal>
-    );
-};
+        </Pressable>
+    </Modal>
+);
 
 const Activate = () => {
-
-    const { chargerId } = useLocalSearchParams();
+    const params = useLocalSearchParams();
+    const { chargerId } = params;
     const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
 
 
@@ -73,45 +64,105 @@ const Activate = () => {
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
     const [selectedCard, setSelectedCard] = useState(null);
 
-    const loadData = async () => {
-        try {
-            const [chargerRes, vehicleRes, walletRes, savedCardsRes] = await Promise.all([
-                apiClient.get(`/chargers/${chargerId}`),
-                apiClient.get('/vehicles'),
-                apiClient.get('/wallet'),
-                apiClient.get('/payment/cards'),
-            ]);
-            const allowedStatuses = ['available', 'reserved'];
-            setCharger(chargerRes.data);
-            if (!allowedStatuses.includes(chargerRes.data.status)) {
-                Alert.alert("Charger Unavailable", "The selected charger is currently not available. Please choose another charger.");
+    useEffect(() => {
+        if (params.selectedVehicle) {
+            try {
+                
+                console.log("Selected vehicle param:", params.selectedVehicle);
+                const selected = JSON.parse(params.selectedVehicle);
+                console.log("Vehicle updated from selection:", selected);
+                setVehicle(selected);
+            } catch (e) {
+                console.error("Error parsing selected vehicle", e);
+            }
+        }
+    }, [params.selectedVehicle]);
+
+    useEffect(() => {
+        const loadInitialData = async () => {
+            if (!chargerId) {
+                Alert.alert("Error", "Invalid Charger ID. Please scan again.");
                 router.back();
                 return;
             }
 
-            // Find default vehicle or take first one
-            const defaultCar = vehicleRes.data.data[0];
-            setVehicle(defaultCar);
-            setWallet(walletRes.data.data);
-            setSavedCards(savedCardsRes.data.data);
+            try {
+                const [chargerRes, vehicleRes, walletRes, savedCardsRes] = await Promise.all([
+                    apiClient.get(`/chargers/${chargerId}`),
+                    apiClient.get('/vehicles'),
+                    apiClient.get('/wallet'),
+                    apiClient.get('/payment/cards'),
+                ]);
+                const allowedStatuses = ['available', 'reserved'];
+                setCharger(chargerRes.data);
+                if (!allowedStatuses.includes(chargerRes.data.status.toLowerCase())) {
+                    Alert.alert("Charger Unavailable", "This charger is currently not available. Please choose another charger.");
+                    router.back();
+                    return;
+                }
 
-            if (savedCardsRes.data.data.length > 0) {
-                // Find the card where is_default is 1 or true
-                const defaultCard = savedCardsRes.data.data.find(c => c.is_default) || savedCardsRes.data.data[0];
-                setSelectedCard(defaultCard);
+                //Vehicle Setup
+                if (params.selectedVehicle) {
+                    try {
+                        const selected = JSON.parse(params.selectedVehicleData);
+                        setVehicle(selected);
+                    } catch (e) {
+                        console.error("Error parsing selected vehicle", e);
+                        setVehicle(vehicleRes.data.data[0]);
+                    }
+                } else {
+                    const defaultCar = vehicleRes.data.data[0];
+                    setVehicle(defaultCar);
+                }
+
+                //Wallet & Card Setup
+                setWallet(walletRes.data.data);
+                setSavedCards(savedCardsRes.data.data);
+
+                const cards = savedCardsRes.data.data;
+                setSavedCards(cards);
+                if (cards.length > 0 && !selectedCard) {
+                    const defaultCard = cards.find(c => c.is_default) || cards[0];
+                    setSelectedCard(defaultCard);
+                }
+            } catch (error) {
+                console.error(error);
+                Alert.alert("Error", "Failed to load charger details.");
+                router.back();
+            } finally {
+                setIsLoading(false);
             }
-        } catch (error) {
-            console.error(error);
-            // Alert.alert("Error", "Failed to load charger details.");
-            router.back();
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadData();
+        };
+        loadInitialData();
     }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            const refreshFinancials = async () => {
+                if (isLoading) return;
+                try {
+                    const [walletRes, savedCardsRes] = await Promise.all([
+                        apiClient.get('/wallet'),
+                        apiClient.get('/payment/cards'),
+                    ]);
+                    setWallet(walletRes.data.data);
+                    setSavedCards(savedCardsRes.data.data);
+                } catch (e) { console.log("Silent refresh failed", e); }
+            };
+            refreshFinancials();
+        }, [isLoading])
+    );
+
+     const handleChangeVehicle = () => {
+        router.push({
+            pathname: '/myvehicles',
+            params: { 
+                selectionMode: 'true',
+                returnPath: 'activate',
+                chargerId: chargerId 
+            }
+        });
+    };
 
     const handleStripeDeposit = async () => {
         console.log("Initiating Stripe Deposit with card:", selectedCard);
@@ -121,22 +172,17 @@ const Activate = () => {
         }
 
         try {
-            // 1. Call backend to create a Manual Capture intent using the SAVED CARD ID
             const response = await apiClient.post('/payment/create-hold-intent', {
                 amount: DEPOSIT_AMOUNT,
-                payment_method_id: selectedCard.payment_method_id // Pass the Stripe ID from DB
+                payment_method_id: selectedCard.payment_method_id
             });
 
             const { paymentIntentId, status } = response.data;
-
-            // 2. Check status  
             if (status === 'requires_action') {
-                Alert.alert("Authentication Required", "Please authorize this transaction in your banking app.");
+                Alert.alert("Authentication Required", "Please check your banking app to authorize this deposit.");
                 return null;
             }
-
-            return paymentIntentId; // Success: Return the ID to start session
-
+            return paymentIntentId;
         } catch (error) {
             console.error("Deposit Error:", error);
             const msg = error.response?.data?.message || "Card authorization failed.";
@@ -156,7 +202,7 @@ const Activate = () => {
             const { error: initError } = await initPaymentSheet({
                 setupIntentClientSecret: clientSecret,
                 merchantDisplayName: 'EV Charger App',
-                defaultBillingDetails: { name: 'Member' } // Can preload user name here
+                defaultBillingDetails: { name: 'Member' }
             });
 
             if (initError) throw new Error(initError.message);
@@ -169,7 +215,7 @@ const Activate = () => {
                     Alert.alert("Error", sheetError.message);
                 }
             } else {
-                // D. Success - Retrieve Details
+                //Success - Retrieve Details
                 const { setupIntent, error: retrieveError } = await retrieveSetupIntent(clientSecret);
 
                 if (retrieveError) {
@@ -177,13 +223,13 @@ const Activate = () => {
                     return;
                 }
 
-                // E. Save to Backend
+                //Save to Backend
                 await apiClient.post('/payment/save-card', {
                     payment_method_id: setupIntent.paymentMethodId
                 });
 
                 Alert.alert("Success", "Card added successfully!");
-                loadData(); // Refresh the list immediately
+                loadData(); // Refresh card list 
             }
         } catch (error) {
             console.error("Add Card Error:", error);
@@ -212,7 +258,7 @@ const Activate = () => {
         let paymentReferenceId = null;
 
         if (selectedPaymentMethod === 'wallet') {
-            if (wallet?.balance < DEPOSIT_AMOUNT) {
+            if ((wallet?.balance || 0) < DEPOSIT_AMOUNT) {
                 Alert.alert("Insufficient Wallet Balance", `Please top up at least RM ${DEPOSIT_AMOUNT.toFixed(2)}.`);
                 setIsActivating(false);
                 return;
@@ -228,14 +274,6 @@ const Activate = () => {
         }
 
         try {
-            console.log("Starting session with:", {
-                charger_id: chargerId,
-                vehicle_id: vehicle.id,
-                initial_soc: initialSoc,
-                payment_method: selectedPaymentMethod,
-                payment_intent_id: paymentReferenceId
-            });
-            
             const startRes = await apiClient.post('/charging-sessions/start', {
                 charger_id: chargerId,
                 vehicle_id: vehicle.id,
@@ -244,9 +282,6 @@ const Activate = () => {
                 payment_intent_id: paymentReferenceId
             });
 
-            // console.log("Session Start Response:", startRes.data);
-
-            // 3. Success UI
             setModalVisible(true);
             setTimeout(() => {
                 setModalVisible(false);
@@ -294,11 +329,10 @@ const Activate = () => {
 
                 <View className="flex-row justify-between items-center mt-4 mb-2">
                     <Text className="text-lg font-semibold text-gray-800">Select Vehicle</Text>
-                    <TouchableOpacity onPress={() => router.push('/myvehicles')}>
+                    <TouchableOpacity onPress={handleChangeVehicle}>
                         <Text className="text-[#81C784] font-semibold">Change</Text>
                     </TouchableOpacity>
                 </View>
-
 
                 <View className="bg-white rounded-xl shadow-sm p-5">
                     {vehicle ? (
@@ -313,11 +347,10 @@ const Activate = () => {
                                 </View>
                                 <View className="items-end justify-center">
                                     <Text className="text-xs text-gray-400 mb-1">Battery State</Text>
-                                    <Text className="text-4xl font-bold text-[#4CAF50]">{initialSoc}%</Text>
+                                    <Text className="text-4xl font-bold text-[#81C784]">{initialSoc}%</Text>
                                 </View>
                             </View>
 
-                            {/* Slider */}
                             <Slider
                                 value={initialSoc}
                                 onValueChange={setInitialSoc}
@@ -325,10 +358,11 @@ const Activate = () => {
                                 step={5}
                                 minimumValue={0}
                                 maximumValue={100}
-                                minimumTrackTintColor="#4CAF50"
+                                minimumTrackTintColor="#81C784"
                                 maximumTrackTintColor="#E5E7EB"
-                                thumbTintColor="#4CAF50"
+                                thumbTintColor="#81C784"
                             />
+                            <Text className="text-center text-xs text-gray-400 mt-1">Drag to set current vehicle battery level</Text>
                         </>
                     ) : (
                         <TouchableOpacity onPress={() => router.push('/addvehicle')} className="py-4 items-center">
@@ -338,9 +372,11 @@ const Activate = () => {
                     )}
 
                 </View>
+
+                {/* Payment Methods */}
                 <Text className="text-lg font-semibold text-gray-800 mt-6 mb-2">Payment Methods</Text>
 
-                {/* --- OPTION 1: WALLET --- */}
+                {/* Wallet */}
                 <TouchableOpacity onPress={() => setSelectedPaymentMethod('wallet')} activeOpacity={0.9}>
                     <View className={`bg-white rounded-xl shadow-sm overflow-hidden border-2 mb-4
                         ${selectedPaymentMethod === 'wallet' ? 'border-[#81C784]' : 'border-transparent'}`}
@@ -356,7 +392,7 @@ const Activate = () => {
                             </View>
                         </View>
 
-                        {/* Logic: Insufficient vs Sufficient */}
+                        {/* Insufficient vs Sufficient */}
                         {selectedPaymentMethod === 'wallet' && (
                             <>
                                 {wallet?.balance < DEPOSIT_AMOUNT ? (
@@ -381,13 +417,11 @@ const Activate = () => {
                     </View>
                 </TouchableOpacity>
 
-                {/* BANK CARD */}
-                {/* --- OPTION 2: BANK CARD --- */}
+                {/* Card */}
                 <TouchableOpacity onPress={() => setSelectedPaymentMethod('card')} activeOpacity={0.9}>
                     <View className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden
                         ${selectedPaymentMethod === 'card' ? 'border-[#81C784]' : 'border-transparent'}`}
                     >
-                        {/* Header */}
                         <View className='p-4 flex-row justify-between items-center border-b border-gray-100'>
                             <View className="flex-row items-center">
                                 <MaterialIcons name="credit-card" size={24} color={selectedPaymentMethod === 'card' ? '#1565C0' : 'gray'} />
@@ -399,9 +433,7 @@ const Activate = () => {
                         <View className="bg-white">
                             {savedCards.length > 0 ? (
                                 savedCards.map((card) => {
-                                    // Logic: Card is selected if IDs match AND the Payment Method is 'card'
                                     const isSelected = selectedCard?.id === card.id && selectedPaymentMethod === 'card';
-
                                     return (
                                         <TouchableOpacity
                                             key={card.id}
@@ -412,31 +444,30 @@ const Activate = () => {
                                             className={`p-4 pl-6 flex-row justify-between items-center border-b border-gray-100 active:bg-gray-50 
                                                 ${isSelected ? 'bg-green-50' : 'bg-white'}`}
                                         >
-                                            {/* LEFT: Icon + Brand */}
                                             <View className="flex-row items-center">
                                                 <MaterialIcons
                                                     name="payment"
                                                     size={24}
-                                                    color={isSelected ? "#4CAF50" : "gray"}
+                                                    color={isSelected ? "#81C784" : "gray"}
                                                 />
-                                                <Text className={`ml-3 text-base capitalize ${isSelected ? 'font-bold text-gray-800' : 'font-medium text-gray-600'}`}>
-                                                    {card.card_type}
-                                                </Text>
+                                                <View className=''>
+                                                    <Text className={`ml-3 text-base capitalize ${isSelected ? 'font-bold text-gray-800' : 'font-medium text-gray-600'}`}>
+                                                        {card.card_type}
+                                                    </Text>
+                                                    <Text className="ml-3 text-gray-400 text-xs">
+                                                        Expires {card.exp_month}/{card.exp_year}
+                                                    </Text>
+                                                </View>
                                             </View>
 
-                                            {/* RIGHT: Number + Selection Indicator */}
                                             <View className="flex-row items-center">
-                                                <Text className={`mr-3 text-base ${isSelected ? 'text-gray-800 font-bold' : 'text-gray-500 font-medium'}`}>
+                                                <Text className={`mr-3 text-base ${isSelected ? 'text-gray-800 font-bold' : 'text-gray-500 '}`}>
                                                     •••• {card.card_no}
                                                 </Text>
 
-
-                                                <View style={{ width: 24, alignItems: 'center' }}>
-                                                    <MaterialIcons
-                                                        name={isSelected ? "check-circle" : "radio-button-unchecked"}
-                                                        size={24}
-                                                        color={isSelected ? "#4CAF50" : "#BDBDBD"}
-                                                    />
+                                                <View className={`w-6 h-6 rounded-full border items-center justify-center
+                                                ${isSelected ? 'border-[#81C784] bg-[#81C784]' : 'border-gray-300'}`}>
+                                                    {isSelected && <MaterialIcons name="check" size={16} color="white" />}
                                                 </View>
                                             </View>
                                         </TouchableOpacity>
@@ -470,23 +501,19 @@ const Activate = () => {
                         )}
                     </View>
                 </TouchableOpacity>
-
-
-
             </ScrollView>
 
             <View className="absolute bottom-0 w-full bg-[#F5F5F5] p-4 pt-2">
                 <TouchableOpacity
                     onPress={handleActivation}
-                    disabled={isLoading || isActivating} // Disable the button while loading
+                    disabled={isLoading || isActivating}
                     activeOpacity={0.8}
                     className={`rounded-xl p-4 shadow-lg flex-row justify-center items-center 
-                        ${isLoading || isActivating ? 'bg-[#81C784]' : 'bg-[#81C784]'}`}
+                        ${isLoading || isActivating ? 'bg-[#81C784]' : 'bg-[#4CAF50]'}`}
                 >
                     {isLoading || isActivating ? (
                         <ActivityIndicator size="small" color="white" />
                     ) : (
-
                         //TODO use swipe button is better
                         <Text className="text-white text-center font-bold text-lg">Start Charger</Text>
                     )}
