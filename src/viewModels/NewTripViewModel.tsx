@@ -1,34 +1,33 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router'; 
+import { router, useLocalSearchParams, usePathname } from 'expo-router'; 
 import * as Location from 'expo-location';
 import tripRecommendation from '~/api/tripRecommendation';
 import apiClient from '~/api/client';
 
 export const useNewTripViewModel = () => {
   const params = useLocalSearchParams();
+  const pathname = usePathname();
 
-  // --- State ---
   const [waypoints, setWaypoints] = useState([
     { id: 1, placeholder: 'Start Location', name: '' },
     { id: 2, placeholder: 'End Location', name: '' },
   ]);
-  const [vehicle, setVehicle] = useState(false);
+  const [vehicle, setVehicle] = useState({});
   const [sliderValue, setSliderValue] = useState(50);
   const [targetSOC, setTargetSOC] = useState(100);
   const [vehicleOptions, setVehicleOptions] = useState([]);
   
-  // UI State
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const [modalHeader, setModalHeader] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
   useEffect(() => {
     if (params.selectedVehicle) {
       try {
         const parsed = JSON.parse(params.selectedVehicle);
-        
         const rawVehicle = parsed.vehicle || parsed; 
 
         setVehicle({
@@ -45,9 +44,9 @@ export const useNewTripViewModel = () => {
 
   useEffect(() => {
     const fetchVehicleOptions = async () => {
-      setIsLoading(true);
       if (params.selectedVehicle) return; 
 
+      setIsLoading(true);
       try {
         const response = await apiClient.get('/vehicles');
         setVehicleOptions(response.data.data);
@@ -59,13 +58,13 @@ export const useNewTripViewModel = () => {
           setVehicle({
             id: rawVehicle.id,
             license_plate: rawVehicle.license_plate,
-            battery: rawVehicle.model.battery_capacity,
-            model: rawVehicle.model.name,
+            battery: rawVehicle.model?.battery_capacity,
+            model: rawVehicle.model?.name,
           });
         }
       } catch (error) {
         console.error("Error fetching vehicle options:", error);
-      }finally {
+      } finally {
         setIsLoading(false);
       }
     };
@@ -90,7 +89,10 @@ export const useNewTripViewModel = () => {
   const handleVehicleChange = () => {
     router.push({
       pathname: "myvehicles",
-      params: { selectionMode: "true" }
+      params: { 
+        selectionMode: "true",
+        returnPath: pathname
+      }
     });
   };
 
@@ -131,6 +133,13 @@ export const useNewTripViewModel = () => {
       setModalHeader("Input Error");
       setModalVisible(true);
       return;
+    }
+
+    if (!vehicle || !vehicle.id) {
+        setErrorText("Please select a vehicle.");
+        setModalHeader("Input Error");
+        setModalVisible(true);
+        return;
     }
 
     setLoading(true);
