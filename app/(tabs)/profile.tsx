@@ -57,7 +57,6 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
         }
         if (!isCurrentTier && userPoints > tier.end_point) return "Tier Completed";
 
-
         if (nextTier) {
             const pointsNeeded = nextTier.start_point - userPoints;
             return `${pointsNeeded} Bolts to ${nextTier.name}`;
@@ -135,7 +134,6 @@ const AccountStat = ({ iconName, value, label, onPress }) => (
 );
 
 const Profile = () => {
-    const { logout } = useAuth();
 
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);

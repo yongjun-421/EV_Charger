@@ -175,20 +175,13 @@ const MembershipTier = () => {
         <SafeAreaView className="flex-1 bg-gray-50">
             <StatusBar barStyle="dark-content" />
 
-            {/* Header */}
-            <View className="px-5 py-4 flex-row items-center border-b border-gray-100 bg-white">
-                <TouchableOpacity onPress={() => router.back()} className="mr-4">
-                    <MaterialIcons name="arrow-back" size={24} color="#333" />
-                </TouchableOpacity>
-                <View>
-                    <Text className="text-xl font-bold text-gray-800">Membership Tiers</Text>
-                    <Text className="text-xs text-gray-500">Swipe cards to view benefits</Text>
-                </View>
+            <View className="p-5 pb-2">
+                <Text className="text-gray-500">Swipe to see benefits for each level</Text>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Horizontal Card List */}
-                <View className="mt-6">
+                <View className="">
                     <FlatList
                         horizontal
                         data={tiers}
