@@ -26,7 +26,7 @@ const profileMenus = [
     { id: '1', name: 'My Vehicles', icon: 'directions-car', path: '/myvehicles' },
     { id: '3', name: 'Notification', icon: 'notifications', path: '/notification/notificationList' },
     { id: '4', name: 'Help and Support', icon: 'help', path: '/faq' },
-    { id: '17', name: ' Session History', icon: 'history', path: '/session_history', },
+    { id: '17', name: 'Session History', icon: 'history', path: '/session_history', },
 ];
 
 const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
