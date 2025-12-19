@@ -1,33 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, SafeAreaView, ScrollView, ActivityIndicator, Alert, Pressable, Button } from 'react-native';
+import { View, Text, SafeAreaView, ScrollView, ActivityIndicator, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
 import { formatDrivingTime, formatDate } from '~/utils/timeFormatter';
 import { showNavigationOptions } from '~/services/navigationService';
+import PopUpModal from '../Modal/PopUpModal';
 
-const TripCard = ({ trip }) => {
+const TripCard = ({ trip, onDeletePress }) => {
 
     const getIconColor = (type) => {
-        if (type === 'start') return '#81C784'; // Green
-        if (type === 'end') return '#F44336';   // Red
-        return '#60A5FA';                       // Blue
+        if (type === 'start') return '#81C784';
+        if (type === 'end') return '#F44336';
+        return '#60A5FA';
     };
-
-    const deleteTrip = async () => {
-        try {
-            const response = await apiClient.delete(`/trips/${trip.id}`);
-            if (response.status) {
-                Alert.alert("Delete Trip", "Trip deleted!");
-            }
-        } catch (e) {
-            Alert.alert("Error", "Could not delete trip, please try later");
-        }
-    }
 
     return (
         <View className="border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-md">
-
-            {/* Header: Info */}
             <View className='flex-row justify-between mb-4'>
                 <View>
                     <Text className="text-xl font-bold">{trip.vehicle.license_plate}</Text>
@@ -39,19 +27,17 @@ const TripCard = ({ trip }) => {
                     <Text className="text-3xl font-bold text-[#4CAF50]">{formatDrivingTime(trip.drivingTime)}</Text>
                 </View>
             </View>
+            
             <View className='items-center'>
                 <View className='flex-row'>
                     <Text className="text-lg text-[#777777]">Est. Distance </Text>
                     <Text className="text-lg font-bold text-[#4CAF50]">{trip.totalDistance} km</Text>
                 </View>
             </View>
+
             {/* Visual Route Timeline */}
             <View className="relative h-20 mt-4 w-[80%] items-center justify-center mx-auto">
-
-                {/* The Green Line */}
                 <View className='absolute top-[12px] h-1 w-full bg-[#81C784]' />
-
-                {/* Markers */}
                 <View className="absolute top-0 left-0 right-0 flex-row items-center">
                     {trip.visualWaypoints.map((wp, index) => (
                         <View
@@ -67,7 +53,6 @@ const TripCard = ({ trip }) => {
                     ))}
                 </View>
 
-                {/* Text Labels */}
                 <View className="absolute top-8 left-0 right-0 flex-row">
                     {trip.visualWaypoints.map((wp, index) => (
                         <View
@@ -77,10 +62,10 @@ const TripCard = ({ trip }) => {
                                 position: 'absolute',
                                 left: `${wp.position}%`,
                                 transform: [{ translateX: -40 }],
-                                width: 90,
+                                width: 85,
                             }}
                         >
-                            <Text numberOfLines={3}  className="text-xs text-center font-semibold text-[#777777]">
+                            <Text numberOfLines={3} className="text-xs text-center font-semibold text-[#777777]">
                                 {wp.name}
                             </Text>
                             {wp.charge && <Text className="text-xs text-center text-[#777777]">{wp.charge}</Text>}
@@ -88,10 +73,11 @@ const TripCard = ({ trip }) => {
                     ))}
                 </View>
             </View>
-            {/* Action Button */}
+
+            {/* Action Buttons */}
             <View className="flex-row justify-between gap-3 mt-4">
                 <Pressable className="flex-1 bg-red-500 py-3 rounded-xl items-center"
-                    onPress={deleteTrip}>
+                    onPress={() => onDeletePress(trip.id)}>
                     <Text className="text-white font-semibold">Delete Trip</Text>
                 </Pressable>
                 <Pressable className="flex-1 bg-[#4CAF50] py-3 rounded-xl items-center"
@@ -104,7 +90,6 @@ const TripCard = ({ trip }) => {
                     }>
                     <Text className="text-white font-semibold">Start Trip</Text>
                 </Pressable>
-
             </View>
         </View>
     );
@@ -114,6 +99,14 @@ const PreviousTrip = () => {
     const [trips, setTrips] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    const [modalVisible, setModalVisible] = useState(false);
+    const [modalHeader, setModalHeader] = useState('');
+    const [modalText, setModalText] = useState('');
+    const [modalButtonText, setModalButtonText] = useState('');
+    const [modalColor, setModalColor] = useState('');
+    const [modalIcon, setModalIcon] = useState('');
+    const [modalAction, setModalAction] = useState(() => {}); 
+
     const fetchTrips = async () => {
         try {
             const response = await apiClient.get('/trips');
@@ -121,10 +114,40 @@ const PreviousTrip = () => {
             setTrips(formattedData);
         } catch (error) {
             console.error("Fetch error:", error);
-            Alert.alert("Error", "Could not load trips.");
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleDeletePress = async (tripId) => {
+        try {
+            const response = await apiClient.delete(`/trips/${tripId}`);
+            
+            if (response.status === 200 || response.status === 204) {
+                setTrips(prev => prev.filter(t => t.id !== tripId));
+                
+                setModalHeader("Success");
+                setModalText("Trip deleted successfully.");
+                setModalButtonText("Close");
+                setModalColor("#4CAF50");
+                setModalIcon("check-circle-outline");
+                setModalAction(() => () => closeModal());
+                setModalVisible(true);
+            }
+        } catch (e) {
+            console.error("Delete Error", e);
+            setModalHeader("Error");
+            setModalText("Could not delete trip. Please try again later.");
+            setModalButtonText("Close");
+            setModalColor("#F44336");
+            setModalIcon("error-outline");
+            setModalAction(() => () => closeModal());
+            setModalVisible(true);
+        }
+    };
+
+    const closeModal = () => {
+        setModalVisible(false);
     };
 
     useEffect(() => {
@@ -133,7 +156,6 @@ const PreviousTrip = () => {
 
     const transformTripData = (apiTrip) => {
         const waypoints = apiTrip.waypoints || [];
-
         waypoints.sort((a, b) => a.sequence_order - b.sequence_order);
 
         const count = waypoints.length;
@@ -202,11 +224,27 @@ const PreviousTrip = () => {
                         <Text className="text-center text-gray-500 mt-10">No previous trips found.</Text>
                     ) : (
                         trips.map((trip) => (
-                            <TripCard key={trip.id} trip={trip} />
+                            <TripCard 
+                                key={trip.id} 
+                                trip={trip} 
+                                onDeletePress={handleDeletePress} 
+                            />
                         ))
                     )}
                 </View>
             </ScrollView>
+
+            <PopUpModal
+                showModal={modalVisible}
+                closeModal={closeModal}
+                action={modalAction}
+                header={modalHeader}
+                text={modalText}
+                buttonText={modalButtonText}
+                buttonColor={modalColor}
+                icon={modalIcon}
+                color={modalColor}
+            />
         </SafeAreaView>
     );
 }

@@ -159,7 +159,7 @@ export const useRouteViewModel = () => {
   };
 
   const closeModal = () => setModalVisible(false);
-  const goBack = () => router.back();
+  const goBack = () => router.push({ pathname: "/tripPlanner" });
 
   return {
     routeData,
