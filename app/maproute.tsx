@@ -163,8 +163,8 @@ export default function RouteScreen() {
       {/* MODAL FIX */}
       <PopUpModal
         showModal={modalVisible}
-        closeModal={closeModal}      // Pass function reference
-        action={closeModal}          // Fixed: Pass function reference, NOT execution
+        closeModal={closeModal}
+        action={closeModal}
         header="Trip Saved"
         text="Your trip and waypoints successfully saved."
         buttonText="Close"

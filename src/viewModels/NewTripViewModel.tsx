@@ -154,18 +154,29 @@ export const useNewTripViewModel = () => {
         throw new Error("Could not find coordinates for these locations.");
       }
 
+      // --- FIX START: Sanitize data before sending ---
+      
+      // 1. Ensure battery is a number (handle string/undefined) and round it if API needs Int
+      const rawBattery = parseFloat(vehicle.battery);
+      const batteryCapacity = !isNaN(rawBattery) ? Math.round(rawBattery) : 60;
+
       const payload = {
-        start_lat: startCoords.latitude,
-        start_lng: startCoords.longitude,
-        end_lat: endCoords.latitude,
-        end_lng: endCoords.longitude,
+        // 2. Limit coordinate precision to 6 decimal places (fixes 422 on many backends)
+        start_lat: parseFloat(startCoords.latitude.toFixed(6)),
+        start_lng: parseFloat(startCoords.longitude.toFixed(6)),
+        end_lat: parseFloat(endCoords.latitude.toFixed(6)),
+        end_lng: parseFloat(endCoords.longitude.toFixed(6)),
+        
         current_soc: Math.round(sliderValue),
         target_soc: Math.round(targetSOC),
-        battery_capacity_kwh: parseFloat(vehicle.battery) || 60,
+        battery_capacity_kwh: batteryCapacity,
         preferred_speed: "any"
       };
+      
+      console.log("Sending Payload:", JSON.stringify(payload, null, 2));
+      // --- FIX END ---
 
-      const response = await tripRecommendation.post('', payload);
+      const response = await tripRecommendation.post('/recommendations', payload);
 
       if (response.status === 200) {
         router.push({
@@ -179,8 +190,18 @@ export const useNewTripViewModel = () => {
         });
       }
     } catch (error) {
-      console.error("API Error:", error);
-      const errorMessage = error.message || error.response?.detail || "Could not connect to server.";
+      // --- DEBUGGING FIX: Log the actual server error ---
+      if (error.response) {
+          console.error("SERVER ERROR DATA:", JSON.stringify(error.response.data, null, 2));
+          console.error("SERVER STATUS:", error.response.status);
+      } else {
+          console.error("API Error:", error);
+      }
+      
+      const errorMessage = error.response?.data?.detail 
+        ? "Invalid trip data. Check locations or vehicle." 
+        : (error.message || "Could not connect to server.");
+        
       setErrorText(errorMessage);
       setModalHeader("Trip Planning Failed");
       setModalVisible(true);
