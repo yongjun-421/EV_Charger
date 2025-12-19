@@ -37,6 +37,7 @@ const RootLayout = () => {
                     <Stack.Screen name='editvehicle' options={{ headerTitle: 'Edit Vehicle' }} />
                     <Stack.Screen name='tier' options={{ headerTitle: 'Tier Benefits' }} />
                     <Stack.Screen name='point_history' options={{ headerTitle: 'Point History' }} />
+                    <Stack.Screen name='referral' options={{ headerTitle: 'Referral' }} />
 
 
 

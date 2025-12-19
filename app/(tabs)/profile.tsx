@@ -27,6 +27,7 @@ const profileMenus = [
     { id: '3', name: 'Notification', icon: 'notifications', path: '/notification/notificationList' },
     { id: '4', name: 'Help and Support', icon: 'help', path: '/faq' },
     { id: '17', name: 'Session History', icon: 'history', path: '/session_history', },
+    { id: '18', name: 'Referral', icon: 'group', path: '/referral', },
 ];
 
 const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
