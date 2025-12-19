@@ -36,18 +36,19 @@ const VoucherCard = ({ voucher, onPress, onClaimPress }) => {
     const isFree = voucher.claim_type === 'Free Claim';
 
     return (
-        <TouchableOpacity onPress={onPress} activeOpacity={0.8} className='flex-1 bg-black relative'  >
+        <TouchableOpacity onPress={onPress} activeOpacity={0.8} className='flex-1 relative'  >
             <View className=" mt-8 mb-4 ">
                 {/* Top Layer (White Card) */}
                 <View className="absolute bg-white rounded-xl h-[80px] -top-8 left-3 right-3 p-4  shadow-sm z-10">
                     <Text className="text-2xl font-bold text-gray-800 text-center">{title}</Text>
+                    <Text></Text>
                     {/* Points redemption button */}
-                    <View className="absolute bottom-0 right-0 flex-row items-center bg-gray-200 rounded-tl-xl overflow-hidden">
+                    <View className="absolute bottom-0 right-0 flex-row items-center bg-gray-200 rounded-tl-xl  rounded-br-xl overflow-hidden">
                         <TouchableOpacity
                             onPress={onClaimPress}
                             className="bg-[#4CAF50] p-2 flex-row items-center rounded-tl-xl"
                         >
-                            <Text className="px-3 text-white font-semibold">{voucher.points_required}</Text>
+                            <Text className="px-3 text-white font-semibold">{voucher.points_required || 0}</Text>
 
                             <Icon name='bolt' size={16} color="white" />
                         </TouchableOpacity>
@@ -58,7 +59,7 @@ const VoucherCard = ({ voucher, onPress, onClaimPress }) => {
 
                     <Text
                         className="text-gray-800 font-bold text-lg"
-                        numberOfLines={2}
+                        numberOfLines={1}
                     >
                         {voucher.name}
                     </Text>

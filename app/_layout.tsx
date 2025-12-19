@@ -35,7 +35,7 @@ const RootLayout = () => {
                     <Stack.Screen name='myvehicles' options={{ headerTitle: 'My Vehicle' }} />
                     <Stack.Screen name='addvehicle' options={{ headerTitle: 'Add Vehicle' }} />
                     <Stack.Screen name='editvehicle' options={{ headerTitle: 'Edit Vehicle' }} />
-                    <Stack.Screen name='tier' options={{ headerTitle: 'Tier' }} />
+                    <Stack.Screen name='tier' options={{ headerTitle: 'Tier Benefits' }} />
                     <Stack.Screen name='point_history' options={{ headerTitle: 'Point History' }} />
 
 
@@ -45,7 +45,13 @@ const RootLayout = () => {
                     <Stack.Screen name='plan_checkout' options={{ headerTitle: 'Plan Checkout' }} />
                     <Stack.Screen name='voucher_center' options={{ headerTitle: 'Voucher Center' }} />
                     <Stack.Screen name='voucher_detail' options={{ headerTitle: 'Voucher Detail' }} />
-                    <Stack.Screen name='voucher' options={{ headerTitle: 'My Voucher' }} />
+                    <Stack.Screen name='voucher' options={{ headerTitle: 'My Voucher',
+                        headerRight: () => (
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/voucher_center' })}>
+                                <Text className='text-green-600'>Voucher Center</Text>
+                            </TouchableOpacity>
+                        )
+                     }} />
                     <Stack.Screen name='wallet' options={{ headerTitle: 'Wallet' }} />
                     <Stack.Screen name='card' options={{ headerTitle: 'Card' }} />
                     <Stack.Screen name='topup' options={{ headerTitle: 'Top Up' }} />

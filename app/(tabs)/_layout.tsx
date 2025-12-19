@@ -8,7 +8,8 @@ import '../../src/services/notificationsSetup';
 import { AuthProvider, useAuth } from '~/context/AuthContext';
 const HeaderRightButtons = () => (
   <>
-    <TouchableOpacity className="p-2">
+    <TouchableOpacity className="p-2"
+      onPress={() => router.push({ pathname: "/notification/notificationList" })}>
       <MaterialIcons name="notifications" size={24} color="#374151" />
     </TouchableOpacity>
     <TouchableOpacity
@@ -23,7 +24,7 @@ const HeaderRightButtons = () => (
 const TabsLayout = () => {
   const { user, isLoading } = useAuth();
   usePushNotifications(user?.id);
-  
+
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-gray-100">
@@ -33,7 +34,7 @@ const TabsLayout = () => {
   }
 
   if (!user) {
-    return <Redirect href="/login" />; 
+    return <Redirect href="/login" />;
   }
 
   return (
@@ -47,9 +48,9 @@ const TabsLayout = () => {
         },
       }}
     >
-      <Tabs.Screen 
-        name="index" 
-        options={{ headerShown: true, title: `Welcome, ${user?.full_name || 'Guest'}` }} 
+      <Tabs.Screen
+        name="index"
+        options={{ headerShown: true, title: `Welcome, ${user?.full_name || 'Guest'}` }}
       />
       <Tabs.Screen name="map/map" />
       <Tabs.Screen

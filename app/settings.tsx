@@ -28,10 +28,10 @@ const Settings = () => {
         <SafeAreaView className='flex-1 bg-gray-100 p-2'>
             <View className="mt-4 mx-4">
                 <View className="bg-white rounded-lg shadow-lg">
-                    <SettingItem title="Profile Settings" onPress={() => handleNavigate('ProfileSettings')} />
+                    {/* <SettingItem title="Profile Settings" onPress={() => handleNavigate('ProfileSettings')} /> */}
                     <SettingItem title="Notification Settings" onPress={() => router.push({pathname : 'notification/notificationSetting'})} />
-                    <SettingItem title="Language" onPress={() => handleNavigate('Language')} />
-                    <SettingItem title="Feedback" isLast={true} onPress={() => handleNavigate('Language')} />
+                    {/* <SettingItem title="Language" onPress={() => handleNavigate('Language')} /> */}
+                    {/* <SettingItem title="Feedback" isLast={true} onPress={() => handleNavigate('Language')} /> */}
                 </View>
             </View>
 

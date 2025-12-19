@@ -46,17 +46,17 @@ const Voucher = () => {
     const handleUseVoucher = (voucher) => {
         // Logic to apply voucher (e.g. Navigate to Charging Screen or Show QR)
         Alert.alert(
-            "Use Voucher", 
+            "Use Voucher",
             `Do you want to apply "${voucher.claimed_voucher_name}"?`,
             [
                 { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Use Now", 
+                {
+                    text: "Use Now",
                     onPress: () => {
                         // Here you would typically navigate to the scanner or charging flow
                         // passing the voucher ID
                         Alert.alert("Applied", "Voucher applied to your session.");
-                    } 
+                    }
                 }
             ]
         );
@@ -73,13 +73,6 @@ const Voucher = () => {
     return (
         <SafeAreaView className="flex-1 bg-gray-50">
             <StatusBar barStyle="dark-content" />
-
-            {/* Header */}
-            <View className="px-5 py-4 bg-white border-b border-gray-100">
-                <Text className="text-2xl font-bold text-gray-800">My Vouchers</Text>
-                <Text className="text-gray-500 text-sm">Valid items ready to be used</Text>
-            </View>
-
             {/* List */}
             <FlatList
                 data={vouchers}
@@ -92,7 +85,7 @@ const Voucher = () => {
                             <MaterialCommunityIcons name="ticket-outline" size={40} color="#9CA3AF" />
                         </View>
                         <Text className="text-gray-500 font-medium text-lg">Your wallet is empty</Text>
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             onPress={() => router.push('/voucher')} // Navigate to Shop
                             className="mt-4 bg-green-50 px-6 py-2 rounded-full border border-green-100"
                         >
@@ -101,9 +94,9 @@ const Voucher = () => {
                     </View>
                 }
                 renderItem={({ item }) => (
-                    <WalletVoucherCard 
-                        voucher={item} 
-                        onPress={() => handleUseVoucher(item)} 
+                    <WalletVoucherCard
+                        voucher={item}
+                        onPress={() => handleUseVoucher(item)}
                     />
                 )}
             />
@@ -113,7 +106,7 @@ const Voucher = () => {
 
 // --- WALLET CARD COMPONENT ---
 const WalletVoucherCard = ({ voucher, onPress }) => {
-    
+
     // Formatting Dates
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-GB', {
@@ -128,7 +121,7 @@ const WalletVoucherCard = ({ voucher, onPress }) => {
 
     return (
         <View className="flex-row bg-white rounded-xl mb-4 shadow-sm border border-gray-200 overflow-hidden h-28">
-            
+
             {/* Left Side: Visual Stub */}
             <View className="bg-[#4CAF50] w-[90px] items-center justify-center p-2 relative">
                 {/* Dashed Line Decoration */}
@@ -145,7 +138,7 @@ const WalletVoucherCard = ({ voucher, onPress }) => {
                     <Text className="text-gray-800 font-bold text-base leading-5" numberOfLines={2}>
                         {voucher.claimed_voucher_name}
                     </Text>
-                    
+
                     {parseFloat(voucher.claimed_min_spend) > 0 ? (
                         <Text className="text-gray-500 text-xs mt-1">
                             Min spend RM{parseInt(voucher.claimed_min_spend)}
@@ -163,7 +156,7 @@ const WalletVoucherCard = ({ voucher, onPress }) => {
                         </Text>
                     </View>
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         onPress={onPress}
                         className="bg-gray-900 px-4 py-1.5 rounded-lg"
                     >
