@@ -37,9 +37,6 @@ export const AuthProvider = ({ children }) => {
 
         await SecureStore.setItemAsync('user_info', JSON.stringify(userData));
         await SecureStore.setItemAsync('user_token', authToken);
-
-        // REMOVED: apiClient.defaults.headers.common...
-
         router.replace('/(tabs)');
     };
 

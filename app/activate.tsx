@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Text, Alert, Pressable, SafeAreaView, ActivityIndicator, TouchableOpacity, View, Modal, ScrollView } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { MaterialIcons } from '@expo/vector-icons';
-import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { router, useLocalSearchParams, useFocusEffect, usePathname } from 'expo-router';
 import apiClient from '~/api/client';
 import { useStripe } from '@stripe/stripe-react-native';
 
@@ -46,6 +46,7 @@ const ActivationSuccessModal = ({ visible, onClose }) => (
 const Activate = () => {
     const params = useLocalSearchParams();
     const { chargerId } = params;
+    const pathname = usePathname();
     const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
 
 
@@ -67,19 +68,24 @@ const Activate = () => {
     useEffect(() => {
         if (params.selectedVehicle) {
             try {
-                
-                console.log("Selected vehicle param:", params.selectedVehicle);
-                const selected = JSON.parse(params.selectedVehicle);
-                console.log("Vehicle updated from selection:", selected);
-                setVehicle(selected);
+                const parsed = JSON.parse(params.selectedVehicle);
+                const rawVehicle = parsed.vehicle || parsed;
+
+                setVehicle({
+                    id: rawVehicle.id,
+                    license_plate: rawVehicle.license_plate,
+                    battery: rawVehicle.model?.battery_capacity,
+                    model: rawVehicle.model?.name,
+                });
             } catch (e) {
-                console.error("Error parsing selected vehicle", e);
+                console.error("Error parsing selected vehicle:", e);
             }
         }
     }, [params.selectedVehicle]);
 
     useEffect(() => {
         const loadInitialData = async () => {
+            if (params.selectedVehicle) return;
             if (!chargerId) {
                 Alert.alert("Error", "Invalid Charger ID. Please scan again.");
                 router.back();
@@ -100,16 +106,18 @@ const Activate = () => {
                     router.back();
                     return;
                 }
+                setVehicle(vehicleRes.data.data);
 
-                //Vehicle Setup
-                if (params.selectedVehicle) {
-                    try {
-                        const selected = JSON.parse(params.selectedVehicleData);
-                        setVehicle(selected);
-                    } catch (e) {
-                        console.error("Error parsing selected vehicle", e);
-                        setVehicle(vehicleRes.data.data[0]);
-                    }
+                const defaultVehicle = response.data.data.find(v => v.is_default);
+                const rawVehicle = defaultVehicle || response.data.data[0];
+
+                if (rawVehicle) {
+                    setVehicle({
+                        id: rawVehicle.id,
+                        license_plate: rawVehicle.license_plate,
+                        battery: rawVehicle.model?.battery_capacity,
+                        model: rawVehicle.model?.name,
+                    });
                 } else {
                     const defaultCar = vehicleRes.data.data[0];
                     setVehicle(defaultCar);
@@ -153,13 +161,13 @@ const Activate = () => {
         }, [isLoading])
     );
 
-     const handleChangeVehicle = () => {
+    const handleChangeVehicle = () => {
         router.push({
             pathname: '/myvehicles',
-            params: { 
+            params: {
                 selectionMode: 'true',
-                returnPath: 'activate',
-                chargerId: chargerId 
+                returnPath: pathname,
+                chargerId: chargerId
             }
         });
     };

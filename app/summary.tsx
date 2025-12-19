@@ -50,9 +50,7 @@ const PaymentSummary = () => {
     useEffect(() => {
         const loadData = async () => {
             try {
-                // Fetch Session, Vouchers, Tier, and Plan in parallel
                 const [sessionRes, voucherRes, tierRes, planRes] = await Promise.all([
-                    // apiClient.get(`/sessions/52`),
                     apiClient.get(`/sessions/${sessionId}`),
                     apiClient.get('/my-active-vouchers'),
                     apiClient.get('/my-tier'),
@@ -73,7 +71,6 @@ const PaymentSummary = () => {
                     planName: planData?.plan_name || '',
                     pointRate: planData?.point_rate ? parseFloat(planData.point_rate) : 1.0
                 });
-
             } catch (error) {
                 console.error("Summary Load Error", error);
                 Alert.alert("Error", "Could not load session details.");
@@ -85,15 +82,11 @@ const PaymentSummary = () => {
         loadData();
     }, [sessionId]);
 
-    // --- 2. CALCULATIONS ---
     const grossCost = session ? parseFloat(session.cost || 0) : 0;
 
-    // A. Calculate Automatic Membership Discount
     const totalMemberRate = memberDiscounts.tierRate + memberDiscounts.planRate;
     const memberDiscountAmount = grossCost * (totalMemberRate / 100);
 
-
-    // B. Calculate Voucher Discount
     const calculateVoucherDiscount = () => {
         if (!selectedVoucher) return 0;
 
@@ -106,14 +99,13 @@ const PaymentSummary = () => {
                 amount = Math.min(amount, parseFloat(selectedVoucher.claimed_discount_cap));
             }
         } else {
-            amount = val; // Fixed amount
+            amount = val;
         }
         return amount;
     };
 
     const voucherDiscountAmount = calculateVoucherDiscount();
 
-    // C. Final Net Logic
     const totalDiscount = Math.min(memberDiscountAmount + voucherDiscountAmount, grossCost);
     const netPayable = grossCost - totalDiscount;
     const pointToEarn = Math.floor(netPayable * memberDiscounts.pointRate);
@@ -129,13 +121,12 @@ const PaymentSummary = () => {
                 voucher_claim_id: selectedVoucher?.id || null
             });
 
-            // Get the ACTUAL final numbers from backend response
-            const result = response.data.data; // { status: 'paid', net_amount: 12.50, ... }
+            const result = response.data.data;
 
             Alert.alert(
                 "Payment Successful",
                 `You have successfully paid RM ${parseFloat(result.net_amount).toFixed(2)}. `,
-                // [{ text: "OK", onPress: () => router.replace('/(tabs)') }]
+               
                 [{ text: "OK", onPress: () => setModalVisible(true) }]
             );
 

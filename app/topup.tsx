@@ -121,7 +121,6 @@ const TopUp = () => {
             Alert.alert("Select Card", "Please select or add a bank card to proceed.");
             return;
         }
-
         setProcessing(true);
         try {
             await apiClient.post('/wallet/top-up', {

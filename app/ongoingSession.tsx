@@ -61,8 +61,6 @@ const OngoingSession = () => {
                     planRate: planData?.extra_discount ? parseFloat(planData.extra_discount) : 0,
                     planName: planData?.plan_name || 'Plan'
                 });
-
-                // console.log(discountInfo.planName, discountInfo.tierName);
             } catch (error) {
                 console.log("Failed to load membership discounts", error);
             }

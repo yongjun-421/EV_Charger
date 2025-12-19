@@ -15,7 +15,6 @@ const Login = () => {
     const [loading, setLoading] = React.useState(false);
 
     const handleLogin = async () => {
-        // Basic validation
         if (!email || !password) {
             Alert.alert('Error', 'Please enter email and password.');
             return;
@@ -23,26 +22,14 @@ const Login = () => {
 
         setLoading(true);
         try {
-            // 3. Call the API
-            // Note: Added '/auth' prefix because your Laravel route is inside Route::prefix('auth')
             const response = await apiClient.post('/auth/login', {
                 email,
                 password
             });
             console.log("Login response:", response);
-            // 4. Extract data based on your Controller structure
-            // Controller returns: { message: "...", data: { token: "...", member: {...} } }
             const { token, member } = response.data.data;
-
-            // 5. Save the session using your Context
-            // This will store the Token and User ID (member.id) in SecureStore
             await login(member, token);
-
-
-
         } catch (error) {
-            console.error(error);
-            // // Handle Laravel 401/403 errors
             const message = error.response?.data?.message || 'Invalid email or password.';
             Alert.alert('Login Failed', message);
             console.log("Login error details:", message);

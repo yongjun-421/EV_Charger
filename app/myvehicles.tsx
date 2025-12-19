@@ -141,7 +141,7 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
 };
 
 const MyVehicle = () => {
-    const { selectionMode, returnPath, chargerId } = useLocalSearchParams(); 
+    const { selectionMode, returnPath, chargerId } = useLocalSearchParams();
     const isSelection = selectionMode === "true";
 
     const [vehicles, setVehicles] = useState([]);
@@ -174,10 +174,10 @@ const MyVehicle = () => {
         }, [])
     );
 
-   const handlePress = (vehicle) => {
+    const handlePress = (vehicle) => {
         if (isSelection) {
             setSelectedVehicleId(vehicle.id);
-            
+
             const vehicleToReturn = {
                 id: vehicle.id,
                 license_plate: vehicle.license_plate,
@@ -187,22 +187,21 @@ const MyVehicle = () => {
                     image_url: vehicle.model?.image_url
                 }
             };
-
             const targetPath = returnPath || "tripPlanner";
-            
+
             console.log("Returning to:", targetPath);
 
             router.navigate({
                 pathname: targetPath,
-                params: { 
+                params: {
                     selectedVehicle: JSON.stringify(vehicleToReturn),
                     chargerId: chargerId,
                 }
             });
         } else {
-            router.push({ 
-                pathname: "/editvehicle", 
-                params: { vehicle: JSON.stringify(vehicle) } 
+            router.push({
+                pathname: "/editvehicle",
+                params: { vehicle: JSON.stringify(vehicle) }
             });
         }
     };
