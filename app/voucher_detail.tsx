@@ -235,7 +235,7 @@ const VoucherDetail = () => {
                     onPress={handleClaim}
                     disabled={loading}
                     className={`rounded-xl p-4 flex-row justify-center items-center shadow-sm
-                        ${voucher.claim_type === 'By Points' ? 'bg-[#F57F17]' : 'bg-[#4CAF50]'}
+                        ${voucher.claim_type === 'By Points' ? 'bg-[#4CAF50]' : 'bg-[#4CAF50]'}
                     `}
                 >
                     {loading ? (
