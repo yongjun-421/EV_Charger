@@ -1,64 +1,73 @@
-import { useState, useEffect, useRef } from 'react';
-import { SafeAreaView, View, Text, FlatList, Dimensions, ActivityIndicator, StatusBar, ScrollView } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { SafeAreaView, View, Text, FlatList, Dimensions, ActivityIndicator, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import apiClient from '~/api/client';
 import { useRouter } from 'expo-router';
 
 // --- CONSTANTS ---
+const PADDING = 12;
 const { width: screenWidth } = Dimensions.get('window');
-const PADDING = 20;
-const CARD_WIDTH = screenWidth - (PADDING * 2);
+const cardWidth = screenWidth - PADDING * 3;
+const ITEM_FULL_WIDTH = cardWidth + PADDING;
 
 // --- COMPONENT: TIER CARD ---
 const TierCard = ({ tier, nextTier, userPoints }) => {
     // 1. Correct Logic for Current Tier check
-    const isCurrentTier = userPoints >= tier.start_point && 
-                          (tier.end_point === null || userPoints <= tier.end_point);
+    const isCurrentTier = userPoints >= tier.start_point &&
+        (tier.end_point === null || userPoints <= tier.end_point);
 
     let progressPercentage = 0;
+
+    // 2. Corrected Calculation Logic
     if (isCurrentTier) {
         if (tier.end_point === null) {
-            progressPercentage = 100; 
+            progressPercentage = 100;
         } else {
             const tierPointSpan = tier.end_point - tier.start_point;
             const userProgressInTier = userPoints - tier.start_point;
-            
+
+            // Prevent division by zero
             progressPercentage = tierPointSpan > 0 ? (userProgressInTier / tierPointSpan) * 100 : 0;
         }
     } else if (tier.end_point !== null && userPoints > tier.end_point) {
+        // User has passed this tier completely
         progressPercentage = 100;
     }
 
+    // 3. Text Logic
     const pointsToGoText = () => {
         if (!isCurrentTier && userPoints < tier.start_point) {
             return `Requires ${tier.start_point} bolts`;
         }
-        
+
+
         if (isCurrentTier && tier.end_point === null) {
             return "You've reached the top tier!";
         }
+        if (!isCurrentTier && userPoints > tier.end_point) return "Tier Completed";
 
         if (nextTier) {
             const pointsNeeded = nextTier.start_point - userPoints;
             return `${pointsNeeded} Bolts to ${nextTier.name}`;
         }
-        
+
         return "Tier Completed";
     };
 
+    // Use color from DB, fallback to gray
     const tierColor = tier.color || '#E0E0E0';
 
     return (
         <View
-            style={{ width: CARD_WIDTH }}
-            className="rounded-xl shadow-xl border border-gray-300 overflow-hidden mr-4"
+            style={{ width: cardWidth }}
+            className="rounded-xl shadow-xl border border-gray-300 overflow-hidden"
         >
             <LinearGradient
-                colors={['#ffffff', tierColor]}
+                colors={['#FFFFFF', tierColor]} // Fixed: Use DB color
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={{ flex: 1, padding: 20 }}
+                style={{ flex: 1, padding: 16, minHeight: 180 }}
             >
                 {isCurrentTier && (
                     <View className="absolute top-0 left-0 bg-[#4CAF50] px-3 py-1 rounded-br-xl z-10">
@@ -83,7 +92,7 @@ const TierCard = ({ tier, nextTier, userPoints }) => {
                         <View
                             className="absolute"
                             style={{
-                                left: `${Math.min(Math.max(0, progressPercentage - 6), 92)}%`,
+                                left: `${Math.min(Math.max(progressPercentage - 5, 0), 92)}%`,
                                 top: -14
                             }}
                         >
@@ -94,10 +103,10 @@ const TierCard = ({ tier, nextTier, userPoints }) => {
 
                 {/* Footer Points Range */}
                 <View className="mt-6 flex-row justify-between items-end">
-                    <Text className="text-gray-400 text-xs">
+                    <Text className="text-gray-500 text-xs">
                         {tier.start_point} pts
                     </Text>
-                    <Text className="text-gray-400 text-xs">
+                    <Text className="text-gray-500 text-xs">
                         {tier.end_point ? `${tier.end_point} pts` : '∞ pts'}
                     </Text>
                 </View>
@@ -106,6 +115,7 @@ const TierCard = ({ tier, nextTier, userPoints }) => {
     );
 };
 
+// --- MAIN SCREEN ---
 const MembershipTier = () => {
     const router = useRouter();
     const [loading, setLoading] = useState(true);
@@ -113,6 +123,7 @@ const MembershipTier = () => {
     const [userPoints, setUserPoints] = useState(0);
     const [activeIndex, setActiveIndex] = useState(0);
 
+    // Fetch Data
     useEffect(() => {
         const loadData = async () => {
             try {
@@ -120,16 +131,17 @@ const MembershipTier = () => {
                     apiClient.get('/membership-tiers'),
                     apiClient.get('/my-points')
                 ]);
-                
+
                 const tiersList = Array.isArray(tierRes.data.data) ? tierRes.data.data : [];
                 setTiers(tiersList);
-                setUserPoints(pointsRes.data.data.accumulated_points);
+                setUserPoints(pointsRes.data.data.accumulated_points); // Use Accumulated
 
+                // Set initial active index
                 const currentIdx = tiersList.findIndex(
                     t => pointsRes.data.data.accumulated_points >= t.start_point &&
                         (t.end_point === null || pointsRes.data.data.accumulated_points <= t.end_point)
                 );
-                
+
                 if (currentIdx !== -1) setActiveIndex(currentIdx);
 
             } catch (error) {
@@ -163,19 +175,27 @@ const MembershipTier = () => {
         <SafeAreaView className="flex-1 bg-gray-50">
             <StatusBar barStyle="dark-content" />
 
-            <View className="p-5 pb-2">
-                <Text className="text-gray-500">Swipe to see benefits for each level</Text>
+            {/* Header */}
+            <View className="px-5 py-4 flex-row items-center border-b border-gray-100 bg-white">
+                <TouchableOpacity onPress={() => router.back()} className="mr-4">
+                    <MaterialIcons name="arrow-back" size={24} color="#333" />
+                </TouchableOpacity>
+                <View>
+                    <Text className="text-xl font-bold text-gray-800">Membership Tiers</Text>
+                    <Text className="text-xs text-gray-500">Swipe cards to view benefits</Text>
+                </View>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Horizontal Card List */}
-                <View className="mt-4">
+                <View className="mt-6">
                     <FlatList
                         horizontal
                         data={tiers}
                         keyExtractor={(item) => item.id.toString()}
+                        contentContainerStyle={{ paddingHorizontal: PADDING }}
                         renderItem={({ item, index }) => (
-                            <View style={{ marginLeft: index === 0 ? PADDING : 0, marginRight: index === tiers.length - 1 ? PADDING : 0 }}>
+                            <View style={{ marginRight: PADDING }}>
                                 <TierCard
                                     tier={item}
                                     nextTier={tiers[index + 1]}
@@ -184,18 +204,18 @@ const MembershipTier = () => {
                             </View>
                         )}
                         showsHorizontalScrollIndicator={false}
-                        snapToInterval={CARD_WIDTH + 16} 
+                        snapToInterval={ITEM_FULL_WIDTH}
                         decelerationRate="fast"
-                        pagingEnabled={false} 
+                        pagingEnabled // Snapping
                         snapToAlignment="start"
                         onViewableItemsChanged={onViewRef.current}
                         viewabilityConfig={viewConfigRef.current}
                         initialScrollIndex={activeIndex}
-                        onScrollToIndexFailed={()=>{}}
+                        onScrollToIndexFailed={() => { }}
                     />
                 </View>
 
-                {/* Benefits Detail Section */}
+                {/* Benefits Detail Section (Updates based on swipe) */}
                 {currentTier && (
                     <View className="px-5 mt-8 pb-10">
                         <Text className="text-xl font-bold text-gray-800 mb-4">
@@ -226,7 +246,7 @@ const MembershipTier = () => {
                                 currentTier.benefits.map((benefit, index) => (
                                     <View key={index} className="flex-row items-center mb-5">
                                         <View className="w-10 h-10 rounded-full bg-blue-100 items-center justify-center mr-4">
-                                            <MaterialCommunityIcons name="star-outline" size={24} color="#1565C0" />
+                                            <MaterialIcons name="star-outline" size={24} color="#1565C0" />
                                         </View>
                                         <View className="flex-1">
                                             <Text className="text-base font-bold text-gray-800">Exclusive Benefit</Text>

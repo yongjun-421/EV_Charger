@@ -55,6 +55,8 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
         if (isCurrentTier && tier.end_point === null) {
             return "You've reached the top tier!";
         }
+        if (!isCurrentTier && userPoints > tier.end_point) return "Tier Completed";
+
 
         if (nextTier) {
             const pointsNeeded = nextTier.start_point - userPoints;
@@ -86,13 +88,13 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
                     {/* Progress Bar */}
                     <View className="mt-6 relative items-center">
                         <View className="w-full h-2 bg-white rounded-full">
-                            {/* <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${progressPercentage}%` }} /> */}
-                            <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${Math.min(progressPercentage, 100)}%` }} />
+                            <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${progressPercentage}%` }} />
+                            {/* <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${Math.min(progressPercentage, 100)}%` }} /> */}
                         </View>
                         {/* Only show the bolt icon on the current tier's progress bar */}
                         {isCurrentTier && (
-                            <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 6), 92)}%`, top: -14 }}>
-                                {/* <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 2), 95)}%`, top: -14 }}> */}
+                            // <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 6), 92)}%`, top: -14 }}>
+                            <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 2), 95)}%`, top: -14 }}>
                                 <MaterialIcons name="bolt" size={32} color="#facc15" />
                             </View>
                         )}
