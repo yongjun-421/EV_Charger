@@ -14,6 +14,8 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import apiClient from '~/api/client';
 import ReviewModal from '~/components/Modal/ReviewModal';
 
+const PLACEHOLDER_IMAGE = require('../assets/car_placeholder.png');
+
 const DetailRow = ({ label, value }) => (
     <View className="flex-row justify-between items-center mb-2">
         <Text className="text-gray-500 text-base">{label}</Text>
@@ -216,7 +218,7 @@ const OngoingSession = () => {
     }
 
     const vehicleName = `${session.vehicle?.model?.brand?.name || ''} ${session.vehicle?.model?.name || 'Unknown Car'}`;
-    const vehicleImage = session.vehicle?.model?.image_url || 'https://cdn-icons-png.flaticon.com/512/3202/3202926.png';
+    const vehicleImage = session.vehicle?.model?.image_url;
     const isFullyCharged = liveData.soc >= 100;
 
     return (
@@ -225,7 +227,7 @@ const OngoingSession = () => {
 
                 <View className="flex-row justify-around items-center mt-6">
                     <Image
-                        source={{ uri: vehicleImage }}
+                        source={vehicleImage ? { uri: vehicleImage } : PLACEHOLDER_IMAGE}
                         className="w-32 h-24"
                         resizeMode="contain"
                     />
@@ -313,7 +315,7 @@ const OngoingSession = () => {
                     <View className="h-px bg-gray-200 my-3" />
 
                     <View className="flex-row justify-between items-center">
-                        <Text className="text-gray-900 font-bold text-lg">Total Est.</Text>
+                        <Text className="text-gray-900 font-bold text-lg">Total Estimated Cost</Text>
                         <Text className="text-gray-900 font-extrabold text-2xl">RM {finalCost.toFixed(2)}</Text>
                     </View>
                 </View>

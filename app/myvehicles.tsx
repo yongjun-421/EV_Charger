@@ -1,5 +1,5 @@
 //Latest
-import React, { useCallback, useState, useRef } from 'react';
+import React, { useCallback, useState, useRef, use } from 'react';
 import {
     SafeAreaView, View, Text, TouchableOpacity, ScrollView,
     ActivityIndicator, Image, RefreshControl, Alert, Animated
@@ -141,7 +141,8 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
 };
 
 const MyVehicle = () => {
-    const { selectionMode, returnPath, chargerId } = useLocalSearchParams();
+    const params = useLocalSearchParams();
+    const { selectionMode, returnPath, chargerId, currentVehicleId } = params;
     const isSelection = selectionMode === "true";
 
     const [vehicles, setVehicles] = useState([]);
@@ -156,9 +157,19 @@ const MyVehicle = () => {
             vehicleList.sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
             setVehicles(vehicleList);
 
-            if (isSelection && !selectedVehicleId && vehicleList.length > 0) {
-                const def = vehicleList.find(v => v.is_default) || vehicleList[0];
-                setSelectedVehicleId(def.id);
+            if (isSelection && !selectedVehicleId) {
+                if (currentVehicleId) {
+                    const preSelected = vehicleList.find(v => v.id.toString() === currentVehicleId.toString());
+                    if (preSelected) {
+                        setSelectedVehicleId(preSelected.id);
+                        return;
+                    }
+                }
+
+                if (vehicleList.length > 0) {
+                    const def = vehicleList.find(v => v.is_default) || vehicleList[0];
+                    setSelectedVehicleId(def.id);
+                }
             }
         } catch (error) {
             console.error("Fetch vehicles error", error);
@@ -175,29 +186,41 @@ const MyVehicle = () => {
     );
 
     const handlePress = (vehicle) => {
+        console.log("Vehicle pressed:", vehicle);
+        console.log("Returning to",returnPath);
         if (isSelection) {
             setSelectedVehicleId(vehicle.id);
-
-            const vehicleToReturn = {
-                id: vehicle.id,
-                license_plate: vehicle.license_plate,
-                model: {
-                    name: vehicle.model?.name,
-                    battery_capacity: vehicle.model?.battery_capacity,
-                    image_url: vehicle.model?.image_url
-                }
-            };
-            const targetPath = returnPath || "tripPlanner";
-
-            console.log("Returning to:", targetPath);
-
-            router.navigate({
+            const targetPath = returnPath || "/tripPlanner";
+            router.dismissTo({
                 pathname: targetPath,
                 params: {
-                    selectedVehicle: JSON.stringify(vehicleToReturn),
-                    chargerId: chargerId,
+                    selectedVehicle: JSON.stringify(vehicle), 
+                    chargerId: chargerId 
                 }
             });
+            // setSelectedVehicleId(vehicle.id);
+
+            // const vehicleToReturn = {
+            //     id: vehicle.id,
+            //     license_plate: vehicle.license_plate,
+            //     model: {
+            //         name: vehicle.model?.name,
+            //         battery_capacity: vehicle.model?.battery_capacity,
+            //         image_url: vehicle.model?.image_url
+            //     },
+            // };
+            // const targetPath = returnPath || "tripPlanner";
+
+            // console.log("Returning to:", targetPath);
+            // console.log("Selecting vehicle:", vehicleToReturn.license_plate);
+
+            // router.navigate({
+            //     pathname: targetPath,
+            //     params: {
+            //         selectedVehicle: JSON.stringify(vehicleToReturn),
+            //         chargerId: chargerId,
+            //     }
+            // });
         } else {
             router.push({
                 pathname: "/editvehicle",

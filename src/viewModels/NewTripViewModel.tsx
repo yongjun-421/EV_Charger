@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Alert } from 'react-native';
-import { router, useLocalSearchParams, usePathname } from 'expo-router'; 
+import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import * as Location from 'expo-location';
 import tripRecommendation from '~/api/tripRecommendation';
 import apiClient from '~/api/client';
@@ -17,7 +17,7 @@ export const useNewTripViewModel = () => {
   const [sliderValue, setSliderValue] = useState(50);
   const [targetSOC, setTargetSOC] = useState(100);
   const [vehicleOptions, setVehicleOptions] = useState([]);
-  
+
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
@@ -28,12 +28,12 @@ export const useNewTripViewModel = () => {
     if (params.selectedVehicle) {
       try {
         const parsed = JSON.parse(params.selectedVehicle);
-        const rawVehicle = parsed.vehicle || parsed; 
+        const rawVehicle = parsed.vehicle || parsed;
 
         setVehicle({
           id: rawVehicle.id,
           license_plate: rawVehicle.license_plate,
-          battery: rawVehicle.model?.battery_capacity, 
+          battery: rawVehicle.model?.battery_capacity,
           model: rawVehicle.model?.name,
         });
       } catch (e) {
@@ -44,7 +44,7 @@ export const useNewTripViewModel = () => {
 
   useEffect(() => {
     const fetchVehicleOptions = async () => {
-      if (params.selectedVehicle) return; 
+      if (params.selectedVehicle) return;
 
       setIsLoading(true);
       try {
@@ -53,7 +53,7 @@ export const useNewTripViewModel = () => {
 
         const defaultVehicle = response.data.data.find(v => v.is_default);
         const rawVehicle = defaultVehicle || response.data.data[0];
-        
+
         if (rawVehicle) {
           setVehicle({
             id: rawVehicle.id,
@@ -85,19 +85,20 @@ export const useNewTripViewModel = () => {
   const handleRemoveWaypoint = (id) => {
     setWaypoints(waypoints.filter((item) => item.id !== id));
   };
- 
+
   const handleVehicleChange = () => {
     router.push({
       pathname: "myvehicles",
-      params: { 
+      params: {
         selectionMode: "true",
-        returnPath: pathname
+        returnPath: pathname,
+        currentVehicleId: vehicle?.id || '',
       }
     });
   };
 
   const getCoordinates = async (address) => {
-     try {
+    try {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert('Permission denied', 'Allow location access to find charging stations.');
@@ -136,10 +137,10 @@ export const useNewTripViewModel = () => {
     }
 
     if (!vehicle || !vehicle.id) {
-        setErrorText("Please select a vehicle.");
-        setModalHeader("Input Error");
-        setModalVisible(true);
-        return;
+      setErrorText("Please select a vehicle.");
+      setModalHeader("Input Error");
+      setModalVisible(true);
+      return;
     }
 
     setLoading(true);
@@ -155,7 +156,7 @@ export const useNewTripViewModel = () => {
       }
 
       // --- FIX START: Sanitize data before sending ---
-      
+
       // 1. Ensure battery is a number (handle string/undefined) and round it if API needs Int
       const rawBattery = parseFloat(vehicle.battery);
       const batteryCapacity = !isNaN(rawBattery) ? Math.round(rawBattery) : 60;
@@ -166,13 +167,13 @@ export const useNewTripViewModel = () => {
         start_lng: parseFloat(startCoords.longitude.toFixed(6)),
         end_lat: parseFloat(endCoords.latitude.toFixed(6)),
         end_lng: parseFloat(endCoords.longitude.toFixed(6)),
-        
+
         current_soc: Math.round(sliderValue),
         target_soc: Math.round(targetSOC),
         battery_capacity_kwh: batteryCapacity,
         preferred_speed: "any"
       };
-      
+
       console.log("Sending Payload:", JSON.stringify(payload, null, 2));
       // --- FIX END ---
 
@@ -192,16 +193,16 @@ export const useNewTripViewModel = () => {
     } catch (error) {
       // --- DEBUGGING FIX: Log the actual server error ---
       if (error.response) {
-          console.error("SERVER ERROR DATA:", JSON.stringify(error.response.data, null, 2));
-          console.error("SERVER STATUS:", error.response.status);
+        console.error("SERVER ERROR DATA:", JSON.stringify(error.response.data, null, 2));
+        console.error("SERVER STATUS:", error.response.status);
       } else {
-          console.error("API Error:", error);
+        console.error("API Error:", error);
       }
-      
-      const errorMessage = error.response?.data?.detail 
-        ? "Invalid trip data. Check locations or vehicle." 
+
+      const errorMessage = error.response?.data?.detail
+        ? "Invalid trip data. Check locations or vehicle."
         : (error.message || "Could not connect to server.");
-        
+
       setErrorText(errorMessage);
       setModalHeader("Trip Planning Failed");
       setModalVisible(true);

@@ -45,10 +45,10 @@ const ActivationSuccessModal = ({ visible, onClose }) => (
 
 const Activate = () => {
     const params = useLocalSearchParams();
-    const { chargerId } = params;
+    const { chargerId, selectedVehicle } = params;
+
     const pathname = usePathname();
     const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
-
 
     const [isLoading, setIsLoading] = useState(true);
     const [isActivating, setIsActivating] = useState(false);
@@ -65,27 +65,50 @@ const Activate = () => {
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
     const [selectedCard, setSelectedCard] = useState(null);
 
-    useEffect(() => {
-        if (params.selectedVehicle) {
-            try {
-                const parsed = JSON.parse(params.selectedVehicle);
-                const rawVehicle = parsed.vehicle || parsed;
+    // useEffect(() => {
+    //     if (route.params.selectedVehicle) {
 
-                setVehicle({
-                    id: rawVehicle.id,
-                    license_plate: rawVehicle.license_plate,
-                    battery: rawVehicle.model?.battery_capacity,
-                    model: rawVehicle.model?.name,
-                });
+
+    //         try {
+    //             setVehicle(route.params.selectedVehicle);
+    //             // const selected = JSON.parse(params.selectedVehicle);
+    //             // console.log("Updated Vehicle via Params:", selected);
+
+    //             // setVehicle({
+    //             //     id: selected.id,
+    //             //     license_plate: selected.license_plate,
+    //             //     modelName: selected.modelName, // e.g. "Hyundai IONIQ 6"
+    //             // });
+    //             // const parsed = JSON.parse(params.selectedVehicle);
+    //             // const rawVehicle = parsed.vehicle || parsed;
+
+    //             // setVehicle({
+    //             //    rawVehicle
+    //             // });
+    //         } catch (e) {
+    //             console.error("Error getting selected vehicle:", e);
+    //         }
+    //     }
+    // }, [route.params?.selectedVehicle]);
+
+    useEffect(() => {
+        if (selectedVehicle) {
+            try {
+                const parsed = JSON.parse(selectedVehicle);
+                setVehicle(parsed);
+                console.log("Vehicle updated from selection:", parsed);
             } catch (e) {
                 console.error("Error parsing selected vehicle:", e);
             }
         }
-    }, [params.selectedVehicle]);
+    }, [selectedVehicle]);
 
     useEffect(() => {
         const loadInitialData = async () => {
-            if (params.selectedVehicle) return;
+            if (selectedVehicle) {
+                setIsLoading(false);
+                return;
+            }
             if (!chargerId) {
                 Alert.alert("Error", "Invalid Charger ID. Please scan again.");
                 router.back();
@@ -106,23 +129,26 @@ const Activate = () => {
                     router.back();
                     return;
                 }
-                setVehicle(vehicleRes.data.data);
 
-                const defaultVehicle = response.data.data.find(v => v.is_default);
-                const rawVehicle = defaultVehicle || response.data.data[0];
-
-                if (rawVehicle) {
-                    setVehicle({
-                        id: rawVehicle.id,
-                        license_plate: rawVehicle.license_plate,
-                        battery: rawVehicle.model?.battery_capacity,
-                        model: rawVehicle.model?.name,
-                    });
-                } else {
-                    const defaultCar = vehicleRes.data.data[0];
-                    setVehicle(defaultCar);
+                const allVehicles = vehicleRes.data.data || [];
+                const defaultVehicle = allVehicles.find(v => v.is_default) || allVehicles[0];
+                if (defaultVehicle) {
+                    setVehicle(defaultVehicle);
+                    console.log("Default Vehicle Loaded:", defaultVehicle);
                 }
+                // if (!params.selectedVehicle) {
+                //     const allVehicles = vehicleRes.data.data || [];
+                //     const defaultVehicle = allVehicles.find(v => v.is_default) || allVehicles[0];
 
+                //     if (defaultVehicle) {
+                //         setVehicle({
+                //             id: defaultVehicle.id,
+                //             license_plate: defaultVehicle.license_plate,
+                //             battery: defaultVehicle.model?.battery_capacity,
+                //             model: defaultVehicle.model?.name,
+                //         });
+                //     }
+                // }
                 //Wallet & Card Setup
                 setWallet(walletRes.data.data);
                 setSavedCards(savedCardsRes.data.data);
@@ -162,14 +188,24 @@ const Activate = () => {
     );
 
     const handleChangeVehicle = () => {
+        console.log(pathname);
         router.push({
             pathname: '/myvehicles',
             params: {
                 selectionMode: 'true',
                 returnPath: pathname,
-                chargerId: chargerId
+                chargerId: chargerId,
+                currentVehicleId: vehicle?.id
             }
         });
+        // router.push({
+        //     pathname: '/myvehicles',
+        //     params: {
+        //         selectionMode: 'true',
+        //         returnPath: pathname,
+        //         chargerId: chargerId
+        //     }
+        // });
     };
 
     const handleStripeDeposit = async () => {
@@ -347,12 +383,17 @@ const Activate = () => {
                         <>
                             <View className="flex-row justify-between">
                                 <View>
-                                    <Text className="text-xl font-bold text-gray-900">{vehicle.model?.name}</Text>
+                                    <Text className="text-xl font-bold text-gray-900">
+                                        {vehicle.model?.brand.name} {vehicle.model?.name || "Unknown Model"}
+                                    </Text>
+
                                     <Text className="text-gray-500 mt-1">{vehicle.license_plate}</Text>
+
                                     <Text className="text-gray-400 text-xs mt-1">
                                         {vehicle.model?.battery_capacity} kWh • {vehicle.model?.connector_type}
                                     </Text>
                                 </View>
+
                                 <View className="items-end justify-center">
                                     <Text className="text-xs text-gray-400 mb-1">Battery State</Text>
                                     <Text className="text-4xl font-bold text-[#81C784]">{initialSoc}%</Text>
@@ -370,7 +411,9 @@ const Activate = () => {
                                 maximumTrackTintColor="#E5E7EB"
                                 thumbTintColor="#81C784"
                             />
-                            <Text className="text-center text-xs text-gray-400 mt-1">Drag to set current vehicle battery level</Text>
+                            <Text className="text-center text-xs text-gray-400 mt-1">
+                                Drag to set current vehicle battery level
+                            </Text>
                         </>
                     ) : (
                         <TouchableOpacity onPress={() => router.push('/addvehicle')} className="py-4 items-center">
@@ -378,7 +421,6 @@ const Activate = () => {
                             <Text className="text-[#4CAF50] font-bold mt-2">+ Add Vehicle</Text>
                         </TouchableOpacity>
                     )}
-
                 </View>
 
                 {/* Payment Methods */}
