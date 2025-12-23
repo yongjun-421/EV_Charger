@@ -1,4 +1,3 @@
-//Latest
 import React, { useCallback, useState, useRef, use } from 'react';
 import {
     SafeAreaView, View, Text, TouchableOpacity, ScrollView,
@@ -7,7 +6,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
 import apiClient from '~/api/client';
 
 const PLACEHOLDER_IMAGE = require('../assets/car_placeholder.png');
@@ -25,12 +24,10 @@ const getVehicleDisplayData = (vehicle) => {
         fullName: `${brandName} ${modelName}`.trim(),
         plate: vehicle.license_plate || vehicle.registration_number || 'No Plate',
         specs: `${capacity ? parseFloat(capacity).toFixed(0) + ' kWh' : ''} ${connector ? `(${connector})` : ''}`.trim(),
-        // 2. Return the remote URL or null (don't return the flaticon string here anymore)
         imageUrl: vehicle.model?.image_url || null
     };
 };
 
-// --- The Swipeable Card Component ---
 const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefault, onDelete }) => {
     const data = getVehicleDisplayData(vehicle);
     const swipeableRef = useRef(null);
@@ -39,7 +36,6 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
         swipeableRef.current?.close();
     };
 
-    // ... (renderRightActions and renderLeftActions remain the same) ...
     const renderRightActions = (progress, dragX) => {
         return (
             <View className="flex-row items-center mb-4 ml-2">
@@ -131,6 +127,7 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
             renderRightActions={renderRightActions}
             renderLeftActions={renderLeftActions}
             friction={2}
+            leftThreshold={40}
             rightThreshold={40}
         >
             <TouchableOpacity className='' onPress={onPress} activeOpacity={0.9}>
@@ -186,41 +183,18 @@ const MyVehicle = () => {
     );
 
     const handlePress = (vehicle) => {
-        console.log("Vehicle pressed:", vehicle);
-        console.log("Returning to",returnPath);
+
         if (isSelection) {
             setSelectedVehicleId(vehicle.id);
             const targetPath = returnPath || "/tripPlanner";
             router.dismissTo({
                 pathname: targetPath,
                 params: {
-                    selectedVehicle: JSON.stringify(vehicle), 
-                    chargerId: chargerId 
+                    selectedVehicle: JSON.stringify(vehicle),
+                    chargerId: chargerId
                 }
             });
-            // setSelectedVehicleId(vehicle.id);
 
-            // const vehicleToReturn = {
-            //     id: vehicle.id,
-            //     license_plate: vehicle.license_plate,
-            //     model: {
-            //         name: vehicle.model?.name,
-            //         battery_capacity: vehicle.model?.battery_capacity,
-            //         image_url: vehicle.model?.image_url
-            //     },
-            // };
-            // const targetPath = returnPath || "tripPlanner";
-
-            // console.log("Returning to:", targetPath);
-            // console.log("Selecting vehicle:", vehicleToReturn.license_plate);
-
-            // router.navigate({
-            //     pathname: targetPath,
-            //     params: {
-            //         selectedVehicle: JSON.stringify(vehicleToReturn),
-            //         chargerId: chargerId,
-            //     }
-            // });
         } else {
             router.push({
                 pathname: "/editvehicle",
@@ -230,12 +204,13 @@ const MyVehicle = () => {
     };
 
     const handleSetDefault = async (id) => {
+        console.log("Setting default vehicle:", id);
         try {
             await apiClient.post(`/vehicles/${id}/set-default`);
             Alert.alert("Success", "Default vehicle updated.");
             fetchVehicles();
         } catch (error) {
-            Alert.alert("Error", "Failed to update default vehicle.");
+            Alert.alert("Error", "Failed to update default vehicle.", error.message);
         }
     };
 

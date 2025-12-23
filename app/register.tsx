@@ -31,20 +31,16 @@ const Register = () => {
 
         setLoading(true);
         try {
-            // 2. Prepare Payload
-            // Note: 'password_confirmation' key is REQUIRED by Laravel's 'confirmed' validation rule
             const payload = {
                 name: name,
                 email: email,
                 password: password,
                 password_confirmation: confirmPassword,
-                referral_code: referralCode || null // Send null if empty
+                referral_code: referralCode || null 
             };
 
-            // 3. Call API
             await apiClient.post('/auth/register', payload);
 
-            // 4. Success Handling
             Alert.alert(
                 "Registration Successful",
                 "Your account has been created. Please log in.",
@@ -54,17 +50,13 @@ const Register = () => {
         } catch (error) {
             console.error(error);
 
-            // 5. Error Handling
             const responseData = error.response?.data;
 
             if (error.response?.status === 422 && responseData?.errors) {
-                // Handle Validation Errors (e.g., Email taken, Invalid Referral Code)
-                // Extract the first error message available
                 const firstErrorKey = Object.keys(responseData.errors)[0];
                 const errorMessage = responseData.errors[firstErrorKey][0];
                 Alert.alert("Registration Failed", errorMessage);
             } else {
-                // General Server Error
                 const msg = responseData?.message || "Something went wrong. Please try again.";
                 Alert.alert("Error", msg);
             }

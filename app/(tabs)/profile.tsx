@@ -85,13 +85,11 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
                         <Text className="text-gray-500 mt-1">{pointsToGoText()}</Text>
                     </View>
 
-                    {/* Progress Bar */}
                     <View className="mt-6 relative items-center">
                         <View className="w-full h-2 bg-white rounded-full">
                             <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${progressPercentage}%` }} />
                             {/* <View className="h-2 bg-[#4CAF50] rounded-full" style={{ width: `${Math.min(progressPercentage, 100)}%` }} /> */}
                         </View>
-                        {/* Only show the bolt icon on the current tier's progress bar */}
                         {isCurrentTier && (
                             // <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 6), 92)}%`, top: -14 }}>
                             <View className="absolute" style={{ left: `${Math.min(Math.max(0, progressPercentage - 2), 95)}%`, top: -14 }}>
@@ -100,17 +98,12 @@ const TierCard = ({ tier, nextTier, userPoints, cardWidth }) => {
                         )}
                     </View>
 
-                    {/* Benefits Pills */}
                     <View className="flex-row mt-6 flex-wrap">
-                        {/* Discount Rate from Tier */}
                         {parseFloat(tier.discount_rate) > 0 && (
                             <View className="bg-[#4CAF50] rounded-full px-3 py-1 mr-2 mb-2">
                                 <Text className="text-white text-xs font-semibold">{parseInt(tier.discount_rate)}% Discount</Text>
                             </View>
                         )}
-
-                        {/* Extra Benefits from Relationship */}
-
                     </View>
                     <TouchableOpacity className="absolute bottom-4 right-4" onPress={() => router.push('/tier')}>
                         <Text className="text-gray-700 font-light">
@@ -332,7 +325,6 @@ const Profile = () => {
                     {profileMenus.map((item) => (
                         <TouchableOpacity key={item.id} onPress={() => handleNavigation(item.path)} className="flex-row items-center justify-between bg-white rounded-xl p-4 mb-3 shadow-sm">
                             <View className="flex-row items-center">
-                                {/* --- FIX 4: Use the dynamic item.icon from the data --- */}
                                 <MaterialIcons name={item.icon} size={24} color="#4B5563" style={{ width: 28 }} />
                                 <Text className="text-lg text-gray-800 ml-4 font-medium">{item.name}</Text>
                             </View>

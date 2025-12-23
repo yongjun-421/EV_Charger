@@ -6,7 +6,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 
 
 const processPlanMetrics = (plan, baseMonthlyPrice) => {
-    // Convert duration to months for calculation
     let months = 1;
     if (plan.duration_unit === 'year') months = 12;
     else if (plan.duration_unit === 'month') months = plan.duration_value;
@@ -14,7 +13,6 @@ const processPlanMetrics = (plan, baseMonthlyPrice) => {
 
     const monthlyPrice = plan.price / months;
 
-    // Calculate savings percentage vs base plan (assuming first plan is base)
     let savePercentage = null;
     if (baseMonthlyPrice && monthlyPrice < baseMonthlyPrice) {
         savePercentage = Math.round(((baseMonthlyPrice - monthlyPrice) / baseMonthlyPrice) * 100);
@@ -23,7 +21,7 @@ const processPlanMetrics = (plan, baseMonthlyPrice) => {
     return {
         monthlyPrice: monthlyPrice.toFixed(2),
         savePercentage: savePercentage,
-        displayDuration: plan.name // Or use `${plan.duration_value} ${plan.duration_unit}`
+        displayDuration: plan.name 
     };
 };
 
@@ -76,7 +74,6 @@ const MembershipPlan = () => {
                 const data = response.data.data;
                 setPlans(data);
 
-                // Select the first plan by default
                 if (data.length > 0) {
                     setSelectedPlanId(data[0].id);
                 }
@@ -95,19 +92,16 @@ const MembershipPlan = () => {
     const handleProceed = async () => {
         if (!selectedPlanId) return;
 
-        // Find the selected plan object for alert details
         const plan = plans.find(p => p.id === selectedPlanId);
 
         router.push({
             pathname: '/plan_checkout',
-            params: { plan: JSON.stringify(plan) } // Pass plan details
+            params: { plan: JSON.stringify(plan) } 
         });
     };
 
-    // 1. Determine Base Price for comparisons (Assuming the first plan is the monthly/base plan)
     const baseMonthlyPrice = plans.length > 0 ? plans[0].price : 0;
 
-    // 2. Get currently selected plan details for the Benefits section
     const selectedPlan = plans.find(p => p.id === selectedPlanId);
 
     if (loading) {
@@ -140,7 +134,6 @@ const MembershipPlan = () => {
                             {selectedPlan.name} Benefits
                         </Text>
 
-                        {/* Benefit 1: Point Rate (from DB column) */}
                         <View className="flex-row items-center mb-3">
                             <MaterialIcons name="bolt" size={24} color="#FF9800" />
                             <Text className="text-base text-gray-700 ml-3">
@@ -148,7 +141,6 @@ const MembershipPlan = () => {
                             </Text>
                         </View>
 
-                        {/* Benefit 2: Extra Discount (from DB column) */}
                         <View className="flex-row items-center mb-3">
                             <MaterialIcons name="tag" size={24} color="#F44336" />
                             <Text className="text-base text-gray-700 ml-3">
@@ -156,7 +148,6 @@ const MembershipPlan = () => {
                             </Text>
                         </View>
 
-                        {/* Benefit 3: Custom Benefits from 'plan_benefits' table */}
                         {selectedPlan.benefits && selectedPlan.benefits.map((item, index) => (
                             <View key={index} className="flex-row items-center mb-3">
                                 <MaterialIcons name="check-circle-outline" size={24} color="#4CAF50" />
@@ -167,7 +158,6 @@ const MembershipPlan = () => {
                 )}
             </ScrollView>
 
-            {/* Sticky Bottom Button */}
             <View className="absolute bottom-0 w-full p-4 bg-white border-t border-gray-100 shadow-lg">
                 <TouchableOpacity
                     className={`rounded-xl p-4 shadow-lg items-center ${submitting ? 'bg-green-400' : 'bg-green-600'}`}

@@ -1,40 +1,36 @@
 import React, { useState } from 'react';
-import { 
-    View, 
-    Text, 
-    SafeAreaView, 
-    TouchableOpacity, 
-    Alert, 
+import {
+    View,
+    Text,
+    SafeAreaView,
+    TouchableOpacity,
+    Alert,
     ActivityIndicator,
-    ScrollView 
+    ScrollView
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient'; // Ensure you have installed expo-linear-gradient
+import { LinearGradient } from 'expo-linear-gradient';
 import apiClient from '~/api/client';
 
 const CardDetail = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    
-    // Parse the card object passed from the previous screen
+
     const [card, setCard] = useState(params.card ? JSON.parse(params.card) : null);
-    
+
     const [loadingDefault, setLoadingDefault] = useState(false);
     const [loadingDelete, setLoadingDelete] = useState(false);
 
     if (!card) return null;
 
-    // --- ACTIONS ---
-
     const handleSetDefault = async () => {
         setLoadingDefault(true);
         try {
             await apiClient.post(`/payment/default-card/${card.id}/`);
-            
-            // Update local state to reflect change
+
             setCard({ ...card, is_default: true });
-            
+
             Alert.alert("Success", "This is now your default payment card.");
         } catch (error) {
             console.error(error);
@@ -71,73 +67,46 @@ const CardDetail = () => {
         );
     };
 
-    // --- UI HELPERS ---
-
-    const getCardGradient = (brand) => {
-        const b = brand?.toLowerCase();
-        if (b === 'visa') return ['#1A2980', '#26D0CE']; // Blue
-        if (b === 'mastercard') return ['#eb3349', '#f45c43']; // Red/Orange
-        return ['#434343', '#000000']; // Default Black/Grey
-    };
-
-    const getBrandIcon = (brand) => {
-        const b = brand?.toLowerCase();
-        if (b === 'visa') return 'credit-card'; // MCIs specific icons might differ, sticking to generic or text
-        if (b === 'mastercard') return 'credit-card';
-        return 'credit-card';
-    };
-
     return (
         <SafeAreaView className="flex-1 bg-gray-50">
             <ScrollView contentContainerStyle={{ padding: 20 }}>
-                
-                {/* Visual Card Representation */}
-                <LinearGradient
-                    colors={getCardGradient(card.card_type)}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    className="w-full h-56 rounded-2xl p-6 justify-between shadow-xl mb-8"
-                    style={{ elevation: 10 }}
+
+                <View
+                    className="w-full h-56 rounded-2xl p-6 justify-between mb-8  bg-gray-300"
                 >
                     <View className="flex-row justify-between items-start">
-                        <MaterialCommunityIcons name="chip" size={40} color="#FFD700" style={{ opacity: 0.8 }} />
-                        <Text className="text-white font-bold text-lg uppercase italic tracking-wider">
+                        <Text className=" font-bold text-lg uppercase italic tracking-wider">
                             {card.card_type}
                         </Text>
                     </View>
 
                     <View>
-                        <Text className="text-white text-2xl font-bold tracking-[4px] shadow-sm">
+                        <Text className=" text-2xl font-bold tracking-[4px]">
                             •••• •••• •••• {card.card_no}
                         </Text>
                     </View>
 
                     <View className="flex-row justify-between items-end">
+
                         <View>
-                            <Text className="text-gray-300 text-[10px] uppercase">Card Holder</Text>
-                            <Text className="text-white font-medium text-sm tracking-wide">VALUED MEMBER</Text>
-                        </View>
-                        <View>
-                            <Text className="text-gray-300 text-[10px] uppercase">Expires</Text>
-                            <Text className="text-white font-medium text-sm">
+                            <Text className=" text-[10px] uppercase">Expires</Text>
+                            <Text className=" font-medium text-sm">
                                 {card.exp_month.toString().padStart(2, '0')}/{card.exp_year.toString().slice(-2)}
                             </Text>
                         </View>
                     </View>
-                </LinearGradient>
-
-                {/* Info Status */}
-                <View className="bg-white p-4 rounded-xl border border-gray-100 mb-6 flex-row items-center">
-                    <MaterialCommunityIcons 
-                        name={card.is_default ? "check-circle" : "information-outline"} 
-                        size={24} 
-                        color={card.is_default ? "#4CAF50" : "gray"} 
-                    />
-                    <Text className="ml-3 text-gray-600 font-medium">
-                        {card.is_default ? "This is your default payment method." : "This is a secondary payment method."}
-                    </Text>
                 </View>
+                {card.is_default && (
+                    <View className="bg-white p-4 rounded-xl border border-gray-100 mb-6 flex-row items-center">
+                        <MaterialCommunityIcons
+                            name={card.is_default ? "check-circle" : "information-outline"}
+                            size={24}
+                            color={card.is_default ? "#4CAF50" : "gray"}
+                        />
 
+                        <Text className="ml-3 text-gray-600 font-medium">This is your default card.</Text>
+
+                    </View>)}
                 {/* Actions */}
                 <View className="gap-4">
                     {/* Set Default Button */}
@@ -151,7 +120,6 @@ const CardDetail = () => {
                                 <ActivityIndicator color="#4CAF50" />
                             ) : (
                                 <>
-                                    <MaterialCommunityIcons name="star-outline" size={20} color="#4CAF50" />
                                     <Text className="text-[#4CAF50] font-bold text-base ml-2">Set as Default</Text>
                                 </>
                             )}

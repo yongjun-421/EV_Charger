@@ -104,7 +104,6 @@ const VoucherCenter = () => {
 
 
     const handleNavigateToDetail = (voucher) => {
-        // Pass the voucher object stringified, or just the ID to fetch details
         router.push({
             pathname: 'voucher_detail',
             params: { voucher: JSON.stringify(voucher) }
@@ -112,7 +111,6 @@ const VoucherCenter = () => {
     };
 
     const handleClaimVoucher = (voucher) => {
-        // Validation: Check Points
         if (voucher.claim_type === 'By Points' && userPoints < voucher.points_required) {
             Alert.alert("Insufficient Points", `You need ${voucher.points_required} points to redeem this.`);
             return;
@@ -133,8 +131,9 @@ const VoucherCenter = () => {
                         Alert.alert("Success", "Voucher added to your wallet!");
                         fetchData(); // Refresh points and list
                     } catch (error) {
-                        const msg = error.response?.data?.message || "Failed to claim.";
+                        const msg = error.response?.data?.error || "Failed to claim.";
                         Alert.alert("Error", msg);
+                        console.error("Error claiming voucher", error.response.data);
                     }
                 }
             }

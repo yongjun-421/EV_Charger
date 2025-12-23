@@ -64,33 +64,6 @@ const Activate = () => {
     const [initialSoc, setInitialSoc] = useState(20);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
     const [selectedCard, setSelectedCard] = useState(null);
-
-    // useEffect(() => {
-    //     if (route.params.selectedVehicle) {
-
-
-    //         try {
-    //             setVehicle(route.params.selectedVehicle);
-    //             // const selected = JSON.parse(params.selectedVehicle);
-    //             // console.log("Updated Vehicle via Params:", selected);
-
-    //             // setVehicle({
-    //             //     id: selected.id,
-    //             //     license_plate: selected.license_plate,
-    //             //     modelName: selected.modelName, // e.g. "Hyundai IONIQ 6"
-    //             // });
-    //             // const parsed = JSON.parse(params.selectedVehicle);
-    //             // const rawVehicle = parsed.vehicle || parsed;
-
-    //             // setVehicle({
-    //             //    rawVehicle
-    //             // });
-    //         } catch (e) {
-    //             console.error("Error getting selected vehicle:", e);
-    //         }
-    //     }
-    // }, [route.params?.selectedVehicle]);
-
     useEffect(() => {
         if (selectedVehicle) {
             try {
@@ -122,13 +95,22 @@ const Activate = () => {
                     apiClient.get('/wallet'),
                     apiClient.get('/payment/cards'),
                 ]);
+
+                console.log("Charger Data:", chargerRes.data);
+                if (!chargerRes.data) {
+                    Alert.alert("Error", "Charger not found. Please scan again.");
+                    router.back();
+                    return;
+                }
                 const allowedStatuses = ['available', 'reserved'];
-                setCharger(chargerRes.data);
-                if (!allowedStatuses.includes(chargerRes.data.status.toLowerCase())) {
+                const currentStatus = chargerRes.data.status ? chargerRes.data.status.toLowerCase() : null;
+
+                if (!currentStatus || !allowedStatuses.includes(currentStatus)) {
                     Alert.alert("Charger Unavailable", "This charger is currently not available. Please choose another charger.");
                     router.back();
                     return;
                 }
+                setCharger(chargerRes.data);
 
                 const allVehicles = vehicleRes.data.data || [];
                 const defaultVehicle = allVehicles.find(v => v.is_default) || allVehicles[0];
@@ -136,19 +118,7 @@ const Activate = () => {
                     setVehicle(defaultVehicle);
                     console.log("Default Vehicle Loaded:", defaultVehicle);
                 }
-                // if (!params.selectedVehicle) {
-                //     const allVehicles = vehicleRes.data.data || [];
-                //     const defaultVehicle = allVehicles.find(v => v.is_default) || allVehicles[0];
 
-                //     if (defaultVehicle) {
-                //         setVehicle({
-                //             id: defaultVehicle.id,
-                //             license_plate: defaultVehicle.license_plate,
-                //             battery: defaultVehicle.model?.battery_capacity,
-                //             model: defaultVehicle.model?.name,
-                //         });
-                //     }
-                // }
                 //Wallet & Card Setup
                 setWallet(walletRes.data.data);
                 setSavedCards(savedCardsRes.data.data);
@@ -198,14 +168,6 @@ const Activate = () => {
                 currentVehicleId: vehicle?.id
             }
         });
-        // router.push({
-        //     pathname: '/myvehicles',
-        //     params: {
-        //         selectionMode: 'true',
-        //         returnPath: pathname,
-        //         chargerId: chargerId
-        //     }
-        // });
     };
 
     const handleStripeDeposit = async () => {
@@ -238,11 +200,11 @@ const Activate = () => {
     const handleAddCard = async () => {
         setAddingCard(true);
         try {
-            // A. Get Setup Intent
+            // Get Setup Intent
             const response = await apiClient.get('/payment/setup-intent');
             const clientSecret = response.data.client_secret;
 
-            // B. Initialize Sheet
+            // Initialize Sheet
             const { error: initError } = await initPaymentSheet({
                 setupIntentClientSecret: clientSecret,
                 merchantDisplayName: 'EV Charger App',
@@ -251,7 +213,7 @@ const Activate = () => {
 
             if (initError) throw new Error(initError.message);
 
-            // C. Present Sheet
+            // Present Sheet
             const { error: sheetError } = await presentPaymentSheet();
 
             if (sheetError) {
@@ -336,8 +298,8 @@ const Activate = () => {
             }, 2000);
 
         } catch (error) {
-            console.error("Activation Error:", error.response);
-            const msg = error.response?.data?.message || "Failed to communicate with charger.";
+            console.error("Activation Error:", JSON.stringify(error.response));
+            const msg = "Failed to communicate with charger.";
             Alert.alert("Activation Failed", msg);
         } finally {
             setIsActivating(false);

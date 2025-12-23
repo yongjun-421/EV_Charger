@@ -62,20 +62,17 @@ const TopUp = () => {
     const handleAddCard = async () => {
         setAddingCard(true);
         try {
-            // A. Get Setup Intent
             const response = await apiClient.get('/payment/setup-intent');
             const clientSecret = response.data.client_secret;
 
-            // B. Initialize Sheet
             const { error: initError } = await initPaymentSheet({
                 setupIntentClientSecret: clientSecret,
                 merchantDisplayName: 'EV Charger App',
-                defaultBillingDetails: { name: 'Member' } // Can preload user name here
+                defaultBillingDetails: { name: 'Member' } 
             });
 
             if (initError) throw new Error(initError.message);
 
-            // C. Present Sheet
             const { error: sheetError } = await presentPaymentSheet();
 
             if (sheetError) {
@@ -83,7 +80,6 @@ const TopUp = () => {
                     Alert.alert("Error", sheetError.message);
                 }
             } else {
-                // D. Success - Retrieve Details
                 const { setupIntent, error: retrieveError } = await retrieveSetupIntent(clientSecret);
 
                 if (retrieveError) {
@@ -91,13 +87,12 @@ const TopUp = () => {
                     return;
                 }
 
-                // E. Save to Backend
                 await apiClient.post('/payment/save-card', {
                     payment_method_id: setupIntent.paymentMethodId
                 });
 
                 Alert.alert("Success", "Card added successfully!");
-                await fetchCards(); // Refresh the list immediately
+                await fetchCards(); 
             }
         } catch (error) {
             console.error("Add Card Error:", error);
@@ -153,7 +148,6 @@ const TopUp = () => {
 
                 <ScrollView contentContainerStyle={{ padding: 20 }}>
 
-                    {/* Amount Input */}
                     <View className="bg-white rounded-xl p-6 mb-4 shadow-sm border border-gray-200">
                         <Text className="text-xl text-gray-400 font-bold">Enter Amount</Text>
                         <View className="flex-row items-center border-b border-gray-200 mt-2 pb-2">
@@ -170,7 +164,6 @@ const TopUp = () => {
                         <Text className="text-xs text-gray-400 mt-2">Minimum Top Up RM 10.00</Text>
                     </View>
 
-                    {/* Presets */}
                     <View className="flex-row justify-between mb-8">
                         {PRESET_AMOUNTS.map((val) => (
                             <TouchableOpacity
@@ -183,7 +176,6 @@ const TopUp = () => {
                         ))}
                     </View>
 
-                    {/* Card Selection Header */}
                     <View className="flex-row justify-between items-center mb-3">
                         <Text className="text-gray-600 font-bold">Pay With</Text>
                     </View>
@@ -203,7 +195,6 @@ const TopUp = () => {
                                             className={`p-4 pl-6 flex-row justify-between items-center border-b border-gray-100 active:bg-gray-50 
                                                 ${isSelected ? 'bg-green-50' : 'bg-white'}`}
                                         >
-                                            {/* LEFT: Icon + Brand */}
                                             <View className="flex-row items-center">
                                                 <MaterialIcons
                                                     name="payment"
@@ -220,7 +211,6 @@ const TopUp = () => {
                                                 </View>
                                             </View>
 
-                                            {/* RIGHT: Number + Checkmark */}
                                             <View className="flex-row items-center">
                                                 <Text className={`mr-3 text-base ${isSelected ? 'text-gray-800 font-bold' : 'text-gray-500 '}`}>
                                                     •••• {card.card_no}
@@ -240,7 +230,6 @@ const TopUp = () => {
                                 </View>
                             )}
 
-                            {/* Add New Card Button */}
                             <TouchableOpacity
                                 onPress={handleAddCard}
                                 className="p-4 pl-6 flex-row items-center active:bg-gray-50"
@@ -255,7 +244,6 @@ const TopUp = () => {
 
                 </ScrollView>
 
-                {/* Bottom Button */}
                 <View className="p-4 bg-white border-t border-gray-100 shadow-lg">
                     <TouchableOpacity
                         onPress={handleTopUp}

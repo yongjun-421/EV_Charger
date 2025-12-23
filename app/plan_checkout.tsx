@@ -18,10 +18,8 @@ const MembershipCheckout = () => {
     const params = useLocalSearchParams();
     const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
 
-    // 1. Parse Plan Data safely
     const plan = params.plan ? JSON.parse(params.plan) : null;
 
-    // --- STATE ---
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
     const [addingCard, setAddingCard] = useState(false);
@@ -32,7 +30,6 @@ const MembershipCheckout = () => {
     const [selectedMethod, setSelectedMethod] = useState('wallet'); // 'wallet' | 'card'
     const [selectedCard, setSelectedCard] = useState(null);
 
-    // --- DATA LOADING ---
     const loadData = async () => {
         try {
             const [walletRes, cardRes] = await Promise.all([
@@ -44,7 +41,6 @@ const MembershipCheckout = () => {
             const cards = cardRes.data.data;
             setSavedCards(cards);
 
-            // Auto-select default card if exists and none currently selected
             if (cards.length > 0 && !selectedCard) {
                 const def = cards.find(c => c.is_default) || cards[0];
                 setSelectedCard(def);
@@ -57,14 +53,12 @@ const MembershipCheckout = () => {
         }
     };
 
-    // Refresh data when screen focuses (e.g. returning from Top Up)
     useFocusEffect(
         useCallback(() => {
             loadData();
         }, [])
     );
 
-    // --- ADD CARD LOGIC ---
     const handleAddCard = async () => {
         setAddingCard(true);
         try {
@@ -91,7 +85,7 @@ const MembershipCheckout = () => {
                 });
 
                 Alert.alert("Success", "Card added successfully");
-                loadData(); // Refresh list
+                loadData();
             }
         } catch (e) {
             console.error(e);
@@ -101,10 +95,7 @@ const MembershipCheckout = () => {
         }
     };
 
-    // --- PAY & SUBSCRIBE LOGIC ---
     const handleSubscribe = async () => {
-        // Validation
-
         console.log("Sending Payload:", {
             membership_plan_id: plan.id,
             payment_method: selectedMethod,
@@ -154,7 +145,6 @@ const MembershipCheckout = () => {
         <SafeAreaView className="flex-1 bg-gray-50">
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
 
-                {/* --- SUMMARY CARD --- */}
                 <View className="bg-white p-5 rounded-2xl shadow-sm mb-6 border border-gray-100">
                     <Text className="text-gray-500 mb-1 font-medium">Subscription Plan</Text>
                     <Text className="text-xl font-bold text-gray-800 mb-4">{plan.name}</Text>
@@ -167,7 +157,6 @@ const MembershipCheckout = () => {
 
                 <Text className="text-lg font-bold text-gray-800 mb-3">Select Payment Method</Text>
 
-                {/* --- METHOD 1: WALLET --- */}
                 <TouchableOpacity
                     onPress={() => setSelectedMethod('wallet')}
                     activeOpacity={0.9}
@@ -192,7 +181,6 @@ const MembershipCheckout = () => {
                             )}
                         </View>
 
-                        {/* Insufficient Warning */}
                         {selectedMethod === 'wallet' && insufficientBalance && (
                             <View className="px-4 pb-4">
                                 <Text className="text-[#F44236] text-xs mb-3">
@@ -209,7 +197,6 @@ const MembershipCheckout = () => {
                     </View>
                 </TouchableOpacity>
 
-                {/* --- METHOD 2: CARD --- */}
                 <TouchableOpacity
                     onPress={() => setSelectedMethod('card')}
                     activeOpacity={0.9}
@@ -228,7 +215,6 @@ const MembershipCheckout = () => {
                             </View>
                         </View>
 
-                        {/* Expandable Card List */}
                         <View className="bg-white">
                             {savedCards.length > 0 ? (
                                 savedCards.map((card) => {
@@ -278,7 +264,6 @@ const MembershipCheckout = () => {
                                 </View>
                             )}
 
-                            {/* Add Card Button */}
                             <TouchableOpacity
                                 onPress={handleAddCard}
                                 disabled={addingCard}
@@ -300,8 +285,6 @@ const MembershipCheckout = () => {
                 </TouchableOpacity>
 
             </ScrollView>
-
-            {/* --- BOTTOM BUTTON --- */}
             <View className="p-4 bg-white border-t border-gray-100 shadow-lg">
                 <TouchableOpacity
                     onPress={handleSubscribe}

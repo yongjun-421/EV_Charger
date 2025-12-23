@@ -74,7 +74,7 @@ const Referral = () => {
                 <FlatList
                     data={referrals}
                     keyExtractor={(item) => item.id.toString()}
-                    scrollEnabled={false} // Since we are inside a ScrollView
+                    scrollEnabled={false} 
                     renderItem={renderFriend}
                     ListEmptyComponent={
                         <Text className="text-gray-400 italic text-center mt-4">

@@ -19,16 +19,12 @@ const PaymentSummary = () => {
     const router = useRouter();
     const { sessionId } = useLocalSearchParams();
 
-
-    // --- STATE ---
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
 
-    // Data
     const [session, setSession] = useState(null);
     const [vouchers, setVouchers] = useState([]);
 
-    // Discounts
     const [memberDiscounts, setMemberDiscounts] = useState({
         tierRate: 0,
         planRate: 0,
@@ -37,7 +33,6 @@ const PaymentSummary = () => {
         pointRate: 1.0
     });
 
-    // Selection
     const [selectedVoucher, setSelectedVoucher] = useState(null);
     const [showVoucherModal, setShowVoucherModal] = useState(false);
     const [modalVisibile, setModalVisible] = useState(false);
@@ -46,7 +41,6 @@ const PaymentSummary = () => {
         setModalVisible(false);
         router.replace('/(tabs)');
     };
-    // --- 1. FETCH DATA ---
     useEffect(() => {
         const loadData = async () => {
             try {
@@ -60,7 +54,6 @@ const PaymentSummary = () => {
                 setSession(sessionRes.data);
                 setVouchers(voucherRes.data.data);
 
-                // Extract Membership Data
                 const tierData = tierRes.data.data;
                 const planData = planRes.data.data;
 
@@ -111,11 +104,9 @@ const PaymentSummary = () => {
     const pointToEarn = Math.floor(netPayable * memberDiscounts.pointRate);
 
 
-    // --- 3. SUBMIT PAYMENT ---
     const handleConfirmPayment = async () => {
         setProcessing(true);
         try {
-            // Call Backend to Capture/Finalize
             const response = await apiClient.post('/charging-sessions/finalize', {
                 session_id: sessionId,
                 voucher_claim_id: selectedVoucher?.id || null
@@ -139,8 +130,6 @@ const PaymentSummary = () => {
             setProcessing(false);
         }
     };
-
-    // --- RENDERERS ---
 
     const renderVoucherModal = () => (
         <Modal visible={showVoucherModal} animationType="slide" transparent={true}>
@@ -220,7 +209,6 @@ const PaymentSummary = () => {
         );
     }
 
-    // Calculations for UI Display
     const startTime = new Date(session.start_time);
     const endTime = new Date(session.end_time);
     const durationMins = Math.floor((endTime - startTime) / 60000);
@@ -228,8 +216,6 @@ const PaymentSummary = () => {
     return (
         <SafeAreaView className="flex-1 bg-gray-50">
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
-
-                {/* Header Icon */}
                 <View className="items-center mb-6 mt-4">
                     <View className="w-16 h-16 bg-green-100 rounded-full items-center justify-center mb-3 border-4 border-white shadow-sm">
                         <MaterialIcons name="check" size={32} color="#4CAF50" />
@@ -238,7 +224,6 @@ const PaymentSummary = () => {
                     <Text className="text-gray-500">Session ID: #{session.id}</Text>
                 </View>
 
-                {/* Session Details Card */}
                 <View className="bg-white rounded-2xl p-5 shadow-sm mb-4 border border-gray-100">
                     <Text className="text-gray-800 font-bold mb-4 text-base">Usage Details</Text>
 
@@ -276,10 +261,8 @@ const PaymentSummary = () => {
                     <Text className=" font-bold text-[#FF6F00]">+{pointToEarn}</Text>
                 </View>
 
-                {/* --- DISCOUNTS SECTION --- */}
                 <Text className="text-gray-500 mb-2 ml-1 text-xs uppercase font-bold mt-2">Discounts & Vouchers</Text>
 
-                {/* 1. Membership Discount Row */}
                 {totalMemberRate > 0 && (
                     <View className="bg-blue-50 rounded-xl p-4 mb-3 border border-blue-100 flex-row justify-between items-center">
                         <View className="flex-row items-center">
@@ -296,7 +279,6 @@ const PaymentSummary = () => {
                     </View>
                 )}
 
-                {/* 2. Voucher Selector Row */}
                 <TouchableOpacity
                     onPress={() => setShowVoucherModal(true)}
                     className={`bg-white rounded-xl p-4 shadow-sm flex-row justify-between items-center mb-6 border
@@ -324,8 +306,6 @@ const PaymentSummary = () => {
                         <MaterialIcons name="chevron-right" size={24} color="gray" />
                     )}
                 </TouchableOpacity>
-
-                {/* --- FINAL TOTAL --- */}
                 <View className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-6">
                     <View className="flex-row justify-between mb-2">
                         <Text className="text-gray-500">Gross Amount</Text>
@@ -346,7 +326,6 @@ const PaymentSummary = () => {
                         <Text className="text-3xl font-extrabold text-[#4CAF50]">RM {netPayable.toFixed(2)}</Text>
                     </View>
                 </View>
-                {/* Method Note */}
                 <View className="flex-row items-center justify-center mb-6">
                     <MaterialIcons
                         name={session.payment_method === 'card' ? 'credit-card' : 'account-balance-wallet'}
@@ -362,7 +341,6 @@ const PaymentSummary = () => {
 
             </ScrollView>
 
-            {/* Bottom Button */}
             <View className="absolute bottom-0 w-full p-4 bg-white border-t border-gray-100 shadow-lg">
                 <TouchableOpacity
                     onPress={handleConfirmPayment}

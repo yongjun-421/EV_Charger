@@ -4,7 +4,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
 import { useRouter } from 'expo-router';
 
-// --- MAIN CONTAINER ---
 const AddVehicle = () => {
     const router = useRouter();
     const [selectedModel, setSelectedModel] = useState(null);
@@ -110,7 +109,6 @@ const BrandAccordion = ({ brand, isExpanded, onToggle, onSelectModel }) => {
     );
 };
 
-// --- COMPONENT: LIST SCREEN ---
 const VehicleListScreen = ({ onModelSelect }) => {
     const [brands, setBrands] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -183,7 +181,6 @@ const Checkbox = ({ label, isChecked, onToggle }) => (
 );
 
 
-// --- COMPONENT: FORM SCREEN ---
 const VehicleFormScreen = ({ selectedModel, onBackPress, router }) => {
     const [license_plate, setLicensePlate] = useState('');
     const [isDefault, setIsDefault] = useState(false);

@@ -17,7 +17,6 @@ const VoucherDetail = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
 
-    // Parse the voucher object passed from the list page
     const voucher = params.voucher ? JSON.parse(params.voucher) : null;
 
     const [loading, setLoading] = useState(false);
@@ -29,8 +28,6 @@ const VoucherDetail = () => {
             </SafeAreaView>
         );
     }
-
-    // --- HELPER FUNCTIONS ---
 
     const formatDate = (dateString) => {
         if (!dateString) return 'No Expiry';
@@ -85,7 +82,6 @@ const VoucherDetail = () => {
     };
 
     const renderEligibility = () => {
-        // 1. Open to All
          if (!voucher.eligibilities || voucher.eligibilities.length === 0) {
             return (
                 <View className="flex-row items-center mt-2">
@@ -95,13 +91,11 @@ const VoucherDetail = () => {
             );
         }
 
-        // 2. Pre-process rules to remove duplicates (Especially for "Exclusive to you")
         const uniqueRules = [];
         let hasMemberSpecificRule = false;
 
         voucher.eligibilities.forEach((rule) => {
             if (rule.member_id) {
-                // Only add this line once, even if multiple member IDs exist
                 if (!hasMemberSpecificRule) {
                     uniqueRules.push("Exclusive to you");
                     hasMemberSpecificRule = true;
@@ -110,7 +104,6 @@ const VoucherDetail = () => {
                 const text = rule.tier?.name
                     ? `${rule.tier.name} Tier Member`
                     : "Specific Tier Members";
-                // Avoid duplicates if data is messy
                 if (!uniqueRules.includes(text)) uniqueRules.push(text);
             } else if (rule.membership_plan_id) {
                 const text = rule.plan?.name
@@ -120,7 +113,6 @@ const VoucherDetail = () => {
             }
         });
 
-        // 3. Render the consolidated list
         return (
             <View className="mt-2">
                 {uniqueRules.map((text, index) => (
@@ -144,26 +136,21 @@ const VoucherDetail = () => {
     };
 
     const renderTerms = () => {
-        // 1. Create a list to hold all terms
         const allTerms = [];
 
-        // 2. Add the dynamic validity term if it exists
         if (voucher.valid_days_after_claim) {
             allTerms.push(`Valid for ${voucher.valid_days_after_claim} days after claiming.`);
         }
 
-        // 3. Add the manual terms from the database (split by new lines)
         if (voucher.terms) {
             const manualTerms = voucher.terms.split('\n').filter(t => t.trim() !== '');
             allTerms.push(...manualTerms);
         }
 
-        // 4. If list is empty, show default message
         if (allTerms.length === 0) {
             return <Text className="text-gray-500 italic">No specific terms.</Text>;
         }
 
-        // 5. Render the combined list
         return allTerms.map((term, index) => (
             <View key={index} className="flex-row items-start mb-1">
                 <Text className="text-gray-400 mr-2">•</Text>
@@ -176,7 +163,6 @@ const VoucherDetail = () => {
         <SafeAreaView className="flex-1 bg-white">
 
             <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
-                {/* Visual Header */}
                 <View className="bg-[#E8F5E9] p-8 items-center justify-center border-b border-green-50">
                     <View className="bg-white p-4 rounded-full shadow-sm mb-4">
                         <MaterialCommunityIcons name="ticket-percent-outline" size={40} color="#4CAF50" />
@@ -185,10 +171,7 @@ const VoucherDetail = () => {
                     <Text className="text-green-700 font-medium mt-1 uppercase tracking-wide">Discount</Text>
                 </View>
 
-                {/* Main Content */}
                 <View className="p-5">
-
-                    {/* Title & Date */}
                     <Text className="text-2xl font-bold text-gray-800 mb-2">{voucher.name}</Text>
                     <View className="mb-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
                         <Text className="text-gray-500 text-sm">
@@ -202,13 +185,11 @@ const VoucherDetail = () => {
 
                     <View className="h-px bg-gray-100 mb-6" />
 
-                    {/* Eligibility */}
                     <View className="mb-6">
                         <Text className="text-base font-bold text-gray-800 mb-2">Who can claim?</Text>
                         {renderEligibility()}
                     </View>
 
-                    {/* Description */}
                     <View className="mb-6">
                         <Text className="text-base font-bold text-gray-800 mb-2">Description</Text>
                         <Text className="text-gray-600 leading-6">
@@ -217,10 +198,6 @@ const VoucherDetail = () => {
 
 
                     </View>
-
-
-
-                    {/* Terms */}
                     <View className="mb-6">
                         <Text className="text-base font-bold text-gray-800 mb-2">Terms & Conditions</Text>
                         {renderTerms()}
@@ -229,7 +206,6 @@ const VoucherDetail = () => {
                 </View>
             </ScrollView>
 
-            {/* Bottom Floating Button */}
             <View className="absolute bottom-0 w-full p-4 bg-white border-t border-gray-100 shadow-lg">
                 <TouchableOpacity
                     onPress={handleClaim}

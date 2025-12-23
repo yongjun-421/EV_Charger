@@ -18,14 +18,9 @@ const SessionHistory = () => {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
-    // 1. Fetch History Data
     const fetchHistory = async () => {
         try {
-            // Using the route you requested
             const response = await apiClient.get('/sessions'); 
-            
-            // Depending on how your controller paginates:
-            // response.data.data (if paginated) OR response.data (if get())
             const data = response.data.data || response.data;
             setSessions(data);
         } catch (error) {
@@ -80,10 +75,8 @@ const SessionHistory = () => {
     );
 };
 
-// --- CARD COMPONENT ---
 const HistoryCard = ({ session }) => {
     
-    // 1. Format Duration
     const startTime = new Date(session.start_time);
     const endTime = new Date(session.end_time);
     const diffMs = endTime - startTime;
@@ -91,25 +84,21 @@ const HistoryCard = ({ session }) => {
     const minutes = Math.floor(diffMs / 60000);
     const seconds = Math.floor((diffMs % 60000) / 1000);
     
-    // Handle cases where duration might be 0 or negative
     const durationText = minutes >= 0 
         ? `${minutes} minutes ${seconds} secs`
         : '0 minutes 0 secs';
 
-    // 2. Format Vehicle & Specs
     const vehicle = session.vehicle;
     const model = vehicle?.model;
     const vehicleName = `${model?.brand?.name || ''} ${model?.name || 'Unknown'}`;
     const specs = `${model?.battery_capacity || 0} kWh (${model?.connector_type || 'Type 2'})`;
 
-    // 3. Format Cost (Use net_cost if available, else cost)
     const finalCost = session.net_cost ? session.net_cost : session.cost;
 
     return (
         <View className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
             <View className="flex-row justify-between">
                 
-                {/* Left Side: Vehicle Info */}
                 <View className="flex-1 mr-2">
                     <Text className="text-lg font-bold text-gray-900 leading-6">
                         {vehicleName}
@@ -125,7 +114,6 @@ const HistoryCard = ({ session }) => {
                     </Text>
                 </View>
 
-                {/* Right Side: Cost & Status */}
                 <View className="items-end">
                     <Text className="text-gray-400 text-[10px] mb-1">Completed</Text>
                     <View className="flex-row items-baseline">
@@ -137,7 +125,6 @@ const HistoryCard = ({ session }) => {
                 </View>
             </View>
 
-            {/* Bottom Section: Duration & Battery */}
             <View className="mt-4 pt-4 items-center">
                 <Text className="text-gray-400 text-[10px] uppercase tracking-wider mb-1">
                     Charge Duration
