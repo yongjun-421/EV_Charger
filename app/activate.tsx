@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Text, Alert, Pressable, SafeAreaView, ActivityIndicator, TouchableOpacity, View, Modal, ScrollView } from 'react-native';
-import Slider from '@react-native-community/slider';
+import ChargingBatteryFields from '~/components/ChargingBatteryFields';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect, usePathname } from 'expo-router';
 import apiClient from '~/api/client';
 import { useStripe } from '@stripe/stripe-react-native';
+import { useChargingProximity } from '~/viewModels/useChargingProximity';
+import { chargingPoint } from '~/models/ChargingProximity';
+import { batteryPercent, chargingRangeError } from '~/models/ChargingStart';
 
 
 const DEPOSIT_AMOUNT = 50.00; // Minimum deposit 
@@ -57,11 +60,17 @@ const Activate = () => {
 
 
     const [charger, setCharger] = useState(null);
+    const proximity = useChargingProximity(chargingPoint(charger?.station));
     const [vehicle, setVehicle] = useState(null);
     const [wallet, setWallet] = useState(null);
     const [savedCards, setSavedCards] = useState([]);
 
-    const [initialSoc, setInitialSoc] = useState(20);
+    const [currentText, setCurrentText] = useState(() => String(batteryPercent(params.initialSoc) ?? ''));
+    const [targetText, setTargetText] = useState(() => String(batteryPercent(params.targetSoc) ?? ''));
+    const initialSoc = batteryPercent(currentText);
+    const targetSoc = batteryPercent(targetText);
+    const batteryError = chargingRangeError(initialSoc, targetSoc);
+    const planned = batteryPercent(params.initialSoc) != null && !!params.vehicleId && batteryPercent(params.targetSoc) != null;
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wallet');
     const [selectedCard, setSelectedCard] = useState(null);
     useEffect(() => {
@@ -113,7 +122,11 @@ const Activate = () => {
                 setCharger(chargerRes.data);
 
                 const allVehicles = vehicleRes.data.data || [];
-                const defaultVehicle = allVehicles.find(v => v.is_default) || allVehicles[0];
+                if (planned && !allVehicles.some(v => String(v.id) === params.vehicleId)) {
+                    Alert.alert('Vehicle unavailable', 'Return to Trip Planner and select your vehicle again.');
+                    router.back(); return;
+                }
+                const defaultVehicle = allVehicles.find(v => String(v.id) === params.vehicleId) || allVehicles.find(v => v.is_default) || allVehicles[0];
                 if (defaultVehicle) {
                     setVehicle(defaultVehicle);
                     console.log("Default Vehicle Loaded:", defaultVehicle);
@@ -250,18 +263,22 @@ const Activate = () => {
     };
 
     const handleActivation = async () => {
+        if (isActivating || proximity.blockReason) return;
         if (!vehicle) {
             Alert.alert("No Vehicle", "Please add a vehicle first.");
             return;
         }
 
-        if (initialSoc >= 100) {
-            Alert.alert("Battery Full", "Your battery is already set to 100%.");
+        if (batteryError || initialSoc == null || targetSoc == null) {
+            Alert.alert("Battery levels", batteryError || 'Enter valid current and target battery levels.');
             return;
         }
 
         setIsActivating(true);
         let paymentReferenceId = null;
+
+        try { await proximity.checkNow(); }
+        catch (error) { Alert.alert('Check your location', error instanceof Error ? error.message : 'Check your current location and try again.'); setIsActivating(false); return; }
 
         if (selectedPaymentMethod === 'wallet') {
             if ((wallet?.balance || 0) < DEPOSIT_AMOUNT) {
@@ -280,26 +297,26 @@ const Activate = () => {
         }
 
         try {
+            const driverLocation = await proximity.checkNow();
             const startRes = await apiClient.post('/charging-sessions/start', {
                 charger_id: chargerId,
                 vehicle_id: vehicle.id,
                 initial_soc: initialSoc,
+                target_soc: targetSoc,
                 payment_method: selectedPaymentMethod,
-                payment_intent_id: paymentReferenceId
+                payment_intent_id: paymentReferenceId,
+                driver_location: driverLocation,
             });
 
             setModalVisible(true);
             setTimeout(() => {
                 setModalVisible(false);
-                router.replace({
-                    pathname: '/ongoingSession',
-                    params: { sessionId: startRes.data.data.id }
-                });
+                router.replace('/(tabs)');
             }, 2000);
 
         } catch (error) {
             console.error("Activation Error:", JSON.stringify(error.response));
-            const msg = "Failed to communicate with charger.";
+            const msg = error.response?.data?.message || error.message || "Failed to communicate with charger.";
             Alert.alert("Activation Failed", msg);
         } finally {
             setIsActivating(false);
@@ -320,7 +337,7 @@ const Activate = () => {
                 visible={isModalVisible}
                 onClose={() => setModalVisible(false)}
             />
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}>
                 <View className="bg-white rounded-xl shadow-sm p-5 my-4">
                     <Text className="text-lg font-semibold mb-4 text-gray-800">Charger Detail</Text>
 
@@ -334,10 +351,10 @@ const Activate = () => {
 
 
                 <View className="flex-row justify-between items-center mt-4 mb-2">
-                    <Text className="text-lg font-semibold text-gray-800">Select Vehicle</Text>
-                    <TouchableOpacity onPress={handleChangeVehicle}>
+                    <Text className="text-lg font-semibold text-gray-800">{planned ? 'Selected vehicle' : 'Select Vehicle'}</Text>
+                    {!planned && <TouchableOpacity onPress={handleChangeVehicle}>
                         <Text className="text-[#81C784] font-semibold">Change</Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity>}
                 </View>
 
                 <View className="bg-white rounded-xl shadow-sm p-5">
@@ -358,24 +375,14 @@ const Activate = () => {
 
                                 <View className="items-end justify-center">
                                     <Text className="text-xs text-gray-400 mb-1">Battery State</Text>
-                                    <Text className="text-4xl font-bold text-[#81C784]">{initialSoc}%</Text>
+                                    <Text className="text-4xl font-bold text-[#81C784]">{initialSoc == null ? '—' : `${initialSoc}%`}</Text>
                                 </View>
                             </View>
 
-                            <Slider
-                                value={initialSoc}
-                                onValueChange={setInitialSoc}
-                                style={{ width: '100%', height: 40, marginTop: 15 }}
-                                step={5}
-                                minimumValue={0}
-                                maximumValue={100}
-                                minimumTrackTintColor="#81C784"
-                                maximumTrackTintColor="#E5E7EB"
-                                thumbTintColor="#81C784"
-                            />
-                            <Text className="text-center text-xs text-gray-400 mt-1">
-                                Drag to set current vehicle battery level
-                            </Text>
+                            {!planned && <ChargingBatteryFields current={currentText} target={targetText}
+                                onCurrentChange={setCurrentText} onTargetChange={setTargetText} disabled={isActivating} />}
+                            {planned && <Text className="text-center text-[#25632B] font-semibold mt-2">Battery: {initialSoc}% → {targetSoc}% · Stops automatically</Text>}
+                            {!!batteryError && <Text className="text-amber-800 mt-2">{batteryError}</Text>}
                         </>
                     ) : (
                         <TouchableOpacity onPress={() => router.push('/addvehicle')} className="py-4 items-center">
@@ -515,13 +522,16 @@ const Activate = () => {
                 </TouchableOpacity>
             </ScrollView>
 
-            <View className="absolute bottom-0 w-full bg-[#F5F5F5] p-4 pt-2">
+            <View className="w-full bg-[#F5F5F5] p-4 pt-2">
+                <Text accessibilityLiveRegion="polite" className={proximity.blockReason ? 'text-amber-800 mb-2' : 'text-green-800 mb-2'}>
+                    {proximity.blockReason || `You are ${Math.round(proximity.distance ?? 0)} m from this charger. Start is available within 100 m.`}
+                </Text>
                 <TouchableOpacity
                     onPress={handleActivation}
-                    disabled={isLoading || isActivating}
+                    disabled={isLoading || isActivating || !!proximity.blockReason || !!batteryError || !vehicle}
                     activeOpacity={0.8}
                     className={`rounded-xl p-4 shadow-lg flex-row justify-center items-center 
-                        ${isLoading || isActivating ? 'bg-[#81C784]' : 'bg-[#4CAF50]'}`}
+                        ${isLoading || isActivating || proximity.blockReason || batteryError || !vehicle ? 'bg-[#81C784]' : 'bg-[#4CAF50]'}`}
                 >
                     {isLoading || isActivating ? (
                         <ActivityIndicator size="small" color="white" />

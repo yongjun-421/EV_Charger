@@ -1,0 +1,15 @@
+{
+  "exclude": [
+    "../node_modules",
+    "./"
+  ],
+  "include": [
+    "../src/components/NavigationDriveControls.tsx",
+    "../src/components/BottomNavBar.tsx",
+    "../nativewind-env.d.ts"
+  ],
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
+}

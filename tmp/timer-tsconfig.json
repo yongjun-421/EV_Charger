@@ -1,0 +1,10 @@
+{
+  "extends": "./reservation-arrival-tsconfig.json",
+  "include": [
+    "../src/components/OngoingDemoSessionCard.tsx",
+    "../src/models/ChargingProgress.ts",
+    "../src/api/apiClock.ts",
+    "../src/api/client.tsx",
+    "../nativewind-env.d.ts"
+  ]
+}

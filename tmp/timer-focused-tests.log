@@ -1,0 +1,30 @@
+✔ charging time starts at zero despite phone clock differences and resumes elapsed time (18.6021ms)
+✔ charging timestamps preserve GPS age with the phone clock ahead or behind the backend (0.687ms)
+✔ clock alignment never makes an expired or inaccurate GPS reading valid (0.9679ms)
+✔ missing, invalid, slow and expired clock samples do not shift GPS timestamps (0.372ms)
+✔ the real API client aligns both charging start routes without changing other requests or hiding errors (36.4603ms)
+✔ progress shows remaining charge to the selected target and confirms reaching it (1.5501ms)
+✔ Home and details use the same server percentage without advancing energy on the clock (0.6461ms)
+✔ stop, completion and stale readings freeze the timer and stop the charging animation (0.3276ms)
+✔ pending and older sessions stay unknown and full battery has zero left (0.2333ms)
+✔ invalid percentages cannot enter either screen and legacy responses still parse (0.9075ms)
+✔ the shared card sends integer native accessibility ranges while keeping fractional battery text and ring values (82.7616ms)
+✔ the running estimate distinguishes zero from unavailable and rejects invalid money (0.573ms)
+✔ Home combines local and partner bookings in time order with distinct identities (2.5022ms)
+✔ Home hides cancelled, finished, past and invalid reservations without confusing UTC dates (0.5163ms)
+✔ local Home timer uses server time, preserves elapsed time and freezes a finished session (95.2979ms)
+✔ Home opens the bill once when the provider automatically completes the current charging session (45.8043ms)
+✔ an unavailable local charging endpoint cannot block saved bookmarks and reservations on Home (33.5753ms)
+✔ Home refreshes local charging progress and ignores a pending reading after an account change (33.3795ms)
+✔ a local automatic stop opens the completed session bill after it disappears from the active endpoint (45.01ms)
+✔ partial Home outages retain same-account data while refresh includes partner reservations (24.0694ms)
+✔ Home refreshes on return and never reuses private data when an account changes or a screen closes (18.1389ms)
+✔ reservation preview buttons use the correct source and keep incomplete loading distinct from empty (36.6251ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 916.1765

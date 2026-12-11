@@ -1,23 +1,22 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
-import * as Location from 'expo-location';
 import { useAuth } from '~/context/AuthContext';
 import { StationService } from '../services/StationService'; // Import from step 1
+import { useLocalBookmark } from './useLocalBookmark';
 
 export const useStationViewModel = () => {
   // 1. Inputs & Context
   const { user, token } = useAuth();
-  const { stationId } = useLocalSearchParams();
+  const params = useLocalSearchParams();
+  const stationId = String(Array.isArray(params.stationId) ? params.stationId[0] ?? '' : params.stationId ?? '');
   const isFocused = useIsFocused();
+  const bookmark = useLocalBookmark(stationId, user?.id == null ? null : Number(user.id), user && token ? token : null, isFocused);
 
   // 2. State
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stationData, setStationData] = useState(null);
-  const [bookmarked, setBookmarked] = useState(null);
-  const [reviews, setReviews] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
 
   // Modal State
@@ -26,7 +25,7 @@ export const useStationViewModel = () => {
   const [errorModalVisible, setErrorModalVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
-  const isCurrentlyBookmarked = bookmarked !== null;
+  const isCurrentlyBookmarked = bookmark.id !== null;
 
   const fetchData = useCallback(async () => {
     if (!stationId || !user || !token) return;
@@ -35,15 +34,9 @@ export const useStationViewModel = () => {
     setError(null);
 
     try {
-      const [stationRes, bookmarkRes, reviewsRes] = await Promise.all([
-        StationService.getStationDetails(stationId),
-        StationService.getBookmarkStatus(user.id, stationId),
-        StationService.getReviews(stationId)
-      ]);
+      const stationRes = await StationService.getStationDetails(stationId);
 
       setStationData(stationRes.data);
-      setBookmarked(bookmarkRes.data);
-      setReviews(reviewsRes.data);
     } catch (e) {
       console.error("Failed to fetch data:", e);
       setError("Failed to load station data.");
@@ -58,24 +51,12 @@ export const useStationViewModel = () => {
   }, [fetchData, isFocused]);
 
   const onRefresh = () => {
+    bookmark.refresh();
     setRefreshing(true);
     fetchData(); 
   };
 
-  const handleToggleBookmark = async () => {
-    try {
-      if (isCurrentlyBookmarked) {
-        await StationService.removeBookmark(bookmarked.id);
-        setBookmarked(null);
-      } else {
-        const response = await StationService.addBookmark(stationId);
-        setBookmarked(response.data);
-      }
-    } catch (e) {
-      console.error("Failed to toggle bookmark:", e);
-      Alert.alert("Error", "Failed to update bookmark.");
-    }
-  };
+  const handleToggleBookmark = bookmark.toggle;
 
   const submitReport = (data) => {
     setReportModalVisible(false);
@@ -96,17 +77,14 @@ export const useStationViewModel = () => {
       });
   };
 
-  const navigateToStation = async () => {
-    const services = await Location.hasServicesEnabledAsync();
-    if (!services) {
-      Alert.alert("Enable GPS", "Location services are turned off. Please turn on your GPS.");
-      return;
-    }
+  const navigateToStation = () => {
+    if (!stationData) return;
     router.push({
       pathname: "/map/map",
       params: {
         stationLatitude: stationData.latitude,
-        stationLongitude: stationData.longitude
+        stationLongitude: stationData.longitude,
+        chargerSource: 'local', chargerId: String(stationData.id),
       }
     });
   };
@@ -128,9 +106,11 @@ export const useStationViewModel = () => {
       isLoading,
       error,
       stationData,
-      reviews,
       refreshing,
       isCurrentlyBookmarked,
+      bookmarkLoading: bookmark.loading,
+      bookmarkSaving: bookmark.saving,
+      bookmarkError: bookmark.error,
       modals: {
         report: reportModalVisible,
         success: successModalVisible,
@@ -141,6 +121,7 @@ export const useStationViewModel = () => {
     actions: {
       onRefresh,
       handleToggleBookmark,
+      retryBookmark: bookmark.refresh,
       submitReport,
       navigateToStation,
       navigateToReservation,

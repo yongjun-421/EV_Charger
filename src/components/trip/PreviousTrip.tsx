@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, SafeAreaView, ScrollView, ActivityIndicator, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
 import { formatDrivingTime, formatDate } from '~/utils/timeFormatter';
-import { showNavigationOptions } from '~/services/navigationService';
 import PopUpModal from '../Modal/PopUpModal';
+import { useSavedTripNavigation } from '~/viewModels/useSavedTripNavigation';
+import { useAuth } from '~/context/AuthContext';
+import { useIsFocused } from '@react-navigation/native';
 
-const TripCard = ({ trip, onDeletePress }) => {
+const TripCard = ({ trip, onDeletePress, onStartPress, opening, busy }) => {
 
     const getIconColor = (type) => {
         if (type === 'start') return '#81C784';
@@ -18,20 +20,20 @@ const TripCard = ({ trip, onDeletePress }) => {
         <View className="border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-md">
             <View className='flex-row justify-between mb-4'>
                 <View>
-                    <Text className="text-xl font-bold">{trip.vehicle.license_plate}</Text>
-                    <Text className="text-sm text-gray-600">Cost: RM {trip.estimatedCost}</Text>
+                    <Text className="text-xl font-bold">{trip.vehicle?.license_plate || 'Vehicle unavailable'}</Text>
+                    <Text className="text-sm text-gray-600">{trip.estimatedCost === null ? 'Estimated cost unavailable' : `Est. cost: RM ${trip.estimatedCost}`}</Text>
                     <Text className="text-xs text-gray-500">{trip.date}</Text>
                 </View>
                 <View className='flex-col items-end'>
                     <Text className="text-lg text-[#777777]">Est. Driving Time</Text>
-                    <Text className="text-3xl font-bold text-[#4CAF50]">{formatDrivingTime(trip.drivingTime)}</Text>
+                    <Text className="text-lg font-bold text-[#4CAF50]">{trip.drivingTime == null ? 'Refresh on opening' : formatDrivingTime(trip.drivingTime)}</Text>
                 </View>
             </View>
             
             <View className='items-center'>
                 <View className='flex-row'>
                     <Text className="text-lg text-[#777777]">Est. Distance </Text>
-                    <Text className="text-lg font-bold text-[#4CAF50]">{trip.totalDistance} km</Text>
+                    <Text className="text-lg font-bold text-[#4CAF50]">{trip.totalDistance == null ? 'Refresh on opening' : `${trip.totalDistance} km`}</Text>
                 </View>
             </View>
 
@@ -77,18 +79,13 @@ const TripCard = ({ trip, onDeletePress }) => {
             {/* Action Buttons */}
             <View className="flex-row justify-between gap-3 mt-4">
                 <Pressable className="flex-1 bg-red-500 py-3 rounded-xl items-center"
+                    disabled={busy}
                     onPress={() => onDeletePress(trip.id)}>
                     <Text className="text-white font-semibold">Delete Trip</Text>
                 </Pressable>
                 <Pressable className="flex-1 bg-[#4CAF50] py-3 rounded-xl items-center"
-                    onPress={() =>
-                        showNavigationOptions(
-                            trip.coordinates[2],
-                            trip.coordinates[0],
-                            trip.coordinates[1]
-                        )
-                    }>
-                    <Text className="text-white font-semibold">Start Trip</Text>
+                    disabled={busy} onPress={() => onStartPress(trip.id)}>
+                    <Text className="text-white font-semibold">{opening ? 'Opening route…' : 'Start Trip'}</Text>
                 </Pressable>
             </View>
         </View>
@@ -96,8 +93,14 @@ const TripCard = ({ trip, onDeletePress }) => {
 };
 
 const PreviousTrip = () => {
+    const { token } = useAuth();
+    const focused = useIsFocused();
+    const navigation = useSavedTripNavigation(token, focused);
+    const requestVersion = useRef(0);
+    const [owner, setOwner] = useState(null);
     const [trips, setTrips] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
 
     const [modalVisible, setModalVisible] = useState(false);
     const [modalHeader, setModalHeader] = useState('');
@@ -108,20 +111,27 @@ const PreviousTrip = () => {
     const [modalAction, setModalAction] = useState(() => {}); 
 
     const fetchTrips = async () => {
+        if (!token || !focused) return;
+        const version = ++requestVersion.current;
+        setLoading(true);
+        setLoadError('');
         try {
             const response = await apiClient.get('/trips');
+            if (version !== requestVersion.current) return;
             const formattedData = response.data.data.map(transformTripData);
             setTrips(formattedData);
         } catch (error) {
-            console.error("Fetch error:", error);
+            if (version === requestVersion.current) setLoadError('Could not load previous trips. Please retry.');
         } finally {
-            setLoading(false);
+            if (version === requestVersion.current) setLoading(false);
         }
     };
 
     const handleDeletePress = async (tripId) => {
+        const version = requestVersion.current;
         try {
             const response = await apiClient.delete(`/trips/${tripId}`);
+            if (version !== requestVersion.current) return;
             
             if (response.status === 200 || response.status === 204) {
                 setTrips(prev => prev.filter(t => t.id !== tripId));
@@ -135,6 +145,7 @@ const PreviousTrip = () => {
                 setModalVisible(true);
             }
         } catch (e) {
+            if (version !== requestVersion.current) return;
             console.error("Delete Error", e);
             setModalHeader("Error");
             setModalText("Could not delete trip. Please try again later.");
@@ -151,11 +162,17 @@ const PreviousTrip = () => {
     };
 
     useEffect(() => {
-        fetchTrips();
-    }, []);
+        setTrips([]);
+        setOwner(token);
+        setLoadError('');
+        setModalVisible(false);
+        if (token && focused) void fetchTrips();
+        else setLoading(false);
+        return () => { requestVersion.current++; };
+    }, [token, focused]);
 
     const transformTripData = (apiTrip) => {
-        const waypoints = apiTrip.waypoints || [];
+        const waypoints = [...(apiTrip.waypoints || [])];
         waypoints.sort((a, b) => a.sequence_order - b.sequence_order);
 
         const count = waypoints.length;
@@ -166,8 +183,8 @@ const PreviousTrip = () => {
             let type = 'stop';
             let chargeLabel = '';
             coordinates.push({
-                latitude: wp.latitude,
-                longitude: wp.longitude
+                latitude: Number(wp.latitude),
+                longitude: Number(wp.longitude)
             })
 
             if (count > 1) {
@@ -179,7 +196,7 @@ const PreviousTrip = () => {
                 chargeLabel = `${apiTrip.start_battery_percent}%`;
             } else if (index === count - 1) {
                 type = 'end';
-                chargeLabel = `${apiTrip.end_battery_percent || '?'}%`;
+                chargeLabel = `${apiTrip.end_battery_percent ?? '?'}%`;
             } else {
                 type = 'charger';
                 chargeLabel = 'Charging';
@@ -205,7 +222,7 @@ const PreviousTrip = () => {
         };
     };
 
-    if (loading) {
+    if (loading || owner !== token) {
         return (
             <View className="flex-1 justify-center items-center">
                 <ActivityIndicator size="large" color="#4CAF50" />
@@ -220,14 +237,20 @@ const PreviousTrip = () => {
                 contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
             >
                 <View className="p-4">
+                    {!!navigation.error && <Text accessibilityLiveRegion="polite" className="text-amber-800 mb-3">{navigation.error}</Text>}
+                    {!!loadError && <View><Text className="text-amber-800">{loadError}</Text>
+                        <Pressable onPress={fetchTrips} className="py-3"><Text>Retry</Text></Pressable></View>}
                     {trips.length === 0 ? (
-                        <Text className="text-center text-gray-500 mt-10">No previous trips found.</Text>
+                        <Text className="text-center text-gray-500 mt-10">{loadError ? 'Previous trips are currently unavailable.' : 'No previous trips found.'}</Text>
                     ) : (
                         trips.map((trip) => (
                             <TripCard 
                                 key={trip.id} 
                                 trip={trip} 
                                 onDeletePress={handleDeletePress} 
+                                onStartPress={navigation.open}
+                                opening={navigation.openingId === trip.id}
+                                busy={navigation.openingId !== null}
                             />
                         ))
                     )}

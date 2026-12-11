@@ -1,3 +1,4 @@
+import '../global.css';
 import { Stack } from 'expo-router';
 import { TouchableOpacity, Text } from 'react-native';
 import { router } from 'expo-router';
@@ -5,11 +6,12 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { AuthProvider } from '~/context/AuthContext';
 import { StripeProvider } from '@stripe/stripe-react-native';
+import { stripeTestKey } from '~/services/WalletPaymentService';
 
 
 const RootLayout = () => {
     return (
-        <StripeProvider publishableKey="pk_test_51SZMKvFPqtoyu6TpY5b7Fb51d2Nx8QwVOCfDrXTWOLz9sTPYMdrSI8Ka6MUj7fKslxJZ6MngbaZ2wbeZleGlmCb000hQUYj0HT">
+        <StripeProvider publishableKey={stripeTestKey.startsWith('pk_test_') ? stripeTestKey : ''} urlScheme="EVCharger">
             <AuthProvider>
                 <Stack>
                     <Stack.Screen name='(tabs)' options={{ headerShown: false, }} />

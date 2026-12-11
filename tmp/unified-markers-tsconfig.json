@@ -1,0 +1,15 @@
+{
+  "exclude": [
+    "../node_modules",
+    "./"
+  ],
+  "compilerOptions": {
+    "skipLibCheck": true
+  },
+  "extends": "../tsconfig.json",
+  "include": [
+    "../src/components/ChargerMapMarker.tsx",
+    "../src/components/trip/TripChargerPicker.tsx",
+    "../nativewind-env.d.ts"
+  ]
+}

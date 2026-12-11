@@ -1,0 +1,15 @@
+{
+  "include": [
+    "../src/components/NavigationUserMarker.tsx",
+    "../src/models/NavigationHeading.ts",
+    "../nativewind-env.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "./"
+  ],
+  "compilerOptions": {
+    "skipLibCheck": true
+  },
+  "extends": "../tsconfig.json"
+}

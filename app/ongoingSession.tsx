@@ -12,7 +12,6 @@ import {
 import * as Progress from 'react-native-progress';
 import { useRouter, useFocusEffect } from 'expo-router';
 import apiClient from '~/api/client';
-import ReviewModal from '~/components/Modal/ReviewModal';
 
 const PLACEHOLDER_IMAGE = require('../assets/car_placeholder.png');
 
@@ -340,7 +339,6 @@ const OngoingSession = () => {
                 </TouchableOpacity>
             </View>
 
-            {/* <ReviewModal showModal={modalVisibile} closeModal={closeModal} stationId={session.charger?.station_id}/> */}
         </SafeAreaView>
     );
 };

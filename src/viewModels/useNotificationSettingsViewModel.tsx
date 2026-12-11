@@ -34,7 +34,7 @@ export const useNotificationSettingsViewModel = () => {
         return;
       }
 
-      NotificationSettingService.syncDeviceToken(user.id);
+      await NotificationSettingService.syncDeviceToken(user.id, token);
       
       const response = await NotificationSettingService.getSettings();
       if (response && response.data) {

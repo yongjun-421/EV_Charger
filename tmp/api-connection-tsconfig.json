@@ -1,0 +1,27 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true
+  },
+  "include": [
+    "../src/components/LocalMapDetails.tsx",
+    "../src/components/ChargerDetailsStyles.ts",
+    "../src/components/ChargerDetailsCard.tsx",
+    "../src/components/PartnerBookmarkCard.tsx",
+    "../src/components/MapProviderDetails.tsx",
+    "../src/components/ChargerTariffPrices.tsx",
+    "../app/schedulePartnerReservation.tsx",
+    "../app/partnerCharger.tsx",
+    "../nativewind-env.d.ts",
+    "../src/components/List/BookmarkIndexList.tsx",
+    "../src/components/ChargingDashboardCard.tsx",
+    "../src/components/MapNavigationActions.tsx",
+    "../src/api/client.tsx",
+    "../src/api/apiBaseUrl.ts",
+    "../src/services/notificationService.tsx"
+  ],
+  "exclude": [
+    "../node_modules",
+    "./"
+  ]
+}

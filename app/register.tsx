@@ -36,7 +36,7 @@ const Register = () => {
                 email: email,
                 password: password,
                 password_confirmation: confirmPassword,
-                referral_code: referralCode || null 
+                refer_code: referralCode.trim() || null
             };
 
             await apiClient.post('/auth/register', payload);

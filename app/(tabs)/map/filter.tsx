@@ -11,14 +11,11 @@ const Filter = () => {
     const [power_output, setPowerOutput] = useState(100);
     const connectorTypes = ['All','Type 2', 'CCS/SAE', 'CHAdeMO'];
     const [connectorFilter, setConnectorFilter] = useState('All');
-    const starRatings = [0,1,2,3,4,5];
-    const [starFilter, setStarFilter] = useState(0);
 
     const handleReset = () => {
         onAvailabilityChange(false);
         setPowerOutput(100);
         setConnectorFilter('All');
-        setStarFilter(0);
     }
     const handleApply = () => {
         router.push({
@@ -26,8 +23,7 @@ const Filter = () => {
             params: {
                 availability: availability,
                 power_output: power_output,
-                connectorType: connectorFilter,
-                starRating: starFilter
+                connectorType: connectorFilter
             }
         });
     }
@@ -78,26 +74,6 @@ const Filter = () => {
                             {connectorFilter === type && <MaterialIcons name="check" size={16} color="white" className="mr-1" />}
                             <Text className={`font-semibold ${connectorFilter === type ? 'text-white' : 'text-gray-600'}`}>
                                 {type}
-                            </Text>
-                        </Pressable>
-                    ))}
-                </View>
-            </View>
-            <View className="mb-6">
-                <Text className="text-lg font-semibold text-gray-700 mb-2">Star Rating</Text>
-                <View className="flex-row flex-wrap gap-1 justify-center">
-                    {starRatings.map((rating) => (
-                        <Pressable
-                            key={rating}
-                            onPress={() => setStarFilter(rating)}
-                            className={`py-2 px-4 rounded-full flex-row items-center
-                ${starFilter === rating ? 'bg-[#4CAF50]' : 'bg-gray-200'}`
-                            }
-                        >
-                            {/* {starFilter === rating && <MaterialIcons name="check" size={16} color="white" className="mr-1" />} */}
-                            {rating !== 0 && <MaterialIcons name="star" size={16} color="#FFB300" className="mr-1" />}
-                            <Text className={`font-semibold ${starFilter === rating ? 'text-white' : 'text-gray-600'}`}>
-                                 {(rating === 0)? 'All' : `≥ ${rating}`} 
                             </Text>
                         </Pressable>
                     ))}

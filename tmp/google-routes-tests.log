@@ -1,0 +1,26 @@
+✔ drive controls show the supplied maneuver, distance and time with working stop controls (137.0771ms)
+✔ rerouting and GPS failures replace obsolete maneuvers and ETA while Stop remains available (1.0009ms)
+✔ the custom tab bar follows the map navigation visibility option and remains available on other tabs (28.6456ms)
+✔ Google turn instructions are preserved while arrival remains specific to the charging stop (3.1363ms)
+✔ turn distance and remaining driving time advance with position and switch legs after charging (0.6506ms)
+✔ invalid instructions fall back instead of inventing turns or travel times (1.5039ms)
+✔ roundabouts, U-turns, exits and travel-time labels are readable (0.3958ms)
+✔ guidance card hides obsolete instructions while rerouting, off route, arrived or without reliable GPS (39.5554ms)
+✔ rerouting requests authenticated backend directions, forwards cancellation and decodes the road line (32.6116ms)
+✔ empty, oversized and unrelated road geometry cannot replace the current route (19.201ms)
+✔ saved-trip requests validate identity and road geometry instead of opening a different or empty route (63.0262ms)
+✔ opening a saved trip prevents double taps and uses the app preview with the saved vehicle and zero battery value (53.5228ms)
+✔ late saved routes cannot open after blur, unmount or an account switch, and failures can be retried (51.7586ms)
+✔ reopened routes preserve saved place names, hide unknown energy estimates and cannot be saved as duplicates (86.1302ms)
+✔ local destinations and stops save local station IDs without becoming OCPI references (40.3312ms)
+✔ Plan Trip summary presents driving time, charging time, price and battery calculation together (2.0105ms)
+✔ missing prices and power remain unavailable while a route without charging has an explicit zero (0.5906ms)
+✔ Trip Planner asks for current and target battery levels before Plan trip (83.6459ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1105.9828

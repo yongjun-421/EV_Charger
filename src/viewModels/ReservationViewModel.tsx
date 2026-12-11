@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import apiClient from '~/api/client';
 import { useAuth } from '~/context/AuthContext';
+import { useIsFocused } from '@react-navigation/native';
+import { useReservationAvailability } from './useReservationAvailability';
 export const useReserveViewModel = () => {
     const { stationId } = useLocalSearchParams();
     const router = useRouter();
     const {user, token} = useAuth();
+    const availability = useReservationAvailability(user && token ? token : null, String(stationId || ''), useIsFocused(), 'local');
     // Data State
     const [stationData, setStationData] = useState(null);
     const [timeSlot, setTimeSlot] = useState({
@@ -44,7 +47,7 @@ export const useReserveViewModel = () => {
     }, [stationId, user, token]);
 
     // Helpers
-    const formatDate = (date) => date.toISOString().split('T')[0];
+    const formatDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const formatTime = (date) => {
         if (!date) return null;
         const hours = date.getHours().toString().padStart(2, '0');
@@ -66,10 +69,14 @@ export const useReserveViewModel = () => {
     };
 
     const handleBaySelection = (index) => {
+        if (availability.loading || availability.error || availability.isReserved(String(stationData?.chargers[index]?.id))) return;
         setSelectedBay(index);
     };
 
     const submitReservation = async () => {
+        if (availability.loading || availability.error || availability.isReserved(String(stationData?.chargers[selectedBay]?.id))) {
+            setModalMessage('This charger is reserved or its availability is being checked. Choose an unreserved charger.');setErrorModalVisible(true);return;
+        }
         if (selectedBay === null || selectedBay === undefined) {
             setModalMessage("Please select a charger bay.");
             setErrorModalVisible(true);
@@ -99,6 +106,7 @@ export const useReserveViewModel = () => {
             }
 
         } catch (e) {
+            availability.refresh();
             console.error("Reservation failed", e);
             const errorMessage = e.response?.data?.message || "Could not complete reservation.";
             setModalMessage(errorMessage);
@@ -124,6 +132,7 @@ export const useReserveViewModel = () => {
         stationData,
         timeSlot,
         selectedBay,
+        reservationAvailability: availability,
         bays: stationData?.chargers || [],
         today: new Date(),
         

@@ -1,22 +1,34 @@
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity, FlatList, SafeAreaView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
 import TextField from '~/components/TextField';
 import PopUpModal from '../Modal/PopUpModal';
 import { useNewTripViewModel } from '~/viewModels/NewTripViewModel';
+import TripChargerPicker from './TripChargerPicker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NewTrip = () => {
+  const insets = useSafeAreaInsets();
   const {
+    token,
+    destinationCharger,
+    chargerPickerVisible,
+    setChargerPickerVisible,
+    selectDestinationCharger,
     waypoints,
+    useCurrentLocation,
+    setUseCurrentLocation,
     sliderValue,
     targetSOC,
     vehicle,
+    vehicleError,
     loading,
     modalVisible,
     errorText,
     modalHeader,
     isLoading,
+    canPlanTrip,
     setSliderValue,
     setTargetSOC,
     handleWaypointChange,
@@ -34,12 +46,39 @@ const NewTrip = () => {
         className="mr-2 mb-4"
         color={item.id === 1 ? '#81C784' : '#F44336'}
       />
-      <TextField
+      {item.id === 1 && useCurrentLocation ? (
+        <View className="flex-1 mb-4 rounded-xl border border-gray-300 bg-[#f5f5f5] px-3 py-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-sm text-gray-800">Current location</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose another starting location"
+              disabled={loading} onPress={() => setUseCurrentLocation(false)} className="p-2">
+              <Text className="text-green-700">Change</Text>
+            </TouchableOpacity>
+          </View>
+          <Text className="text-xs text-gray-600">Uses your GPS position when you plan the trip.</Text>
+        </View>
+      ) : <View className="flex-1">
+        <TextField
         onInput={(text) => handleWaypointChange(text, item.id)}
         placeholder={item.placeholder}
         value={item.name}
-        className="flex-1 h-12"
+        className="h-12"
       />
+        {item.id === 1 && <TouchableOpacity accessibilityRole="button" disabled={loading}
+          onPress={() => setUseCurrentLocation(true)} className="pb-3">
+          <Text className="text-green-700">Use my current location</Text>
+        </TouchableOpacity>}
+        {item.id === waypoints[waypoints.length - 1]?.id && item.id !== 1 && <>
+          <TouchableOpacity accessibilityRole="button" disabled={loading || !token}
+            onPress={() => setChargerPickerVisible(true)} className="flex-row items-center pb-3">
+            <MaterialIcons name="add-location-alt" size={20} color="#25632B" />
+            <Text className="text-green-700 ml-2">{destinationCharger ? 'Change charger on map' : 'Choose charger on map'}</Text>
+          </TouchableOpacity>
+          {!!destinationCharger && <Text className="text-xs text-gray-600 pb-2">
+            {destinationCharger.operator}{destinationCharger.simulated ? ' · Simulated charger' : ''} · Exact map location selected
+          </Text>}
+        </>}
+      </View>}
 
       {waypoints.length > 2 && item.id !== 1 && (
         <TouchableOpacity onPress={() => handleRemoveWaypoint(item.id)} className="ml-2 p-1">
@@ -47,7 +86,7 @@ const NewTrip = () => {
         </TouchableOpacity>
       )}
     </View>
-  ), [waypoints.length, handleWaypointChange, handleRemoveWaypoint]); 
+  ), [waypoints, handleWaypointChange, handleRemoveWaypoint, useCurrentLocation, setUseCurrentLocation, loading, token, destinationCharger]);
   // Dependency array ensures it only updates when necessary
   if(isLoading){
     return (
@@ -59,17 +98,16 @@ const NewTrip = () => {
   }
   return (
     <SafeAreaView className="flex-1">
-      <View className="p-4 flex-1">
+      {/* Clear the absolute bottom bar and its raised QR button at the end of the scroll. */}
+      <ScrollView style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 140 + insets.bottom }}
+        scrollIndicatorInsets={{ bottom: 110 + insets.bottom }}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         
         {/* WAYPOINTS LIST */}
         <View>
-          <FlatList
-            data={waypoints}
-            renderItem={renderWaypoint}
-            keyExtractor={(item) => item.id.toString()}
-            keyboardShouldPersistTaps="handled"
-            // Optional: Add logic here to Add Waypoint if needed in UI
-          />
+          {!!vehicleError && <Text className="text-amber-800 mb-3">{vehicleError}</Text>}
+          {waypoints.map(item => <React.Fragment key={item.id}>{renderWaypoint({ item })}</React.Fragment>)}
         </View>
 
         {/* VEHICLE & CHARGE SLIDER */}
@@ -88,9 +126,10 @@ const NewTrip = () => {
                 <Text className='text-lg font-bold'>{vehicle.license_plate}</Text>
                 <Text className='text-xs'>{vehicle.model}</Text>
                 <Text className='text-xs'>{vehicle.battery} kWh</Text>
+                <Text className='text-xs'>Charger type: {vehicle.connectorType || 'Not supplied'}</Text>
               </View>
               <View className='flex-col items-end'>
-                <Text className='text-[#777777]'>Charging State</Text>
+                <Text className='text-[#777777]'>Current battery level</Text>
                 <Text className='text-[#4CAF50] text-3xl font-semibold'>{sliderValue.toFixed(0)}%</Text>
               </View>
             </View>
@@ -100,6 +139,7 @@ const NewTrip = () => {
               maximumValue={100}
               step={1}
               value={sliderValue}
+              accessibilityLabel="Current vehicle battery level"
               onValueChange={setSliderValue}
               minimumTrackTintColor="#81C784"
               maximumTrackTintColor="#D9D9D9"
@@ -114,7 +154,8 @@ const NewTrip = () => {
         </View>
   
         {/* TARGET SOC SLIDER */}
-        <Text className='text-xl font-semibold mb-2'>Target Charging %</Text>
+        <Text className='text-xl font-semibold mb-2'>Charge battery to</Text>
+        <Text className="text-gray-600 text-xs mb-2">Set your target battery level after charging. Choose a charger as your destination to estimate charging there. Other routes include charging when a stop is needed.</Text>
         <View className='border bg-[#F5F5F5] border-gray-300 rounded-lg p-4 mb-4 shadow-xl'>
           <Text className='text-[#4CAF50] text-3xl font-semibold text-center'>{targetSOC.toFixed(0)}%</Text>
           <Slider
@@ -123,6 +164,7 @@ const NewTrip = () => {
             maximumValue={100}
             step={1}
             value={targetSOC}
+            accessibilityLabel="Target battery level after charging"
             onValueChange={setTargetSOC}
             minimumTrackTintColor="#81C784"
             maximumTrackTintColor="#D9D9D9"
@@ -133,8 +175,8 @@ const NewTrip = () => {
         {/* SUBMIT BUTTON */}
         <TouchableOpacity
           onPress={onPlanTripPress}
-          disabled={loading}
-          className={`py-4 rounded-xl items-center justify-center ${loading ? 'bg-gray-400' : 'bg-[#81C784]'}`}
+          disabled={!canPlanTrip}
+          className={`py-4 rounded-xl items-center justify-center ${!canPlanTrip ? 'bg-gray-400' : 'bg-[#81C784]'}`}
         >
           {loading ? (
             <ActivityIndicator color="white" />
@@ -154,7 +196,8 @@ const NewTrip = () => {
           icon="error-outline"
           color="#F44336"
         />
-      </View>
+      </ScrollView>
+      {chargerPickerVisible && <TripChargerPicker token={token} onClose={() => setChargerPickerVisible(false)} onSelect={selectDestinationCharger} />}
     </SafeAreaView>
   );
 };

@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: cost estimates use a separate endpoint and preserve the selected source, connector, mode and amount
+ok 1 - cost estimates use a separate endpoint and preserve the selected source, connector, mode and amount
+  ---
+  duration_ms: 251.6853
+  type: 'test'
+  ...
+# Subtest: invalid quantities never request estimates and malformed or stale totals cannot appear as a quote
+ok 2 - invalid quantities never request estimates and malformed or stale totals cannot appear as a quote
+  ---
+  duration_ms: 166.3298
+  type: 'test'
+  ...
+# Subtest: changing quantity, connector or mode clears the estimate and ignores earlier calculations
+ok 3 - changing quantity, connector or mode clears the estimate and ignores earlier calculations
+  ---
+  duration_ms: 178.7832
+  type: 'test'
+  ...
+# Subtest: leaving the screen ignores late results and a missing selected connector cannot be substituted silently
+ok 4 - leaving the screen ignores late results and a missing selected connector cannot be substituted silently
+  ---
+  duration_ms: 118.3488
+  type: 'test'
+  ...
+# Subtest: refresh failure cannot reuse an old quote or pretend prices are current
+ok 5 - refresh failure cannot reuse an old quote or pretend prices are current
+  ---
+  duration_ms: 32.5211
+  type: 'test'
+  ...
+# Subtest: estimate screen presents the full price breakdown without charging or payment controls
+ok 6 - estimate screen presents the full price breakdown without charging or payment controls
+  ---
+  duration_ms: 94.467
+  type: 'test'
+  ...
+# Subtest: local map charger cards do not offer a separate charging estimate
+ok 7 - local map charger cards do not offer a separate charging estimate
+  ---
+  duration_ms: 80.5128
+  type: 'test'
+  ...
+# Subtest: local map details use the shared partner design and keep local station actions and prices
+ok 8 - local map details use the shared partner design and keep local station actions and prices
+  ---
+  duration_ms: 74.4211
+  type: 'test'
+  ...
+# Subtest: local reservation uses the shared charger card and keeps connector, date/time and booking actions
+ok 9 - local reservation uses the shared charger card and keeps connector, date/time and booking actions
+  ---
+  duration_ms: 109.0072
+  type: 'test'
+  ...
+# Subtest: partner reservation requests preserve times, identity, explicit updates and cancellation
+ok 10 - partner reservation requests preserve times, identity, explicit updates and cancellation
+  ---
+  duration_ms: 65.6248
+  type: 'test'
+  ...
+# Subtest: mismatched bookings and malformed reservation replies cannot appear successful
+ok 11 - mismatched bookings and malformed reservation replies cannot appear successful
+  ---
+  duration_ms: 36.7638
+  type: 'test'
+  ...
+# Subtest: vehicle-based reservations submit no connector choice and verify the saved vehicle
+ok 12 - vehicle-based reservations submit no connector choice and verify the saved vehicle
+  ---
+  duration_ms: 29.3744
+  type: 'test'
+  ...
+# Subtest: reservation list deduplicates pagination and retains rows during failed refresh
+ok 13 - reservation list deduplicates pagination and retains rows during failed refresh
+  ---
+  duration_ms: 59.1906
+  type: 'test'
+  ...
+# Subtest: cancelling requires one explicit request, preserves failed bookings and blocks stale account updates
+ok 14 - cancelling requires one explicit request, preserves failed bookings and blocks stale account updates
+  ---
+  duration_ms: 66.0215
+  type: 'test'
+  ...
+# Subtest: hidden and signed-out reservation pages reject late results
+ok 15 - hidden and signed-out reservation pages reject late results
+  ---
+  duration_ms: 43.614
+  type: 'test'
+  ...
+# Subtest: future booking form submits the chosen type once and ignores success after an account switch
+ok 16 - future booking form submits the chosen type once and ignores success after an account switch
+  ---
+  duration_ms: 285.1125
+  type: 'test'
+  ...
+# Subtest: booking saved shows a working Back to Home button
+ok 17 - booking saved shows a working Back to Home button
+  ---
+  duration_ms: 178.7517
+  type: 'test'
+  ...
+# Subtest: a charger reserved while the form is open disables selection and submission
+ok 18 - a charger reserved while the form is open disables selection and submission
+  ---
+  duration_ms: 166.3622
+  type: 'test'
+  ...
+# Subtest: Home bookmarks cannot be overwritten by a previous account request
+ok 19 - Home bookmarks cannot be overwritten by a previous account request
+  ---
+  duration_ms: 48.4602
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1747.005

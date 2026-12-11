@@ -2,69 +2,41 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { formatSecondToTime } from '~/utils/timeFormatter';
+import ChargingDashboardCard from '~/components/ChargingDashboardCard';
 import BookmarkList from '~/components/List/BookmarkIndexList';
-import ReservationList from '~/components/List/ReservationIndexList';
+import HomeReservationList from '~/components/List/HomeReservationList';
 import { useHomeViewModel } from '~/viewModels/useHomeViewModel';
+import OngoingDemoSessionCard from '~/components/OngoingDemoSessionCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 
 const App = () => {
   const vm = useHomeViewModel();
-
-  if (vm.isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-100">
-        <ActivityIndicator size="large" color="#4CAF50" />
-      </View>
-    );
-  }
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1">
       <ScrollView 
         className="flex-1 p-4" 
         showsVerticalScrollIndicator={false} 
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 + insets.bottom }}
         refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.onRefresh} />} 
       >
-        {/* Dashboard Stats */}
-        <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-          <View className=' flex-1 flex-row flex-wrap justify-between'>
-            <View className='w-[48%] h-[48%] mb-4'>
-              <Text className='font-bold'>Charging time</Text>
-              <Text className='font-bold text-[#4CAF50] text-2xl'>
-                {formatSecondToTime(vm.dashboard.total_charging_time ?? 0)}
-              </Text>
-            </View >
-            <View className='w-[48%] h-[48%] '>
-              <Text className='font-bold'>Charging cost</Text>
-              <Text className='font-bold text-[#4CAF50] text-2xl'>
-                MYR {(vm.dashboard.total_cost ?? 0).toFixed(2)}
-              </Text>
-            </View>
-            <View className='w-[48%] h-[48%]'>
-              <Text className='font-bold'>Energy consumed</Text>
-              <Text className='font-bold text-[#4CAF50] text-2xl'>
-                {(vm.dashboard.total_energy_consumed ?? 0).toFixed(2)} kWh
-              </Text>
-            </View>
-            <View className='w-[48%] h-[48%]'>
-              <Text className='font-bold'>CO2 Saved</Text>
-              <Text className='font-bold text-[#4CAF50] text-2xl'>
-                {(vm.dashboard.total_co2_saved ?? 0).toFixed(2)} kg
-              </Text>
-            </View>
-          </View>
-        </View>
+        <ChargingDashboardCard summary={vm.chargingDashboard} onViewSessions={vm.navigateChargingHistory} />
 
         {/* Bookmarks Section */}
-        <View className='w-full flex-row justify-between items-center'>
+        <View className='w-full flex-row justify-between items-center mb-3'>
           <Text className='text-2xl font-semibold'>Bookmarks</Text>
-          <TouchableOpacity onPress={vm.navigateToBookmarks}>
-            <MaterialIcons name='chevron-right' size={34} color={'#4CAF50'} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="View all bookmarks" onPress={vm.navigateToBookmarks}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 8 }}>
+            <Text style={{ color: '#34733F', fontSize: 13, fontWeight: '600' }}>View all</Text>
+            <MaterialIcons name='chevron-right' size={18} color="#34733F" />
           </TouchableOpacity>
         </View>
-        <View className='w-full flex bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-          <BookmarkList bookmarks={vm.bookmarks} navigateBookmarked={vm.navigateBookmarked} />
+        <View style={{ flexShrink: 0 }} className="w-full bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-6 border border-gray-300">
+          {!!vm.bookmarksError && <Text className="text-amber-800 mb-3">{vm.bookmarksError}</Text>}
+          {vm.isLoading && !vm.bookmarks.length ? <View className="items-center py-4"><ActivityIndicator color="#25632B" /><Text>Loading bookmarks…</Text></View>
+            : vm.bookmarksError && !vm.bookmarks.length ? null : <BookmarkList bookmarks={vm.bookmarks} navigateBookmarked={vm.navigateBookmarked} />}
         </View>
 
         {/* Ongoing Session Section */}
@@ -72,10 +44,22 @@ const App = () => {
           <Text className='text-2xl font-semibold'>Ongoing Session</Text>
         </View>
 
-        <View className={`w-full bg-[#F5F5F5] rounded-xl shadow-sm p-4 mb-6 border border-gray-300 relative`}>
-          <TouchableOpacity
-            disabled={!vm.activeSession}
-            onPress={vm.navigateSession}
+        {!!vm.stopChargingError && <Text accessibilityLiveRegion="polite" className="text-amber-800 mb-3">{vm.stopChargingError}</Text>}
+        {vm.demoSession && <OngoingDemoSessionCard session={vm.demoSession} error={vm.demoSessionError} onStop={vm.stopDemoCharging} onCheckout={vm.resumeDemoCheckout} stopping={!!vm.stoppingSource} />}
+        {!vm.demoSession && (vm.demoSessionLoading || vm.demoSessionError) && <View className="w-full bg-[#F5F5F5] rounded-xl p-4 mb-4 border border-gray-300">
+          {vm.demoSessionLoading ? <View className="flex-row items-center">
+            <ActivityIndicator color="#4CAF50" /><Text className="ml-2">Checking ongoing charging…</Text>
+          </View> : <>
+            <Text className="text-amber-800">{vm.demoSessionError}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={vm.onRefresh} className="mt-3">
+              <Text className="text-[#25632B] font-semibold">Retry charging status</Text>
+            </TouchableOpacity>
+          </>}
+        </View>}
+        {!!vm.localSessionError && !vm.demoSession && <Text className="text-amber-800 mb-3">{vm.localSessionError}</Text>}
+        {vm.isLoading && !vm.activeSession && !vm.demoSession && !vm.demoSessionLoading && <Text className="text-gray-600 mb-3">Checking local charging…</Text>}
+        {(vm.activeSession || (!vm.isLoading && !vm.localSessionError && !vm.demoSession && !vm.demoSessionLoading && !vm.demoSessionError)) && <View className={`w-full bg-[#F5F5F5] rounded-xl shadow-sm p-4 mb-6 border border-gray-300 relative`}>
+          <View
             className={!vm.activeSession ? 'opacity-20' : ''}
           >
             {!vm.activeSession && (
@@ -86,7 +70,7 @@ const App = () => {
             )}
             <View className='flex-row items-center'>
               <CircularProgress
-                value={vm.activeSession ? parseFloat(vm.activeSession.charging_percentage) : 0}
+                value={vm.activeSession ? Math.round(Number(vm.activeSession.charging_percentage) || 0) : 0}
                 maxValue={100}
                 radius={80}
                 valuePrefix={<MaterialCommunityIcons name="lightning-bolt-outline" size={34} />}
@@ -107,7 +91,7 @@ const App = () => {
                 strokeLinecap={'round'}
               />
 
-              <View className='flex-col ml-4 w-full'>
+              <View style={{ flex: 1, marginLeft: 16 }}>
                 <View className='mb-2'>
                   <View className='flex flex-row items-center font-medium '>
                     <MaterialIcons name='timelapse' size={20} className='w-[10%]' />
@@ -117,36 +101,45 @@ const App = () => {
                 </View>
                 <View className='mb-2'>
                   <View className='flex-row items-center'>
-                    <MaterialIcons name='money' size={20} className='w-[10%]' />
-                    <Text>Cost est.</Text>
-                  </View>
-                  <Text className='text-[#4CAF50] font-semibold text-2xl'> 
-                    MYR {vm.activeSession ? parseFloat(vm.activeSession.cost).toFixed(2) : '0.00'}
-                  </Text>
-                </View>
-                <View>
-                  <View className='flex-row items-center'>
-                    <MaterialIcons name="bolt" size={24} className='w-[10%]' />
-                    <Text>Charging watt</Text>
+                    <MaterialIcons name="bolt" size={20} />
+                    <Text>Connector power</Text>
                   </View>
                   <Text className='text-[#4CAF50] font-semibold text-2xl'>
-                    {vm.activeSession ? `${vm.activeSession.energy_consumed} kWh` : '0 kWh'}
+                    {vm.activeSession?.charger?.power_output != null ? `${vm.activeSession.charger.power_output} kW` : '— kW'}
+                  </Text>
+                </View>
+                <View className='mb-2'>
+                  <View className='flex-row items-center'>
+                    <MaterialIcons name='money' size={20} className='w-[10%]' />
+                    <Text>Cost</Text>
+                  </View>
+                  <Text className='text-[#4CAF50] font-semibold text-2xl'>
+                    MYR {vm.activeSession ? parseFloat(vm.activeSession.cost).toFixed(2) : '0.00'}
                   </Text>
                 </View>
               </View>
             </View>
-          </TouchableOpacity>
-        </View>
+          </View>
+          {!!vm.activeSession && <TouchableOpacity accessibilityRole="button" disabled={!!vm.stoppingSource}
+            onPress={vm.stopLocalCharging} className="rounded-xl bg-red-700 p-4 mt-4 items-center">
+            <Text className="text-white font-bold">{vm.stoppingSource === 'local' ? 'Sending stop…' : 'Stop charging'}</Text>
+          </TouchableOpacity>}
+        </View>}
 
         {/* Reservation Section */}
         <View className='w-full flex-row justify-between items-center'>
-          <Text className='text-2xl font-semibold'>Reservation</Text>
-          <TouchableOpacity onPress={vm.navigateToHistory}>
-            <MaterialIcons name='chevron-right' size={34} color={'#4CAF50'} />
-          </TouchableOpacity>
+          <Text className='text-2xl font-semibold'>Reservations</Text>
+          <View className="flex-row gap-4">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="View all local reservations" onPress={vm.navigateToHistory}><Text className="text-green-800 py-3">Local</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="View all partner reservations" onPress={vm.navigatePartnerReservations}><Text className="text-green-800 py-3">Partner</Text></TouchableOpacity>
+          </View>
         </View>
-        <View className='w-full flex-[0.1] bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
-          <ReservationList reservations={vm.reservations} navigateReservation={vm.navigateReservation} />
+        <View style={{ flexShrink: 0 }} className='w-full bg-[#F5F5F5] rounded-xl shadow-xl p-4 mb-4 border border-gray-300'>
+          {!!vm.reservationsError && <Text className="text-amber-800 mb-3">{vm.reservationsError}</Text>}
+          {!!vm.partnerReservationsError && <Text className="text-amber-800 mb-3">{vm.partnerReservationsError}</Text>}
+          <HomeReservationList local={vm.reservations} partner={vm.partnerReservations} onLocal={vm.navigateReservation}
+            onPartner={vm.navigatePartnerReservation} incomplete={!!vm.reservationsError || !!vm.partnerReservationsError}
+            loading={vm.isLoading || vm.partnerReservationsLoading} />
         </View>
       </ScrollView>
     </View>

@@ -1,269 +1,69 @@
-import React, { useState, useCallback } from 'react';
-import {
-    SafeAreaView,
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    Alert,
-    ActivityIndicator,
-    ScrollView,
-    KeyboardAvoidingView,
-    Platform
-} from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { MaterialIcons } from '@expo/vector-icons';
-import { useStripe } from '@stripe/stripe-react-native';
-import apiClient from '~/api/client';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import { Stack, router, useNavigation } from 'expo-router';
+import { usePreventRemove } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '~/context/AuthContext';
+import { useWalletTopUp } from '~/viewModels/useWalletTopUp';
 
-const PRESET_AMOUNTS = [20, 50, 100, 200];
-
-const TopUp = () => {
-    const router = useRouter();
-
-    const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
-
-    const [amount, setAmount] = useState('');
-    const [savedCards, setSavedCards] = useState([]);
-    const [selectedCardId, setSelectedCardId] = useState(null);
-    const [addingCard, setAddingCard] = useState(false);
-
-
-    const [loadingCards, setLoadingCards] = useState(true);
-    const [processing, setProcessing] = useState(false);
-
-    useFocusEffect(
-        useCallback(() => {
-            fetchCards();
-        }, [])
-    );
-
-    const fetchCards = async () => {
-        setLoadingCards(true);
-        try {
-            const response = await apiClient.get('/payment/cards');
-            const cards = response.data.data;
-            setSavedCards(cards);
-            if (cards.length > 0 && !selectedCardId) {
-                const defaultCard = cards.find(c => c.is_default) || cards[0];
-                setSelectedCardId(defaultCard.id);
-            }
-        } catch (error) {
-            console.error("Fetch cards error", error);
-        } finally {
-            setLoadingCards(false);
-        }
-    };
-
-    const handlePresetPress = (val) => {
-        setAmount(val.toString());
-    };
-
-    const handleAddCard = async () => {
-        setAddingCard(true);
-        try {
-            const response = await apiClient.get('/payment/setup-intent');
-            const clientSecret = response.data.client_secret;
-
-            const { error: initError } = await initPaymentSheet({
-                setupIntentClientSecret: clientSecret,
-                merchantDisplayName: 'EV Charger App',
-                defaultBillingDetails: { name: 'Member' } 
-            });
-
-            if (initError) throw new Error(initError.message);
-
-            const { error: sheetError } = await presentPaymentSheet();
-
-            if (sheetError) {
-                if (sheetError.code !== 'Canceled') {
-                    Alert.alert("Error", sheetError.message);
-                }
-            } else {
-                const { setupIntent, error: retrieveError } = await retrieveSetupIntent(clientSecret);
-
-                if (retrieveError) {
-                    Alert.alert("Error", "Card verified but details retrieval failed.");
-                    return;
-                }
-
-                await apiClient.post('/payment/save-card', {
-                    payment_method_id: setupIntent.paymentMethodId
-                });
-
-                Alert.alert("Success", "Card added successfully!");
-                await fetchCards(); 
-            }
-        } catch (error) {
-            console.error("Add Card Error:", error);
-            if (error.response?.status === 409) {
-                Alert.alert("Duplicate", "This card is already in your wallet.");
-            } else {
-                Alert.alert("Error", error.response?.data?.message || "Failed to add card.");
-            }
-        } finally {
-            setAddingCard(false);
-        }
-    };
-
-    const handleTopUp = async () => {
-        const val = parseFloat(amount);
-        if (isNaN(val) || val < 10) {
-            Alert.alert("Invalid Amount", "Minimum top up amount is RM 10.00");
-            return;
-        }
-        if (!selectedCardId) {
-            Alert.alert("Select Card", "Please select or add a bank card to proceed.");
-            return;
-        }
-        setProcessing(true);
-        try {
-            await apiClient.post('/wallet/top-up', {
-                amount: val,
-                card_id: selectedCardId
-            });
-
-            Alert.alert(
-                "Top Up Successful",
-                `Your wallet has been credited with RM ${val.toFixed(2)}.`,
-                [{ text: "OK", onPress: () => router.back() }]
-            );
-
-        } catch (error) {
-            console.error("Top Up Error", error);
-            const msg = error.response?.data?.message || "Transaction failed.";
-            Alert.alert("Error", msg);
-        } finally {
-            setProcessing(false);
-        }
-    };
-
-    return (
-        <SafeAreaView className="flex-1 bg-gray-50">
-            <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-                style={{ flex: 1 }}
-            >
-
-
-                <ScrollView contentContainerStyle={{ padding: 20 }}>
-
-                    <View className="bg-white rounded-xl p-6 mb-4 shadow-sm border border-gray-200">
-                        <Text className="text-xl text-gray-400 font-bold">Enter Amount</Text>
-                        <View className="flex-row items-center border-b border-gray-200 mt-2 pb-2">
-                            <Text className="text-3xl font-bold text-gray-800 mr-2">RM</Text>
-                            <TextInput
-                                value={amount}
-                                onChangeText={setAmount}
-                                keyboardType="decimal-pad"
-                                placeholder="0.00"
-                                className="flex-1 text-4xl font-bold text-[#4CAF50]"
-                                autoFocus={false}
-                            />
-                        </View>
-                        <Text className="text-xs text-gray-400 mt-2">Minimum Top Up RM 10.00</Text>
-                    </View>
-
-                    <View className="flex-row justify-between mb-8">
-                        {PRESET_AMOUNTS.map((val) => (
-                            <TouchableOpacity
-                                key={val}
-                                onPress={() => handlePresetPress(val)}
-                                className="bg-white border border-green-100 rounded-lg px-4 py-2 shadow-sm active:bg-green-50"
-                            >
-                                <Text className="text-green-700 font-bold text-base">RM {val}</Text>
-                            </TouchableOpacity>
-                        ))}
-                    </View>
-
-                    <View className="flex-row justify-between items-center mb-3">
-                        <Text className="text-gray-600 font-bold">Pay With</Text>
-                    </View>
-
-                    {loadingCards ? (
-                        <ActivityIndicator color="#4CAF50" />
-                    ) : (
-                        <View className="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm">
-                            {savedCards.length > 0 ? (
-                                savedCards.map((card) => {
-                                    const isSelected = selectedCardId === card.id;
-
-                                    return (
-                                        <TouchableOpacity
-                                            key={card.id}
-                                            onPress={() => setSelectedCardId(card.id)}
-                                            className={`p-4 pl-6 flex-row justify-between items-center border-b border-gray-100 active:bg-gray-50 
-                                                ${isSelected ? 'bg-green-50' : 'bg-white'}`}
-                                        >
-                                            <View className="flex-row items-center">
-                                                <MaterialIcons
-                                                    name="payment"
-                                                    size={24}
-                                                    color={isSelected ? "#4CAF50" : "gray"}
-                                                />
-                                                <View>
-                                                    <Text className={`ml-3 text-base capitalize ${isSelected ? 'font-bold text-gray-800' : 'font-medium text-gray-600'}`}>
-                                                        {card.card_type}
-                                                    </Text>
-                                                    <Text className="ml-3 text-gray-400 text-xs">
-                                                        Expires {card.exp_month}/{card.exp_year}
-                                                    </Text>
-                                                </View>
-                                            </View>
-
-                                            <View className="flex-row items-center">
-                                                <Text className={`mr-3 text-base ${isSelected ? 'text-gray-800 font-bold' : 'text-gray-500 '}`}>
-                                                    •••• {card.card_no}
-                                                </Text>
-
-                                                <View className={`w-6 h-6 rounded-full border items-center justify-center
-                                                    ${isSelected ? 'border-[#4CAF50] bg-[#4CAF50]' : 'border-gray-300'}`}>
-                                                    {isSelected && <MaterialIcons name="check" size={16} color="white" />}
-                                                </View>
-                                            </View>
-                                        </TouchableOpacity>
-                                    );
-                                })
-                            ) : (
-                                <View className="p-6 items-center">
-                                    <Text className="text-gray-400 italic">No cards saved yet.</Text>
-                                </View>
-                            )}
-
-                            <TouchableOpacity
-                                onPress={handleAddCard}
-                                className="p-4 pl-6 flex-row items-center active:bg-gray-50"
-                            >
-                                <View className="w-6 h-6 border rounded-sm border-gray-300 mr-4 items-center justify-center bg-white ">
-                                    <MaterialIcons name="add" size={18} color="#4b5563" />
-                                </View>
-                                <Text className="font-medium text-gray-600">Add New Card</Text>
-                            </TouchableOpacity>
-                        </View>
-                    )}
-
-                </ScrollView>
-
-                <View className="p-4 bg-white border-t border-gray-100 shadow-lg">
-                    <TouchableOpacity
-                        onPress={handleTopUp}
-                        disabled={processing}
-                        className={`w-full py-4 rounded-xl items-center shadow-md
-                            ${processing ? 'bg-green-300' : 'bg-[#4CAF50]'}`}
-                    >
-                        {processing ? (
-                            <ActivityIndicator color="white" />
-                        ) : (
-                            <Text className="text-white font-bold text-lg">
-                                Confirm Top Up
-                            </Text>
-                        )}
-                    </TouchableOpacity>
-                </View>
-
-            </KeyboardAvoidingView>
-        </SafeAreaView>
-    );
-};
-
-export default TopUp;
+export default function TopUp() {
+  const { user, token } = useAuth();
+  return token && user?.id ? <TopUpContent key={token} memberId={Number(user.id)} /> : <Text>Please sign in to top up your wallet.</Text>;
+}
+function TopUpContent({ memberId }: { memberId: number }) {
+  const [amount, setAmount] = useState('20');
+  const topUp = useWalletTopUp(memberId);
+  useEffect(() => {
+    if (topUp.receipt?.status === 'succeeded') setAmount('0');
+  }, [topUp.receipt?.id]);
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const [leaving, setLeaving] = useState(false);
+  const exitBusy = useRef(false), mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  // Header Back, Android Back and the page button share the same cancellation.
+  usePreventRemove(true, ({ data }) => {
+    if (exitBusy.current || topUp.busy || topUp.loading) return;
+    exitBusy.current = true; setLeaving(true);
+    void topUp.cancelBeforeLeaving().then(allowed => {
+      if (allowed && mounted.current) navigation.dispatch(data.action);
+    }).finally(() => {
+      exitBusy.current = false;
+      if (mounted.current) setLeaving(false);
+    });
+  });
+  return <ScrollView style={styles.page} contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + 30, gap: 18 }}>
+    <Stack.Screen options={{ title: 'Top up wallet' }} />
+    <Text style={styles.title}>Add to your wallet</Text>
+    {topUp.loading && <ActivityIndicator color="#25632B" />}
+    {!!topUp.error && <Text accessibilityLiveRegion="polite" style={styles.notice}>{topUp.error}</Text>}
+    {!!topUp.notice && <Text accessibilityLiveRegion="polite">{topUp.notice}</Text>}
+    {!topUp.loading && !topUp.ready && <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={topUp.reload}><Text>Retry loading wallet payments</Text></TouchableOpacity>}
+    {topUp.pending ? <Text style={styles.title}>Unfinished top-up: RM {topUp.pending.amount.toFixed(2)}</Text> : <>
+      <Text>Amount (MYR)</Text>
+      <TextInput accessibilityLabel="Top-up amount in MYR" editable={!topUp.busy && !topUp.loading} value={amount} onChangeText={setAmount}
+        keyboardType="decimal-pad" maxLength={7} style={styles.input} />
+      <Text>Minimum RM10 · Maximum RM1,000</Text>
+    </>}
+    <TouchableOpacity accessibilityRole="button" disabled={topUp.busy || topUp.loading || !topUp.ready || leaving} style={[styles.pay, (topUp.busy || topUp.loading || !topUp.ready || leaving) && styles.disabled]}
+      onPress={() => topUp.pay(Number(amount))}>
+      <Text style={styles.payText}>{topUp.busy ? 'Checking payment…' : topUp.pending ? 'Continue top-up' : 'Pay with card'}</Text>
+    </TouchableOpacity>
+    <Text>Choose a saved card or enter a new card on the payment screen.</Text>
+    {topUp.receipt && <>
+      <Text style={styles.title}>RM {topUp.receipt.amount.toFixed(2)} added</Text>
+      <Text selectable>Payment reference: {topUp.receipt.reference}</Text>
+      <Text>Verified: {new Date(topUp.receipt.verified_at!).toLocaleString()}</Text>
+    </>}
+    <TouchableOpacity accessibilityRole="button" style={styles.button} disabled={topUp.busy || topUp.loading || leaving}
+      onPress={() => navigation.canGoBack() ? router.back() : router.replace('/wallet')}><Text>{leaving ? 'Cancelling top-up…' : 'Back'}</Text></TouchableOpacity>
+  </ScrollView>;
+}
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#F7F9F7' }, title: { fontSize: 23, fontWeight: '700', color: '#25632B' },
+  notice: { padding: 14, borderRadius: 10, backgroundColor: '#FFF6DD', color: '#8A4B00', lineHeight: 22 },
+  input: { backgroundColor: 'white', padding: 16, borderWidth: 1, borderColor: '#CCC', borderRadius: 10, fontSize: 26 },
+  pay: { padding: 16, borderRadius: 10, backgroundColor: '#25632B', alignItems: 'center' },
+  payText: { color: 'white', fontWeight: '700', fontSize: 17 }, disabled: { opacity: 0.5 },
+  button: { padding: 16, backgroundColor: '#E8F5E9', borderRadius: 10, alignItems: 'center' },
+});

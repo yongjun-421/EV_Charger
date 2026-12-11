@@ -83,7 +83,6 @@ import messaging from '@react-native-firebase/messaging';
 import * as Device from 'expo-device';
 import { Alert, Linking, Platform } from 'react-native';
 import apiClient from '~/api/client';
-import { getData, storeData } from '~/utils/storage';
 import * as Notifications from 'expo-notifications';
 
 async function ensureNotificationPermissions() {
@@ -161,7 +160,7 @@ async function registerForPushNotificationsAsync() {
     }
 
     token = await messaging().getToken();
-    console.log('FCM Token:', token);
+    console.log('Notification token obtained');
 
   } catch (e) {
     console.error('Failed to get FCM token:', e);
@@ -170,23 +169,21 @@ async function registerForPushNotificationsAsync() {
   return token;
 }
 
-async function syncDeviceToken() {
+async function syncDeviceToken(userId?: number, authToken?: string | null) {
+  if (!userId || !authToken) return;
+
   try {
     const token = await registerForPushNotificationsAsync();
     if (!token) return;
 
-    const storedToken = await getData('device_token');
-
-    // Only hit the API if the token changed or hasn't been sent yet
-    if (token !== storedToken) {
-      await apiClient.post('/store-device-token', {
-        device_token: token,
-      });
-      await storeData('device_token', token);
-      console.log('Token synced with backend');
-    }
+    // Sync for each authenticated session: the same device can use different accounts.
+    await apiClient.post('/store-device-token', {
+      device_token: token,
+    }, { headers: { Authorization: `Bearer ${authToken}` } });
+    console.log('Token synced with backend');
   } catch (error) {
-    console.error('Token sync failed:', error);
+    console.warn('Notification token sync failed. Check the backend connection and reload.',
+      error instanceof Error ? error.message : 'Backend connection unavailable');
   }
 }
 

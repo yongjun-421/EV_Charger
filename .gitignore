@@ -1,4 +1,7 @@
 node_modules/
+.env
+.env.local
+.env.*.local
 .expo/
 dist/
 npm-debug.*
@@ -21,3 +24,6 @@ android
 
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*
+
+# Local Android catalog verification export
+/tmp/ocpi-catalog-export/

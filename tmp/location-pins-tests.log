@@ -1,0 +1,20 @@
+✔ navigation card actions start, show loading, and remain stoppable while GPS is pending (2.0291ms)
+✔ active navigation uses a top turn banner and compact arrival bar with the preview sheet closed (344.6221ms)
+✔ arrival restores the tabs and Continue to charging sheet instead of leaving the drive overlay open (82.9152ms)
+✔ Continue to charging opens the selected destination and uses the 100 m charger arrival radius (125.3867ms)
+✔ the green route card opens immediately while initial GPS and road directions are still loading (142.9308ms)
+✔ Navigate to a local charger opens the map synchronously without a GPS preflight delay (19.4225ms)
+✔ destination catalog includes local and provider chargers with separate identities and exact coordinates (207.3785ms)
+✔ partial failures expose available chargers and retry warnings; total failures do not invent pins (102.1769ms)
+✔ picker rejects late catalog results after closing or changing accounts and clears a removed selection on refresh (39.3742ms)
+✔ tapping a map pin previews a charger; only Use as destination confirms and Cancel stays reversible (79.5175ms)
+✔ Trip Planner uses the same turn banner and arrival bar as the map with a light map and space for both overlays (290.6556ms)
+✔ Trip Planner restores arrival and charging-stop actions, while stopping restores the trip preview (240.7112ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1500.1198

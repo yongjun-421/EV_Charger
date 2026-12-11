@@ -1,0 +1,7 @@
+{
+  "extends": "./recenter-tsconfig.json",
+  "include": [
+    "../src/components/trip/TripEstimateSummary.tsx",
+    "../nativewind-env.d.ts"
+  ]
+}

@@ -1,117 +1,97 @@
-import {ScrollView, View, Text, ActivityIndicator, Pressable} from 'react-native';
-import { useState, useEffect, use } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialIcons } from '@expo/vector-icons';
-import TextField from '~/components/TextField';
-import ChargingStation from '~/components/ChargingStation';
-import apiClient from '~/api/client';
 import { router } from 'expo-router';
-import { getData, storeData, removeData } from '~/utils/storage';
+import { useAuth } from '~/context/AuthContext';
+import { useTripChargerPicker } from '~/viewModels/useTripChargerPicker';
+import { searchTripChargers, type TripCharger } from '~/services/TripChargerService';
 
-const Search = () => {
-  const [searchText, setSearchText] = useState('');
-  const [recentSearches, setRecentSearches] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-
+export default function Search() {
+  const { user, token } = useAuth();
+  const catalogue = useTripChargerPicker(token);
+  const [query, setQuery] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  const [openError, setOpenError] = useState('');
+  const results = useMemo(() => query.trim() ? searchTripChargers(catalogue.chargers, query) : [], [catalogue.chargers, query]);
+  const historyKey = user ? `charger-searches:${user.id}` : '';
   useEffect(() => {
-    const fetchSearchResults = async () => {
-      try {
-        const response = await apiClient.get(`/stations/search/${searchText}`);
-        setSearchResults(response.data);
-      } catch (error) {
-        console.error('Error fetching search results:', error);
-      }
-    };
+    let alive = true;
+    setRecent([]);
+    if (historyKey) void AsyncStorage.getItem(historyKey).then(raw => {
+      const value: unknown = raw ? JSON.parse(raw) : [];
+      if (alive && Array.isArray(value)) setRecent(value.filter((item): item is string => typeof item === 'string').slice(0, 5));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [historyKey]);
 
-    if (searchText.length > 2) {
-      setLoading(true);
-      fetchSearchResults();
-      setTimeout(() => { setLoading(false); }, 700); 
-    } else {
-      setSearchResults([]);
+  const open = (charger: TripCharger) => {
+    Keyboard.dismiss(); setOpenError('');
+    if (query.trim() && historyKey) {
+      const next = [query.trim(), ...recent.filter(item => item.toLowerCase() !== query.trim().toLowerCase())].slice(0, 5);
+      setRecent(next); void AsyncStorage.setItem(historyKey, JSON.stringify(next)).catch(() => {});
     }
-  }, [searchText]);
-
-  const saveRecentSearch = async (text) => {
-    await storeData('recentSearches', [...recentSearches, text]);
+    if (charger.source === 'local') router.push({ pathname: '/station', params: { stationId: charger.id } });
+    else if (charger.partnerStation) router.push({ pathname: '/partnerCharger', params: { station: JSON.stringify(charger.partnerStation) } });
+    else setOpenError('This partner charger information is unavailable. Refresh the charger list and try again.');
   };
 
-  const loadRecentSearches = async () => {
-    const searches = await getData('recentSearches');
-    if (searches) {
-      setRecentSearches(searches);
-      }
-  };
-
-  useEffect(() => {
-    loadRecentSearches();
-  }, []);
-
-  const handleNav = (id) => {
-    saveRecentSearch(searchText);
-    loadRecentSearches();
-    router.push({ pathname: "/station" ,params:{stationId:id}});
-  };
-
-  const handleClear = () => {
-    removeData('recentSearches');
-    setRecentSearches([]);
-  }
-  
-  return (
-    <ScrollView className="flex-1 bg-gray-100 p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}>
-      <View className="flex-1 ">
-        <TextField
-          onInput={setSearchText}
-          placeholder="Search for charging stations"
-          searchIcon={true}
-          className="mb-4"
-          value={searchText}
-        />
-        {recentSearches.length > 0 &&
-        <>
-          <View className='flex flex-row justify-between'>
-            <Text className="text-lg font-semibold mb-4 text-[#777777]">Recent searches</Text>
-            <Pressable onPress={() => handleClear()}>
-              <Text className="text-lg font-semibold mb-4 text-[#C70000]">Clear</Text>
-            </Pressable>
-          </View>
-          {recentSearches.slice(-5).reverse().map((search, index) => (
-            <Pressable key={index} onPress={() => setSearchText(search)}>
-              <View className='flex-row items-center'>
-                  <MaterialIcons name='history' size={22} color='#212121' className='mr-2' />
-                  <Text className="text-sm text-[#212121] mr-2">{search}</Text>
-              </View>
-            </Pressable>
-          ))}
-          <View className='h-0.5 w-full bg-gray-300 my-2'></View>
-        </>
-        }
-        <Text className="text-lg font-semibold mb-4 text-[#777777]">Search result(s)</Text>
-        <View className="flex-1">
-        {loading ? (
-          <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" color="#4CAF50"/>
-          </View>
-        ) : searchResults.length > 0 ? (
-          searchResults.map((station) => (
-          <ChargingStation key={station.id} onPress={() => handleNav(station.id)} station={station}/>
-          ))
-        )
-        : searchResults.length === 0 && searchText.length > 2 ? (
-        <View className="flex-1 justify-center items-center">
-          <Text className="text-gray-500 text-center">No results found.</Text>
-        </View>
-        ): 
-        <View className="flex-1 justify-center items-center px-4">
-          <Text className="text-gray-600 text-center">
-            Try searching for charging stations by name or address.
-          </Text>
-        </View>}
-        </View>
+  return <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <View style={styles.searchRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back to map" hitSlop={10}
+        onPress={() => { Keyboard.dismiss(); router.replace('/map/map'); }} style={styles.back}>
+        <MaterialIcons name="arrow-back" size={25} color="#25632B" />
+      </Pressable>
+      <View style={styles.search}>
+        <MaterialIcons name="search" size={22} color="#637268" />
+        <TextInput accessibilityLabel="Search chargers" value={query} onChangeText={setQuery} style={styles.input}
+          placeholder="Search charger" placeholderTextColor="#7B8980" autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
+        {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear charger search" hitSlop={8} onPress={() => setQuery('')}>
+          <MaterialIcons name="cancel" size={20} color="#637268" />
+        </Pressable>}
       </View>
-    </ScrollView>
-  );
+    </View>
+    {!!recent.length && !query.trim() && <>
+      <View style={styles.row}><Text style={styles.heading}>Recent searches</Text>
+        <Pressable accessibilityRole="button" onPress={() => { setRecent([]); if (historyKey) void AsyncStorage.removeItem(historyKey).catch(() => {}); }}><Text style={styles.link}>Clear</Text></Pressable></View>
+      {recent.map(item => <Pressable key={item} onPress={() => setQuery(item)} style={styles.recent}>
+        <MaterialIcons name="history" size={20} color="#637268" /><Text>{item}</Text>
+      </Pressable>)}
+    </>}
+    <Text style={styles.heading}>Search results</Text>
+    {!token && <Text>Please sign in to search chargers.</Text>}
+    {catalogue.loading && <ActivityIndicator color="#25632B" />}
+    {[catalogue.error, ...catalogue.warnings, openError].filter(Boolean).map((message, index) => <Text key={index} style={styles.warning}>{message}</Text>)}
+    {(catalogue.error || catalogue.warnings.length > 0 || openError) && <Pressable accessibilityRole="button" onPress={catalogue.reload} style={styles.retry}>
+      <Text style={styles.link}>Refresh chargers</Text>
+    </Pressable>}
+    {results.map(charger => <Pressable key={`${charger.source}:${charger.id}`} accessibilityRole="button"
+      accessibilityLabel={`Open ${charger.name}`} onPress={() => open(charger)} style={styles.card}>
+      <MaterialIcons name="location-on" size={27} color="#2563EB" />
+      <View style={styles.details}>
+        <Text style={styles.name}>{charger.name}</Text>
+        <Text style={styles.provider}>{charger.operator}</Text>
+        <Text style={styles.address}>{charger.address}</Text>
+        <Text style={styles.source}>{charger.source === 'local' ? 'LOCAL CHARGER' : 'PARTNER CHARGER'}</Text>
+      </View>
+      <MaterialIcons name="chevron-right" size={23} color="#7B8980" />
+    </Pressable>)}
+    {!catalogue.loading && !catalogue.error && !results.length && <Text style={styles.address}>{query.trim()
+      ? 'No matching chargers. Try another name or address.' : 'Search local and partner chargers by name, provider or address.'}</Text>}
+  </ScrollView>;
 }
 
-export default Search;
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#F5F7F5' }, content: { padding: 16, paddingBottom: 120, gap: 14 },
+  searchRow: { flexDirection: 'row', gap: 10, alignItems: 'center' }, back: { paddingVertical: 12, paddingRight: 4 },
+  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12,
+    minHeight: 48, backgroundColor: 'white', borderWidth: 1, borderColor: '#D5E1D8', borderRadius: 14 },
+  input: { flex: 1, minHeight: 48, fontSize: 14, color: '#203529' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, heading: { fontSize: 17, color: '#374B3C', fontWeight: '600' },
+  recent: { flexDirection: 'row', gap: 10, paddingVertical: 8 }, link: { color: '#25632B', fontWeight: '600' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: 'white', borderWidth: 1, borderColor: '#DDE6DF', borderRadius: 16 },
+  details: { flex: 1, gap: 6 }, name: { fontSize: 18, color: '#203529', fontWeight: '700' },
+  provider: { fontSize: 13, color: '#25632B' }, address: { color: '#637268', lineHeight: 20 },
+  source: { fontSize: 10, letterSpacing: 0.8, fontWeight: '700', color: '#637268', marginTop: 2 },
+  warning: { color: '#8A4B00', lineHeight: 21 }, retry: { paddingVertical: 10 },
+});

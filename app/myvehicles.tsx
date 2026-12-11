@@ -1,7 +1,7 @@
-import React, { useCallback, useState, useRef, use } from 'react';
+import React, { useCallback, useState, useRef } from 'react';
 import {
     SafeAreaView, View, Text, TouchableOpacity, ScrollView,
-    ActivityIndicator, Image, RefreshControl, Alert, Animated
+    ActivityIndicator, Image, RefreshControl, Alert
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -28,7 +28,7 @@ const getVehicleDisplayData = (vehicle) => {
     };
 };
 
-const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefault, onDelete }) => {
+const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefault, onDelete, removing }) => {
     const data = getVehicleDisplayData(vehicle);
     const swipeableRef = useRef(null);
 
@@ -36,24 +36,10 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
         swipeableRef.current?.close();
     };
 
-    const renderRightActions = (progress, dragX) => {
-        return (
-            <View className="flex-row items-center mb-4 ml-2">
-                <TouchableOpacity
-                    onPress={() => { closeSwipe(); onDelete(vehicle.id); }}
-                    className="bg-red-500 justify-center items-center w-24 h-full rounded-xl shadow-sm"
-                >
-                    <MaterialIcons name="delete" size={24} color="white" />
-                    <Text className="text-white text-xs font-bold mt-1">Delete</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    };
-
-    const renderLeftActions = (progress, dragX) => {
+    const renderLeftActions = () => {
         if (vehicle.is_default) return null;
         return (
-            <View className="flex-row items-center mb-4 mr-2">
+            <View className="flex-row items-center mr-2">
                 <TouchableOpacity
                     onPress={() => { closeSwipe(); onSetDefault(vehicle.id); }}
                     className="bg-blue-500 justify-center items-center w-24 h-full rounded-xl shadow-sm"
@@ -66,7 +52,7 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
     };
 
     const CardContent = (
-        <View className={`bg-white rounded-2xl p-4 shadow-lg flex-row items-center mb-4 border-2 
+        <View className={`bg-white p-4 flex-row items-center border-2 ${isSelectionMode ? 'rounded-2xl mb-4 shadow-lg' : 'rounded-t-2xl'}
             ${isSelected ? 'border-green-500 bg-green-50' : 'border-transparent'}`}
         >
             {isSelectionMode && (
@@ -122,18 +108,23 @@ const VehicleCard = ({ vehicle, isSelected, isSelectionMode, onPress, onSetDefau
     }
 
     return (
-        <Swipeable
-            ref={swipeableRef}
-            renderRightActions={renderRightActions}
-            renderLeftActions={renderLeftActions}
-            friction={2}
-            leftThreshold={40}
-            rightThreshold={40}
-        >
-            <TouchableOpacity className='' onPress={onPress} activeOpacity={0.9}>
-                {CardContent}
+        <View className="bg-white rounded-2xl shadow-lg mb-4">
+            <Swipeable ref={swipeableRef} renderLeftActions={renderLeftActions} friction={2} leftThreshold={40}>
+                <TouchableOpacity onPress={onPress} activeOpacity={0.9}>
+                    {CardContent}
+                </TouchableOpacity>
+            </Swipeable>
+            <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`Remove vehicle ${data.plate}`}
+                disabled={removing}
+                onPress={() => { closeSwipe(); onDelete(vehicle); }}
+                className="flex-row items-center self-end px-4 py-3"
+            >
+                <MaterialIcons name="delete-outline" size={20} color="#B91C1C" />
+                <Text className="ml-2 font-semibold text-red-700">{removing ? 'Removing…' : 'Remove vehicle'}</Text>
             </TouchableOpacity>
-        </Swipeable>
+        </View>
     );
 };
 
@@ -146,10 +137,16 @@ const MyVehicle = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [selectedVehicleId, setSelectedVehicleId] = useState(null);
+    const [loadError, setLoadError] = useState('');
+    const [removingId, setRemovingId] = useState(null);
+    const loadRequest = useRef(0);
 
     const fetchVehicles = async () => {
+        const request = ++loadRequest.current;
+        setLoadError('');
         try {
             const response = await apiClient.get('/vehicles');
+            if (request !== loadRequest.current) return;
             let vehicleList = response.data.data || [];
             vehicleList.sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
             setVehicles(vehicleList);
@@ -169,10 +166,12 @@ const MyVehicle = () => {
                 }
             }
         } catch (error) {
-            console.error("Fetch vehicles error", error);
+            if (request === loadRequest.current) setLoadError('Could not load vehicles. Pull down to retry.');
         } finally {
-            setIsLoading(false);
-            setRefreshing(false);
+            if (request === loadRequest.current) {
+                setIsLoading(false);
+                setRefreshing(false);
+            }
         }
     };
 
@@ -210,21 +209,28 @@ const MyVehicle = () => {
             Alert.alert("Success", "Default vehicle updated.");
             fetchVehicles();
         } catch (error) {
-            Alert.alert("Error", "Failed to update default vehicle.", error.message);
+            Alert.alert("Error", error.response?.data?.message || "Failed to update default vehicle.");
         }
     };
 
-    const handleDelete = (id) => {
-        Alert.alert("Delete Vehicle", "Are you sure?", [
+    const handleDelete = (vehicle) => {
+        if (removingId !== null) return;
+        const { id } = vehicle;
+        const { fullName, plate } = getVehicleDisplayData(vehicle);
+        Alert.alert("Remove vehicle", `Remove ${fullName} (${plate}) from My Vehicles?`, [
             { text: "Cancel", style: "cancel" },
             {
-                text: "Delete", style: "destructive",
+                text: "Remove", style: "destructive",
                 onPress: async () => {
+                    setRemovingId(id);
                     try {
                         await apiClient.delete(`/vehicles/${id}`);
                         setVehicles(prev => prev.filter(v => v.id !== id));
+                        await fetchVehicles();
                     } catch (error) {
-                        Alert.alert("Error", "Failed to delete vehicle.");
+                        Alert.alert("Could not remove vehicle", error.response?.data?.message || "Please try again.");
+                    } finally {
+                        setRemovingId(null);
                     }
                 }
             }
@@ -256,17 +262,18 @@ const MyVehicle = () => {
                         <Text className="text-2xl font-bold text-gray-800 mb-2 px-4">
                             {isSelection ? "Select Vehicle" : "My Vehicles"}
                         </Text>
+                        {!!loadError && <Text className="text-amber-800 mb-4 px-4">{loadError}</Text>}
 
-                        {!isSelection && (
+                        {!isSelection && vehicles.length > 1 && (
                             <Text className="text-gray-400 text-xs mb-4 px-4">
-                                Swipe left to delete, right to set default.
+                                Swipe right to set a default vehicle.
                             </Text>
                         )}
 
                         {vehicles.length === 0 && (
                             <View className="items-center mt-10">
                                 <MaterialIcons name="directions-car" size={60} color="#E0E0E0" />
-                                <Text className="text-gray-400 mt-2">No vehicles found.</Text>
+                                <Text className="text-gray-400 mt-2">{loadError ? 'Vehicles are currently unavailable.' : 'No vehicles found.'}</Text>
                             </View>
                         )}
 
@@ -279,6 +286,7 @@ const MyVehicle = () => {
                                 onPress={() => handlePress(vehicle)}
                                 onSetDefault={handleSetDefault}
                                 onDelete={handleDelete}
+                                removing={removingId === vehicle.id}
                             />
                         ))}
 

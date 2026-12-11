@@ -4,10 +4,12 @@ import * as Notifications from 'expo-notifications';
 import { saveNotification } from '~/utils/storage';
 import { syncDeviceToken } from '~/services/notificationService';
 
-export const usePushNotifications = (userId: number) => {
+export const usePushNotifications = (userId?: number, authToken?: string | null) => {
   useEffect(() => {
+    if (!userId || !authToken) return;
+
     const init = async () => {
-      await syncDeviceToken(userId);
+      await syncDeviceToken(userId, authToken);
 
       const initialNotification = await messaging().getInitialNotification();
       if (initialNotification) {
@@ -42,5 +44,5 @@ export const usePushNotifications = (userId: number) => {
       unsubscribeForeground();
       unsubscribeBackground();
     };
-  }, [userId]);
+  }, [userId, authToken]);
 };

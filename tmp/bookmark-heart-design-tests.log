@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: Home bookmark cards omit the entire connector section while retaining station details and actions
+ok 1 - Home bookmark cards omit the entire connector section while retaining station details and actions
+  ---
+  duration_ms: 611.2355
+  type: 'test'
+  ...
+# Subtest: local and partner detail pages share the page frame, with working Back to map and preserved charger identity
+ok 2 - local and partner detail pages share the page frame, with working Back to map and preserved charger identity
+  ---
+  duration_ms: 499.7838
+  type: 'test'
+  ...
+# Subtest: the full-page partner bookmark button matches local actions and retains loading and error safeguards
+ok 3 - the full-page partner bookmark button matches local actions and retains loading and error safeguards
+  ---
+  duration_ms: 75.8486
+  type: 'test'
+  ...
+# Subtest: the shared bottom navigation works in both tab screens and partner detail pages
+ok 4 - the shared bottom navigation works in both tab screens and partner detail pages
+  ---
+  duration_ms: 144.243
+  type: 'test'
+  ...
+# Subtest: the local map bookmark button saves the selected station and offers removal and retry states
+ok 5 - the local map bookmark button saves the selected station and offers removal and retry states
+  ---
+  duration_ms: 20.6354
+  type: 'test'
+  ...
+# Subtest: local payment completion offers Back to Home without opening a review prompt
+ok 6 - local payment completion offers Back to Home without opening a review prompt
+  ---
+  duration_ms: 153.4215
+  type: 'test'
+  ...
+# Subtest: Local Demo Charger A can be saved once, reopened as saved and removed using its bookmark ID
+ok 7 - Local Demo Charger A can be saved once, reopened as saved and removed using its bookmark ID
+  ---
+  duration_ms: 372.5716
+  type: 'test'
+  ...
+# Subtest: a failed or uncertain save shows an error and Retry checks the actual saved state
+ok 8 - a failed or uncertain save shows an error and Retry checks the actual saved state
+  ---
+  duration_ms: 68.1939
+  type: 'test'
+  ...
+# Subtest: changing the account or station ignores late bookmark results
+ok 9 - changing the account or station ignores late bookmark results
+  ---
+  duration_ms: 62.5261
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2336.4465

@@ -14,6 +14,7 @@ import { useStripe } from '@stripe/stripe-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
+import { requireStripeTestKey } from '~/services/WalletPaymentService';
 const Wallet = () => {
     const router = useRouter();
     const { initPaymentSheet, presentPaymentSheet, retrieveSetupIntent } = useStripe();
@@ -56,6 +57,7 @@ const Wallet = () => {
     const handleAddCard = async () => {
         setAddingCard(true);
         try {
+            requireStripeTestKey();
             // A. Get Setup Intent
             const response = await apiClient.get('/payment/setup-intent');
             const clientSecret = response.data.client_secret;

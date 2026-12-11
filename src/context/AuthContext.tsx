@@ -4,11 +4,14 @@ import { router } from 'expo-router';
 import apiClient from '~/api/client';
 
 
-const AuthContext = createContext();
+type AuthUser = { id: number; [key: string]: any };
+type AuthState = { user: AuthUser | null; token: string | null; isLoading: boolean;
+    login: (user: AuthUser, token: string) => Promise<void>; logout: () => Promise<void> };
+const AuthContext = createContext<AuthState | undefined>(undefined);
 
-export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+    const [user, setUser] = useState<AuthUser | null>(null);
+    const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -31,12 +34,11 @@ export const AuthProvider = ({ children }) => {
         loadUser();
     }, []);
 
-    const login = async (userData, authToken) => {
-        setUser(userData);
-        setToken(authToken);
-
+    const login = async (userData: AuthUser, authToken: string) => {
         await SecureStore.setItemAsync('user_info', JSON.stringify(userData));
         await SecureStore.setItemAsync('user_token', authToken);
+        setToken(authToken);
+        setUser(userData);
         router.replace('/(tabs)');
     };
 
@@ -65,4 +67,8 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+    const value = useContext(AuthContext);
+    if (!value) throw new Error('Authentication is unavailable outside the app provider.');
+    return value;
+};

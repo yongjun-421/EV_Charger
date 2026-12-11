@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
     SafeAreaView,
     View,
@@ -10,16 +10,18 @@ import {
     FlatList,
     Alert
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import apiClient from '~/api/client';
-import ReviewModal from '~/components/Modal/ReviewModal';
 
 const PaymentSummary = () => {
     const router = useRouter();
-    const { sessionId } = useLocalSearchParams();
+    const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
 
     const [loading, setLoading] = useState(true);
+    const [waitingForCharger, setWaitingForCharger] = useState(false);
+    const [loadError, setLoadError] = useState('');
+    const [loadAttempt, setLoadAttempt] = useState(0);
     const [processing, setProcessing] = useState(false);
 
     const [session, setSession] = useState(null);
@@ -35,23 +37,54 @@ const PaymentSummary = () => {
 
     const [selectedVoucher, setSelectedVoucher] = useState(null);
     const [showVoucherModal, setShowVoucherModal] = useState(false);
-    const [modalVisibile, setModalVisible] = useState(false);
+    useFocusEffect(useCallback(() => {
+        const controller = new AbortController();
+        const options = { signal: controller.signal };
+        let pollTimer: ReturnType<typeof setTimeout> | undefined;
+        const deadline = Date.now() + 45_000;
 
-    const closeModal = () => {
-        setModalVisible(false);
-        router.replace('/(tabs)');
-    };
-    useEffect(() => {
+        setLoading(true);
+        setWaitingForCharger(false);
+        setLoadError('');
+        setSession(null);
+
         const loadData = async () => {
             try {
-                const [sessionRes, voucherRes, tierRes, planRes] = await Promise.all([
-                    apiClient.get(`/sessions/${sessionId}`),
-                    apiClient.get('/my-active-vouchers'),
-                    apiClient.get('/my-tier'),
-                    apiClient.get('/my-plan')
-                ]);
+                if (!sessionId || !/^\d+$/.test(sessionId)) {
+                    throw new Error('No charging session was selected.');
+                }
+                const { data: record } = await apiClient.get(`/sessions/${sessionId}`, options);
+                if (controller.signal.aborted) return;
+                if (record.status !== 'completed') {
+                    setWaitingForCharger(true);
+                    if (Date.now() < deadline) {
+                        pollTimer = setTimeout(loadData, 2500);
+                    } else {
+                        setLoadError('The charger has yet to confirm the session ended.');
+                        setLoading(false);
+                    }
+                    return;
+                }
+                if (record.cost == null) {
+                    setLoadError('The final charging cost is unavailable.');
+                    setLoading(false);
+                    return;
+                }
+                if (record.can_pay === false && record.payment_status !== 'paid') {
+                    setLoadError('Payment is unavailable for this session.');
+                    setLoading(false);
+                    return;
+                }
 
-                setSession(sessionRes.data);
+                setWaitingForCharger(false);
+                const [voucherRes, tierRes, planRes] = await Promise.all([
+                    apiClient.get('/my-active-vouchers', options),
+                    apiClient.get('/my-tier', options),
+                    apiClient.get('/my-plan', options)
+                ]);
+                if (controller.signal.aborted) return;
+
+                setSession(record);
                 setVouchers(voucherRes.data.data);
 
                 const tierData = tierRes.data.data;
@@ -64,16 +97,20 @@ const PaymentSummary = () => {
                     planName: planData?.plan_name || '',
                     pointRate: planData?.point_rate ? parseFloat(planData.point_rate) : 1.0
                 });
+                setLoading(false);
             } catch (error) {
+                if (controller.signal.aborted) return;
                 console.error("Summary Load Error", error);
-                Alert.alert("Error", "Could not load session details.");
-                router.back();
-            } finally {
+                setLoadError('Could not load the charging summary.');
                 setLoading(false);
             }
         };
         loadData();
-    }, [sessionId]);
+        return () => {
+            controller.abort();
+            clearTimeout(pollTimer);
+        };
+    }, [sessionId, loadAttempt]));
 
     const grossCost = session ? parseFloat(session.cost || 0) : 0;
 
@@ -105,6 +142,7 @@ const PaymentSummary = () => {
 
 
     const handleConfirmPayment = async () => {
+        if (processing || !session || session.payment_status === 'paid') return;
         setProcessing(true);
         try {
             const response = await apiClient.post('/charging-sessions/finalize', {
@@ -113,12 +151,13 @@ const PaymentSummary = () => {
             });
 
             const result = response.data.data;
+            setSession(current => current ? { ...current, payment_status: 'paid', net_cost: result.net_amount } : current);
 
             Alert.alert(
                 "Payment Successful",
                 `You have successfully paid RM ${parseFloat(result.net_amount).toFixed(2)}. `,
                
-                [{ text: "OK", onPress: () => setModalVisible(true) }]
+                [{ text: "OK" }]
             );
 
         } catch (error) {
@@ -205,13 +244,26 @@ const PaymentSummary = () => {
         return (
             <SafeAreaView className="flex-1 justify-center items-center bg-gray-50">
                 <ActivityIndicator size="large" color="#4CAF50" />
+                {waitingForCharger && (
+                    <Text className="mt-3 text-gray-600">Waiting for the charger to confirm the session ended…</Text>
+                )}
+            </SafeAreaView>
+        );
+    }
+    if (loadError || !session) {
+        return (
+            <SafeAreaView className="flex-1 justify-center items-center bg-gray-50 px-6">
+                <Text className="text-center text-gray-700">{loadError || 'The charging summary is unavailable.'}</Text>
+                <TouchableOpacity className="mt-4 p-3" onPress={() => setLoadAttempt(attempt => attempt + 1)}>
+                    <Text className="font-bold text-green-700">Check again</Text>
+                </TouchableOpacity>
             </SafeAreaView>
         );
     }
 
     const startTime = new Date(session.start_time);
     const endTime = new Date(session.end_time);
-    const durationMins = Math.floor((endTime - startTime) / 60000);
+    const durationMins = Math.floor((endTime.getTime() - startTime.getTime()) / 60000);
 
     return (
         <SafeAreaView className="flex-1 bg-gray-50">
@@ -322,8 +374,10 @@ const PaymentSummary = () => {
                     <View className="h-px bg-gray-200 mb-4" />
 
                     <View className="flex-row justify-between items-center">
-                        <Text className="text-xl font-bold text-gray-800">Net Payable</Text>
-                        <Text className="text-3xl font-extrabold text-[#4CAF50]">RM {netPayable.toFixed(2)}</Text>
+                        <Text className="text-xl font-bold text-gray-800">{session.payment_status === 'paid' ? 'Paid' : 'Net Payable'}</Text>
+                        <Text className="text-3xl font-extrabold text-[#4CAF50]">
+                            RM {(session.payment_status === 'paid' ? Number(session.net_cost ?? session.cost) : netPayable).toFixed(2)}
+                        </Text>
                     </View>
                 </View>
                 <View className="flex-row items-center justify-center mb-6">
@@ -343,18 +397,17 @@ const PaymentSummary = () => {
 
             <View className="absolute bottom-0 w-full p-4 bg-white border-t border-gray-100 shadow-lg">
                 <TouchableOpacity
-                    onPress={handleConfirmPayment}
+                    onPress={session.payment_status === 'paid' ? () => router.replace('/(tabs)') : handleConfirmPayment}
                     disabled={processing}
                     className={`rounded-xl p-4 shadow-sm items-center ${processing ? 'bg-green-300' : 'bg-[#4CAF50]'}`}
                 >
                     {processing ? (
                         <ActivityIndicator color="white" />
                     ) : (
-                        <Text className="text-white font-bold text-lg">Confirm Payment</Text>
+                        <Text className="text-white font-bold text-lg">{session.payment_status === 'paid' ? 'Back to Home' : 'Confirm payment'}</Text>
                     )}
                 </TouchableOpacity>
             </View>
-            <ReviewModal showModal={modalVisibile} closeModal={closeModal} stationId={session.charger?.station_id}/>
             {renderVoucherModal()}
         </SafeAreaView>
     );

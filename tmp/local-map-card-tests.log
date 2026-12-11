@@ -1,0 +1,1262 @@
+TAP version 13
+# Subtest: arrival charger choices keep local and partner identities, sort by distance and exclude distant stations
+ok 1 - arrival charger choices keep local and partner identities, sort by distance and exclude distant stations
+  ---
+  duration_ms: 172.632
+  type: 'test'
+  ...
+# Subtest: a catalog outage retains the other source and explains which chargers are missing
+ok 2 - a catalog outage retains the other source and explains which chargers are missing
+  ---
+  duration_ms: 123.6793
+  type: 'test'
+  ...
+# Subtest: two unavailable catalogs show a retry error, while malformed local data cannot become a selectable charger
+ok 3 - two unavailable catalogs show a retry error, while malformed local data cannot become a selectable charger
+  ---
+  duration_ms: 292.3783
+  type: 'test'
+  ...
+# Subtest: arrival lists ignore late requests after leaving or switching accounts, and reload when returning
+ok 4 - arrival lists ignore late requests after leaving or switching accounts, and reload when returning
+  ---
+  duration_ms: 108.5119
+  type: 'test'
+  ...
+# Subtest: destination arrival offers charging at the verified target and blocks a failed location check
+ok 5 - destination arrival offers charging at the verified target and blocks a failed location check
+  ---
+  duration_ms: 660.2081
+  type: 'test'
+  ...
+# Subtest: arrival carries only the charger belonging to the reached destination or intermediate stop
+ok 6 - arrival carries only the charger belonging to the reached destination or intermediate stop
+  ---
+  duration_ms: 206.2817
+  type: 'test'
+  ...
+# Subtest: selecting a local charger opens its station, while selecting an OCPI charger opens its existing charging controls
+ok 7 - selecting a local charger opens its station, while selecting an OCPI charger opens its existing charging controls
+  ---
+  duration_ms: 60.5511
+  type: 'test'
+  ...
+# Subtest: planned provider selection matches source and ID, supports choosing another, and never substitutes a missing charger
+ok 8 - planned provider selection matches source and ID, supports choosing another, and never substitutes a missing charger
+  ---
+  duration_ms: 56.5237
+  type: 'test'
+  ...
+# Subtest: charger references reject malformed data while preserving separate local and provider identities
+ok 9 - charger references reject malformed data while preserving separate local and provider identities
+  ---
+  duration_ms: 14.4766
+  type: 'test'
+  ...
+# FCM Token: same-device-token
+# Token synced with backend
+# FCM Token: same-device-token
+# Token synced with backend
+# Subtest: login persists credentials before exposing the authenticated state
+ok 10 - login persists credentials before exposing the authenticated state
+  ---
+  duration_ms: 587.1954
+  type: 'test'
+  ...
+# Subtest: push notifications do not start until both the user and session are available
+ok 11 - push notifications do not start until both the user and session are available
+  ---
+  duration_ms: 155.2705
+  type: 'test'
+  ...
+# Subtest: the same device token is synced for each signed-in account
+ok 12 - the same device token is synced for each signed-in account
+  ---
+  duration_ms: 144.8802
+  type: 'test'
+  ...
+# Subtest: QR lookup uses one fixed member endpoint and validates local and simulated response identities
+ok 13 - QR lookup uses one fixed member endpoint and validates local and simulated response identities
+  ---
+  duration_ms: 143.2766
+  type: 'test'
+  ...
+# Subtest: empty, oversized and control-character codes fail before requesting the backend
+ok 14 - empty, oversized and control-character codes fail before requesting the backend
+  ---
+  duration_ms: 5.0361
+  type: 'test'
+  ...
+# Subtest: duplicate camera callbacks open one verified charger and never start charging
+ok 15 - duplicate camera callbacks open one verified charger and never start charging
+  ---
+  duration_ms: 173.8033
+  type: 'test'
+  ...
+# Subtest: lookup failures allow retry and unsigned or invalid scans cannot navigate
+ok 16 - lookup failures allow retry and unsigned or invalid scans cannot navigate
+  ---
+  duration_ms: 126.8757
+  type: 'test'
+  ...
+# Subtest: blur, background, account changes and unmount abort lookups and ignore late responses
+ok 17 - blur, background, account changes and unmount abort lookups and ignore late responses
+  ---
+  duration_ms: 412.1382
+  type: 'test'
+  ...
+# Subtest: delayed camera callbacks cannot begin a lookup after blur or an account switch
+ok 18 - delayed camera callbacks cannot begin a lookup after blur or an account switch
+  ---
+  duration_ms: 34.6628
+  type: 'test'
+  ...
+# Subtest: manual entry submits the complete code only on Open charger and pauses the camera while typing
+ok 19 - manual entry submits the complete code only on Open charger and pauses the camera while typing
+  ---
+  duration_ms: 119.8564
+  type: 'test'
+  ...
+# Subtest: camera unmounts its native preview when disabled and suppresses repeated detections
+ok 20 - camera unmounts its native preview when disabled and suppresses repeated detections
+  ---
+  duration_ms: 76.0332
+  type: 'test'
+  ...
+# Subtest: one unavailable bill does not block other final costs from reaching the dashboard
+ok 21 - one unavailable bill does not block other final costs from reaching the dashboard
+  ---
+  duration_ms: 590.3364
+  type: 'test'
+  ...
+# Subtest: dashboard retains totals during outages and ignores results after navigation or account changes
+ok 22 - dashboard retains totals during outages and ignores results after navigation or account changes
+  ---
+  duration_ms: 183.3157
+  type: 'test'
+  ...
+# Subtest: cost estimates use a separate endpoint and preserve the selected source, connector, mode and amount
+ok 23 - cost estimates use a separate endpoint and preserve the selected source, connector, mode and amount
+  ---
+  duration_ms: 839.344
+  type: 'test'
+  ...
+# Subtest: invalid quantities never request estimates and malformed or stale totals cannot appear as a quote
+ok 24 - invalid quantities never request estimates and malformed or stale totals cannot appear as a quote
+  ---
+  duration_ms: 314.7956
+  type: 'test'
+  ...
+# Subtest: changing quantity, connector or mode clears the estimate and ignores earlier calculations
+ok 25 - changing quantity, connector or mode clears the estimate and ignores earlier calculations
+  ---
+  duration_ms: 275.2518
+  type: 'test'
+  ...
+# Subtest: leaving the screen ignores late results and a missing selected connector cannot be substituted silently
+ok 26 - leaving the screen ignores late results and a missing selected connector cannot be substituted silently
+  ---
+  duration_ms: 226.0591
+  type: 'test'
+  ...
+# Subtest: refresh failure cannot reuse an old quote or pretend prices are current
+ok 27 - refresh failure cannot reuse an old quote or pretend prices are current
+  ---
+  duration_ms: 117.0555
+  type: 'test'
+  ...
+# Subtest: estimate screen presents the full price breakdown without charging or payment controls
+ok 28 - estimate screen presents the full price breakdown without charging or payment controls
+  ---
+  duration_ms: 128.2784
+  type: 'test'
+  ...
+# Subtest: local map charger cards do not offer a separate charging estimate
+ok 29 - local map charger cards do not offer a separate charging estimate
+  ---
+  duration_ms: 27.4132
+  type: 'test'
+  ...
+# Subtest: local map details use the shared partner design and keep local station actions and prices
+ok 30 - local map details use the shared partner design and keep local station actions and prices
+  ---
+  duration_ms: 34.6868
+  type: 'test'
+  ...
+# Subtest: starting a nearby demo charge at the root navigator goes Home without a stack-pop action
+ok 31 - starting a nearby demo charge at the root navigator goes Home without a stack-pop action
+  ---
+  duration_ms: 1102.6592
+  type: 'test'
+  ...
+# Subtest: a distant charger cannot send a start request even if its disabled button handler is called
+ok 32 - a distant charger cannot send a start request even if its disabled button handler is called
+  ---
+  duration_ms: 311.4652
+  type: 'test'
+  ...
+# Subtest: leaving the charger before the fresh Start check prevents both charging and navigation
+ok 33 - leaving the charger before the fresh Start check prevents both charging and navigation
+  ---
+  duration_ms: 106.7926
+  type: 'test'
+  ...
+# Subtest: a distant map charger offers reservation while automatic location checking stays active
+ok 34 - a distant map charger offers reservation while automatic location checking stays active
+  ---
+  duration_ms: 131.2728
+  type: 'test'
+  ...
+# Subtest: a nearby map charger allows immediate charger and vehicle selection without a booking
+ok 35 - a nearby map charger allows immediate charger and vehicle selection without a booking
+  ---
+  duration_ms: 201.1953
+  type: 'test'
+  ...
+# Subtest: the map disables further reservations when all its chargers are reserved
+ok 36 - the map disables further reservations when all its chargers are reserved
+  ---
+  duration_ms: 152.1329
+  type: 'test'
+  ...
+# Subtest: Home and details use the same server percentage without advancing energy on the clock
+ok 37 - Home and details use the same server percentage without advancing energy on the clock
+  ---
+  duration_ms: 7.0134
+  type: 'test'
+  ...
+# Subtest: stop, completion and stale readings freeze the timer and stop the charging animation
+ok 38 - stop, completion and stale readings freeze the timer and stop the charging animation
+  ---
+  duration_ms: 0.604
+  type: 'test'
+  ...
+# Subtest: pending and older sessions stay unknown and full battery has zero left
+ok 39 - pending and older sessions stay unknown and full battery has zero left
+  ---
+  duration_ms: 0.7217
+  type: 'test'
+  ...
+# Subtest: invalid percentages cannot enter either screen and legacy responses still parse
+ok 40 - invalid percentages cannot enter either screen and legacy responses still parse
+  ---
+  duration_ms: 2.5197
+  type: 'test'
+  ...
+# Subtest: the shared card sends integer native accessibility ranges while keeping fractional battery text and ring values
+ok 41 - the shared card sends integer native accessibility ranges while keeping fractional battery text and ring values
+  ---
+  duration_ms: 437.6947
+  type: 'test'
+  ...
+# Subtest: the running estimate distinguishes zero from unavailable and rejects invalid money
+ok 42 - the running estimate distinguishes zero from unavailable and rejects invalid money
+  ---
+  duration_ms: 0.7692
+  type: 'test'
+  ...
+# Subtest: charging becomes available within 100 m and blocks leaving, stale GPS, low accuracy and missing coordinates
+ok 43 - charging becomes available within 100 m and blocks leaving, stale GPS, low accuracy and missing coordinates
+  ---
+  duration_ms: 3.5584
+  type: 'test'
+  ...
+# Subtest: the location check requests a fresh fix, handles denied permissions and never uses a saved map position
+ok 44 - the location check requests a fresh fix, handles denied permissions and never uses a saved map position
+  ---
+  duration_ms: 63.6356
+  type: 'test'
+  ...
+# Subtest: location tracking disables Start when moving away or when a reading expires, and cleans up on blur
+ok 45 - location tracking disables Start when moving away or when a reading expires, and cleans up on blur
+  ---
+  duration_ms: 114.4727
+  type: 'test'
+  ...
+# Subtest: mixed charging records preserve source, simulation labels, zero costs and missing readings
+ok 46 - mixed charging records preserve source, simulation labels, zero costs and missing readings
+  ---
+  duration_ms: 393.6942
+  type: 'test'
+  ...
+# Subtest: combined totals validate incomplete costs without interpreting them as free charging
+ok 47 - combined totals validate incomplete costs without interpreting them as free charging
+  ---
+  duration_ms: 101.204
+  type: 'test'
+  ...
+# Subtest: history and detail fetches stay on fixed routes and reject mismatched record identity
+ok 48 - history and detail fetches stay on fixed routes and reject mismatched record identity
+  ---
+  duration_ms: 203.1141
+  type: 'test'
+  ...
+# Subtest: load more deduplicates entries and retains loaded history if the next page fails
+ok 49 - load more deduplicates entries and retains loaded history if the next page fails
+  ---
+  duration_ms: 78.2851
+  type: 'test'
+  ...
+# Subtest: refresh and navigation ignore older pending requests, including across account changes
+ok 50 - refresh and navigation ignore older pending requests, including across account changes
+  ---
+  duration_ms: 53.3602
+  type: 'test'
+  ...
+# Subtest: charging needs explicit vehicle selection and refresh removes a deleted selection
+ok 51 - charging needs explicit vehicle selection and refresh removes a deleted selection
+  ---
+  duration_ms: 298.0121
+  type: 'test'
+  ...
+# Subtest: returning from Add Vehicle refreshes choices, and failed refresh prevents charging
+ok 52 - returning from Add Vehicle refreshes choices, and failed refresh prevents charging
+  ---
+  duration_ms: 50.5761
+  type: 'test'
+  ...
+# Subtest: vehicles from a previous account or a closed panel cannot populate the current chooser
+ok 53 - vehicles from a previous account or a closed panel cannot populate the current chooser
+  ---
+  duration_ms: 53.34
+  type: 'test'
+  ...
+# Subtest: vehicle choices use member API data and reject unusable identities
+ok 54 - vehicle choices use member API data and reject unusable identities
+  ---
+  duration_ms: 297.5427
+  type: 'test'
+  ...
+# Subtest: checkout waits for stop confirmation, then bills and confirms payment without ongoing-session controls
+ok 55 - checkout waits for stop confirmation, then bills and confirms payment without ongoing-session controls
+  ---
+  duration_ms: 795.9186
+  type: 'test'
+  ...
+# Subtest: checkout never fetches a final bill for active charging and ignores late work after leaving
+ok 56 - checkout never fetches a final bill for active charging and ignores late work after leaving
+  ---
+  duration_ms: 495.2249
+  type: 'test'
+  ...
+# Subtest: an immediately completed demo stop shows the bill and payment button without a polling delay
+ok 57 - an immediately completed demo stop shows the bill and payment button without a polling delay
+  ---
+  duration_ms: 95.475
+  type: 'test'
+  ...
+# Subtest: insufficient wallet funds cannot submit payment and a failure never shows a receipt
+ok 58 - insufficient wallet funds cannot submit payment and a failure never shows a receipt
+  ---
+  duration_ms: 270.9191
+  type: 'test'
+  ...
+# Subtest: leaving checkout invalidates a previously opened payment confirmation
+ok 59 - leaving checkout invalidates a previously opened payment confirmation
+  ---
+  duration_ms: 83.3898
+  type: 'test'
+  ...
+# Subtest: dashboard preserves unknown cost and validates counts, money and pending identities
+ok 60 - dashboard preserves unknown cost and validates counts, money and pending identities
+  ---
+  duration_ms: 269.4205
+  type: 'test'
+  ...
+# Subtest: dashboard uses its own backend route
+ok 61 - dashboard uses its own backend route
+  ---
+  duration_ms: 47.96
+  type: 'test'
+  ...
+# Subtest: one unavailable bill does not block other final costs from reaching the dashboard
+ok 62 - one unavailable bill does not block other final costs from reaching the dashboard
+  ---
+  duration_ms: 168.2421
+  type: 'test'
+  ...
+# Subtest: dashboard retains totals during outages and ignores results after navigation or account changes
+ok 63 - dashboard retains totals during outages and ignores results after navigation or account changes
+  ---
+  duration_ms: 115.3715
+  type: 'test'
+  ...
+# Subtest: history accepts verified zero-cost bills and distinguishes pending and legacy bills
+ok 64 - history accepts verified zero-cost bills and distinguishes pending and legacy bills
+  ---
+  duration_ms: 38.2218
+  type: 'test'
+  ...
+# Subtest: invalid durations, unfinished sessions, incomplete bills and unsafe pagination are rejected
+ok 65 - invalid durations, unfinished sessions, incomplete bills and unsafe pagination are rejected
+  ---
+  duration_ms: 81.2561
+  type: 'test'
+  ...
+# Subtest: history pagination stays on the member API and rejects non-advancing cursors
+ok 66 - history pagination stays on the member API and rejects non-advancing cursors
+  ---
+  duration_ms: 148.9899
+  type: 'test'
+  ...
+# Subtest: load more deduplicates entries and retains loaded history if the next page fails
+ok 67 - load more deduplicates entries and retains loaded history if the next page fails
+  ---
+  duration_ms: 82.5992
+  type: 'test'
+  ...
+# Subtest: refresh and navigation ignore older pending requests, including across account changes
+ok 68 - refresh and navigation ignore older pending requests, including across account changes
+  ---
+  duration_ms: 60.2355
+  type: 'test'
+  ...
+# Subtest: start eligibility explains stale, occupied and missing-price connectors and picks an available default
+ok 69 - start eligibility explains stale, occupied and missing-price connectors and picks an available default
+  ---
+  duration_ms: 2.7905
+  type: 'test'
+  ...
+# Subtest: opening and returning to the panel refreshes provider availability before enabling start
+ok 70 - opening and returning to the panel refreshes provider availability before enabling start
+  ---
+  duration_ms: 188.7785
+  type: 'test'
+  ...
+# Subtest: refresh failures block starting with cached availability and late responses do not update closed panels
+ok 71 - refresh failures block starting with cached availability and late responses do not update closed panels
+  ---
+  duration_ms: 227.0861
+  type: 'test'
+  ...
+# Subtest: scanned occupied connectors stay selected and cannot silently switch to another available connector
+ok 72 - scanned occupied connectors stay selected and cannot silently switch to another available connector
+  ---
+  duration_ms: 90.596
+  type: 'test'
+  ...
+# Subtest: a scanned connector removed during refresh remains unavailable until the user explicitly selects another
+ok 73 - a scanned connector removed during refresh remains unavailable until the user explicitly selects another
+  ---
+  duration_ms: 27.2111
+  type: 'test'
+  ...
+# Subtest: Home stops once, disables repeat taps, and opens checkout only after an accepted response
+ok 74 - Home stops once, disables repeat taps, and opens checkout only after an accepted response
+  ---
+  duration_ms: 362.0435
+  type: 'test'
+  ...
+# Subtest: failed or unconfirmed stopping keeps Home available without inventing completion
+ok 75 - failed or unconfirmed stopping keeps Home available without inventing completion
+  ---
+  duration_ms: 125.7259
+  type: 'test'
+  ...
+# Subtest: stale confirmation, account switches, blur and background cannot stop or navigate another session
+ok 76 - stale confirmation, account switches, blur and background cannot stop or navigate another session
+  ---
+  duration_ms: 62.0201
+  type: 'test'
+  ...
+# Subtest: local charging uses its own stop and checkout identity
+ok 77 - local charging uses its own stop and checkout identity
+  ---
+  duration_ms: 84.215
+  type: 'test'
+  ...
+# Subtest: home polling retains saved readings on failure, clears completed sessions and stops on blur
+ok 78 - home polling retains saved readings on failure, clears completed sessions and stops on blur
+  ---
+  duration_ms: 310.0203
+  type: 'test'
+  ...
+# Subtest: account switches and backgrounding ignore late responses and stop polling
+ok 79 - account switches and backgrounding ignore late responses and stop polling
+  ---
+  duration_ms: 119.8981
+  type: 'test'
+  ...
+# Subtest: Home combines local and partner bookings in time order with distinct identities
+ok 80 - Home combines local and partner bookings in time order with distinct identities
+  ---
+  duration_ms: 2.9507
+  type: 'test'
+  ...
+# Subtest: Home hides cancelled, finished, past and invalid reservations without confusing UTC dates
+ok 81 - Home hides cancelled, finished, past and invalid reservations without confusing UTC dates
+  ---
+  duration_ms: 0.7256
+  type: 'test'
+  ...
+# Subtest: an unavailable local charging endpoint cannot block saved bookmarks and reservations on Home
+ok 82 - an unavailable local charging endpoint cannot block saved bookmarks and reservations on Home
+  ---
+  duration_ms: 287.4301
+  type: 'test'
+  ...
+# Subtest: partial Home outages retain same-account data while refresh includes partner reservations
+ok 83 - partial Home outages retain same-account data while refresh includes partner reservations
+  ---
+  duration_ms: 187.4723
+  type: 'test'
+  ...
+# Subtest: Home refreshes on return and never reuses private data when an account changes or a screen closes
+ok 84 - Home refreshes on return and never reuses private data when an account changes or a screen closes
+  ---
+  duration_ms: 113.1587
+  type: 'test'
+  ...
+# Subtest: reservation preview buttons use the correct source and keep incomplete loading distinct from empty
+ok 85 - reservation preview buttons use the correct source and keep incomplete loading distinct from empty
+  ---
+  duration_ms: 142.6349
+  type: 'test'
+  ...
+# Subtest: navigation advances turn instructions and time to the charger, then to the final destination
+ok 86 - navigation advances turn instructions and time to the charger, then to the final destination
+  ---
+  duration_ms: 344.8419
+  type: 'test'
+  ...
+# Subtest: rerouting replaces turns and time together and never displays the old instruction off route
+ok 87 - rerouting replaces turns and time together and never displays the old instruction off route
+  ---
+  duration_ms: 273.7459
+  type: 'test'
+  ...
+# Subtest: route progress measures remaining road geometry and distance away from the route
+ok 88 - route progress measures remaining road geometry and distance away from the route
+  ---
+  duration_ms: 1.1213
+  type: 'test'
+  ...
+# Subtest: remaining geometry starts at the projected road position and preserves every upcoming bend
+ok 89 - remaining geometry starts at the projected road position and preserves every upcoming bend
+  ---
+  duration_ms: 0.5709
+  type: 'test'
+  ...
+# Subtest: a nearby-charger arrival map starts at Destination reached and rechecks GPS before charging
+ok 90 - a nearby-charger arrival map starts at Destination reached and rechecks GPS before charging
+  ---
+  duration_ms: 158.8341
+  type: 'test'
+  ...
+# Subtest: Start follows GPS, pauses at the charger, and keeps arrival current until navigation stops
+ok 91 - Start follows GPS, pauses at the charger, and keeps arrival current until navigation stops
+  ---
+  duration_ms: 214.0322
+  type: 'test'
+  ...
+# Subtest: navigation rejects old fixes and releases GPS in the background or after leaving the screen
+ok 92 - navigation rejects old fixes and releases GPS in the background or after leaving the screen
+  ---
+  duration_ms: 220.0494
+  type: 'test'
+  ...
+# Subtest: denied location access leaves navigation stopped with an actionable message
+ok 93 - denied location access leaves navigation stopped with an actionable message
+  ---
+  duration_ms: 126.5059
+  type: 'test'
+  ...
+# Subtest: the browsing map tracks GPS continuously without starting a route and respects camera-follow changes
+ok 94 - the browsing map tracks GPS continuously without starting a route and respects camera-follow changes
+  ---
+  duration_ms: 172.6089
+  type: 'test'
+  ...
+# Subtest: browsing and navigation hand over a single GPS subscription without rebuilding the route
+ok 95 - browsing and navigation hand over a single GPS subscription without rebuilding the route
+  ---
+  duration_ms: 148.7597
+  type: 'test'
+  ...
+# Subtest: browsing retries failed location updates automatically and reads permission again without opening dialogs
+ok 96 - browsing retries failed location updates automatically and reads permission again without opening dialogs
+  ---
+  duration_ms: 180.2187
+  type: 'test'
+  ...
+# Subtest: camera updates wait for map readiness and ignore rapid fixes and stationary GPS jitter
+ok 97 - camera updates wait for map readiness and ignore rapid fixes and stationary GPS jitter
+  ---
+  duration_ms: 191.8773
+  type: 'test'
+  ...
+# Subtest: existing permission never opens another permission activity on Start or app resume
+ok 98 - existing permission never opens another permission activity on Start or app resume
+  ---
+  duration_ms: 180.4136
+  type: 'test'
+  ...
+# Subtest: one permission prompt can background and resume the app without cancelling Start or opening a loop
+ok 99 - one permission prompt can background and resume the app without cancelling Start or opening a loop
+  ---
+  duration_ms: 359.7414
+  type: 'test'
+  ...
+# Subtest: recenter obtains GPS in preview without starting navigation or a continuous watcher
+ok 100 - recenter obtains GPS in preview without starting navigation or a continuous watcher
+  ---
+  duration_ms: 266.6622
+  type: 'test'
+  ...
+# Subtest: leaving the route while permission is pending cannot start navigation later
+ok 101 - leaving the route while permission is pending cannot start navigation later
+  ---
+  duration_ms: 250.1393
+  type: 'test'
+  ...
+# Subtest: moving along the route removes travelled segments, while an off-road fix retains the last verified line
+ok 102 - moving along the route removes travelled segments, while an off-road fix retains the last verified line
+  ---
+  duration_ms: 318.5468
+  type: 'test'
+  ...
+# Subtest: confirmed wrong turns request one road route through the unvisited charger and subsequent GPS follows the new line
+ok 103 - confirmed wrong turns request one road route through the unvisited charger and subsequent GPS follows the new line
+  ---
+  duration_ms: 384.5063
+  type: 'test'
+  ...
+# Subtest: a reached charging stop is omitted from later reroutes only after Continue after charging
+ok 104 - a reached charging stop is omitted from later reroutes only after Continue after charging
+  ---
+  duration_ms: 136.2904
+  type: 'test'
+  ...
+# Subtest: small GPS jumps and imprecise readings do not send automatic routing requests
+ok 105 - small GPS jumps and imprecise readings do not send automatic routing requests
+  ---
+  duration_ms: 176.7659
+  type: 'test'
+  ...
+# Subtest: routing failures retain the previous line and automatic retries are spaced by thirty seconds
+ok 106 - routing failures retain the previous line and automatic retries are spaced by thirty seconds
+  ---
+  duration_ms: 173.4377
+  type: 'test'
+  ...
+# Subtest: stopping, backgrounding, leaving or returning to the old route aborts pending rerouting and ignores late results
+ok 107 - stopping, backgrounding, leaving or returning to the old route aborts pending rerouting and ignores late results
+  ---
+  duration_ms: 705.287
+  type: 'test'
+  ...
+# Subtest: leaving an arrived destination clears charging eligibility and restores navigation, while returning restores eligibility
+ok 108 - leaving an arrived destination clears charging eligibility and restores navigation, while returning restores eligibility
+  ---
+  duration_ms: 118.9838
+  type: 'test'
+  ...
+# Subtest: charging continuation verifies a fresh position instead of trusting the earlier arrived flag
+ok 109 - charging continuation verifies a fresh position instead of trusting the earlier arrived flag
+  ---
+  duration_ms: 123.9712
+  type: 'test'
+  ...
+# Subtest: poor or stale GPS cannot confirm arrival from an older cached fix
+ok 110 - poor or stale GPS cannot confirm arrival from an older cached fix
+  ---
+  duration_ms: 326.4046
+  type: 'test'
+  ...
+# Subtest: newer departure fixes override a delayed cached arrival check, and checks cannot open charging after Stop or leaving
+ok 111 - newer departure fixes override a delayed cached arrival check, and checks cannot open charging after Stop or leaving
+  ---
+  duration_ms: 637.5426
+  type: 'test'
+  ...
+# Subtest: a fresh accurate off-route fix requests directions immediately without a timer or second GPS acquisition
+ok 112 - a fresh accurate off-route fix requests directions immediately without a timer or second GPS acquisition
+  ---
+  duration_ms: 144.776
+  type: 'test'
+  ...
+# Subtest: travelling backwards along the blue route reroutes automatically and resets progress for the replacement route
+ok 113 - travelling backwards along the blue route reroutes automatically and resets progress for the replacement route
+  ---
+  duration_ms: 115.1997
+  type: 'test'
+  ...
+# Subtest: a second wrong turn immediately after a successful reroute does not wait for a cooldown
+ok 114 - a second wrong turn immediately after a successful reroute does not wait for a cooldown
+  ---
+  duration_ms: 143.783
+  type: 'test'
+  ...
+# Subtest: automatic routing refreshes an old watcher position instead of using stale coordinates
+ok 115 - automatic routing refreshes an old watcher position instead of using stale coordinates
+  ---
+  duration_ms: 106.0845
+  type: 'test'
+  ...
+# Subtest: small backwards GPS jitter does not request new directions
+ok 116 - small backwards GPS jitter does not request new directions
+  ---
+  duration_ms: 112.2162
+  type: 'test'
+  ...
+# Subtest: manual retry refreshes GPS and returning to the road during refresh avoids another request
+ok 117 - manual retry refreshes GPS and returning to the road during refresh avoids another request
+  ---
+  duration_ms: 103.7206
+  type: 'test'
+  ...
+# Subtest: automatic retries and GPS timeout errors also work without new movement callbacks
+ok 118 - automatic retries and GPS timeout errors also work without new movement callbacks
+  ---
+  duration_ms: 94.3504
+  type: 'test'
+  ...
+# Subtest: partner bookmark links retain exact provider identity and never open unavailable entries
+ok 119 - partner bookmark links retain exact provider identity and never open unavailable entries
+  ---
+  duration_ms: 156.3316
+  type: 'test'
+  ...
+# Subtest: partner bookmarking checks status, saves once on repeated taps and removes only its bookmark ID
+ok 120 - partner bookmarking checks status, saves once on repeated taps and removes only its bookmark ID
+  ---
+  duration_ms: 116.0274
+  type: 'test'
+  ...
+# Subtest: failed or late bookmark checks cannot claim a charger is saved for another account
+ok 121 - failed or late bookmark checks cannot claim a charger is saved for another account
+  ---
+  duration_ms: 107.1057
+  type: 'test'
+  ...
+# Subtest: map destination preserves the trip form, routes to exact charger coordinates and clears when manually edited
+ok 122 - map destination preserves the trip form, routes to exact charger coordinates and clears when manually edited
+  ---
+  duration_ms: 94.8543
+  type: 'test'
+  ...
+# Subtest: planning to a nearby charger requests battery estimates and opens the arrival map before charging
+ok 123 - planning to a nearby charger requests battery estimates and opens the arrival map before charging
+  ---
+  duration_ms: 204.836
+  type: 'test'
+  ...
+# Subtest: chargers outside the arrival radius and manually specified origins still request genuine road directions
+ok 124 - chargers outside the arrival radius and manually specified origins still request genuine road directions
+  ---
+  duration_ms: 161.9077
+  type: 'test'
+  ...
+# Subtest: failed or cancelled GPS checks cannot open the already-at-charger flow
+ok 125 - failed or cancelled GPS checks cannot open the already-at-charger flow
+  ---
+  duration_ms: 65.5442
+  type: 'test'
+  ...
+# Subtest: new trips default to fresh GPS, allow a manual origin, and never submit after denied GPS access
+ok 126 - new trips default to fresh GPS, allow a manual origin, and never submit after denied GPS access
+  ---
+  duration_ms: 109.3175
+  type: 'test'
+  ...
+# Subtest: trip planning preserves fractional battery capacity and zero SOC and rejects missing data
+ok 127 - trip planning preserves fractional battery capacity and zero SOC and rejects missing data
+  ---
+  duration_ms: 2.7761
+  type: 'test'
+  ...
+# Subtest: saved trip navigation handles direct routes and routes with charging stops
+ok 128 - saved trip navigation handles direct routes and routes with charging stops
+  ---
+  duration_ms: 0.7444
+  type: 'test'
+  ...
+# Subtest: a successful HTTP response without a usable route is not shown as a planned trip
+ok 129 - a successful HTTP response without a usable route is not shown as a planned trip
+  ---
+  duration_ms: 0.6611
+  type: 'test'
+  ...
+# Subtest: trip planner reloads selected vehicles on return and discards planning results from a previous account
+ok 130 - trip planner reloads selected vehicles on return and discards planning results from a previous account
+  ---
+  duration_ms: 63.0245
+  type: 'test'
+  ...
+# Subtest: bookmarks refresh on return, retain saved data on failure and ignore results from another account
+ok 131 - bookmarks refresh on return, retain saved data on failure and ignore results from another account
+  ---
+  duration_ms: 69.3327
+  type: 'test'
+  ...
+# Subtest: arrival-only map data preserves the planned charger and cannot save a zero-distance journey
+ok 132 - arrival-only map data preserves the planned charger and cannot save a zero-distance journey
+  ---
+  duration_ms: 195.3329
+  type: 'test'
+  ...
+# Subtest: saving a route sends all stops in one request and prevents double taps
+ok 133 - saving a route sends all stops in one request and prevents double taps
+  ---
+  duration_ms: 99.5934
+  type: 'test'
+  ...
+# Subtest: turn distance and remaining driving time advance with position and switch legs after charging
+ok 134 - turn distance and remaining driving time advance with position and switch legs after charging
+  ---
+  duration_ms: 13.1262
+  type: 'test'
+  ...
+# Subtest: invalid instructions fall back instead of inventing turns or travel times
+ok 135 - invalid instructions fall back instead of inventing turns or travel times
+  ---
+  duration_ms: 1.4616
+  type: 'test'
+  ...
+# Subtest: roundabouts, U-turns, exits and travel-time labels are readable
+ok 136 - roundabouts, U-turns, exits and travel-time labels are readable
+  ---
+  duration_ms: 8.711
+  type: 'test'
+  ...
+# Subtest: guidance card hides obsolete instructions while rerouting, off route, arrived or without reliable GPS
+ok 137 - guidance card hides obsolete instructions while rerouting, off route, arrived or without reliable GPS
+  ---
+  duration_ms: 39.6915
+  type: 'test'
+  ...
+# Subtest: heading validation respects true north and uses GPS course only with fresh movement evidence
+ok 138 - heading validation respects true north and uses GPS course only with fresh movement evidence
+  ---
+  duration_ms: 1.8065
+  type: 'test'
+  ...
+# Subtest: route orientation is relative to the user heading, including left, right and behind
+ok 139 - route orientation is relative to the user heading, including left, right and behind
+  ---
+  duration_ms: 1.4004
+  type: 'test'
+  ...
+# Subtest: stationary rotation follows the compass; moving course wins until its GPS fix expires
+ok 140 - stationary rotation follows the compass; moving course wins until its GPS fix expires
+  ---
+  duration_ms: 181.2613
+  type: 'test'
+  ...
+# Subtest: heading watcher cleans up on background/blur, ignores late updates and checks existing permission only
+ok 141 - heading watcher cleans up on background/blur, ignores late updates and checks existing permission only
+  ---
+  duration_ms: 428.4197
+  type: 'test'
+  ...
+# Subtest: a heading subscription resolving after leaving the screen is removed
+ok 142 - a heading subscription resolving after leaving the screen is removed
+  ---
+  duration_ms: 69.8009
+  type: 'test'
+  ...
+# Subtest: partner reservation requests preserve times, identity, explicit updates and cancellation
+ok 143 - partner reservation requests preserve times, identity, explicit updates and cancellation
+  ---
+  duration_ms: 133.4815
+  type: 'test'
+  ...
+# Subtest: mismatched bookings and malformed reservation replies cannot appear successful
+ok 144 - mismatched bookings and malformed reservation replies cannot appear successful
+  ---
+  duration_ms: 81.6056
+  type: 'test'
+  ...
+# Subtest: vehicle-based reservations submit no connector choice and verify the saved vehicle
+ok 145 - vehicle-based reservations submit no connector choice and verify the saved vehicle
+  ---
+  duration_ms: 74.0544
+  type: 'test'
+  ...
+# Subtest: reservation list deduplicates pagination and retains rows during failed refresh
+ok 146 - reservation list deduplicates pagination and retains rows during failed refresh
+  ---
+  duration_ms: 184.3381
+  type: 'test'
+  ...
+# Subtest: cancelling requires one explicit request, preserves failed bookings and blocks stale account updates
+ok 147 - cancelling requires one explicit request, preserves failed bookings and blocks stale account updates
+  ---
+  duration_ms: 84.8149
+  type: 'test'
+  ...
+# Subtest: hidden and signed-out reservation pages reject late results
+ok 148 - hidden and signed-out reservation pages reject late results
+  ---
+  duration_ms: 76.4883
+  type: 'test'
+  ...
+# Subtest: future booking form submits the chosen type once and ignores success after an account switch
+ok 149 - future booking form submits the chosen type once and ignores success after an account switch
+  ---
+  duration_ms: 423.9827
+  type: 'test'
+  ...
+# Subtest: booking saved shows a working Back to Home button
+ok 150 - booking saved shows a working Back to Home button
+  ---
+  duration_ms: 251.0644
+  type: 'test'
+  ...
+# Subtest: a charger reserved while the form is open disables selection and submission
+ok 151 - a charger reserved while the form is open disables selection and submission
+  ---
+  duration_ms: 159.4698
+  type: 'test'
+  ...
+# Subtest: Home bookmarks cannot be overwritten by a previous account request
+ok 152 - Home bookmarks cannot be overwritten by a previous account request
+  ---
+  duration_ms: 62.6522
+  type: 'test'
+  ...
+# Subtest: rerouting requests authenticated backend directions, forwards cancellation and decodes the road line
+ok 153 - rerouting requests authenticated backend directions, forwards cancellation and decodes the road line
+  ---
+  duration_ms: 217.3555
+  type: 'test'
+  ...
+# Subtest: empty, oversized and unrelated road geometry cannot replace the current route
+ok 154 - empty, oversized and unrelated road geometry cannot replace the current route
+  ---
+  duration_ms: 52.9129
+  type: 'test'
+  ...
+# Subtest: availability uses the source-specific member endpoint and rejects mismatched, duplicate or malformed charger identities
+ok 155 - availability uses the source-specific member endpoint and rejects mismatched, duplicate or malformed charger identities
+  ---
+  duration_ms: 302.4899
+  type: 'test'
+  ...
+# Subtest: live availability retains a reservation on outages and releases it after a fresh cancellation or expiry response
+ok 156 - live availability retains a reservation on outages and releases it after a fresh cancellation or expiry response
+  ---
+  duration_ms: 168.686
+  type: 'test'
+  ...
+# Subtest: availability polling stops on blur/background and ignores late data after account switches
+ok 157 - availability polling stops on blur/background and ignores late data after account switches
+  ---
+  duration_ms: 128.4746
+  type: 'test'
+  ...
+# Subtest: unconfirmed meter readings stay unknown and invalid readings are rejected
+ok 158 - unconfirmed meter readings stay unknown and invalid readings are rejected
+  ---
+  duration_ms: 557.9914
+  type: 'test'
+  ...
+# Subtest: start and stop use backend identities and never invent successful charging
+ok 159 - start and stop use backend identities and never invent successful charging
+  ---
+  duration_ms: 159.8785
+  type: 'test'
+  ...
+# Subtest: network failures propagate and advise checking saved sessions before retrying
+ok 160 - network failures propagate and advise checking saved sessions before retrying
+  ---
+  duration_ms: 107.8647
+  type: 'test'
+  ...
+# Subtest: starting without a vehicle never sends a command, while old sessions remain readable
+ok 161 - starting without a vehicle never sends a command, while old sessions remain readable
+  ---
+  duration_ms: 148.0637
+  type: 'test'
+  ...
+# Subtest: missing or stale location prevents a start request even with a valid vehicle
+ok 162 - missing or stale location prevents a start request even with a valid vehicle
+  ---
+  duration_ms: 44.8358
+  type: 'test'
+  ...
+# Subtest: bill parser keeps pending bills distinct from zero-cost bills
+ok 163 - bill parser keeps pending bills distinct from zero-cost bills
+  ---
+  duration_ms: 48.7314
+  type: 'test'
+  ...
+# Subtest: bill parser rejects incorrect totals, negative money and invalid periods
+ok 164 - bill parser rejects incorrect totals, negative money and invalid periods
+  ---
+  duration_ms: 81.8682
+  type: 'test'
+  ...
+# Subtest: bill retrieval uses the owning-session backend route
+ok 165 - bill retrieval uses the owning-session backend route
+  ---
+  duration_ms: 58.9163
+  type: 'test'
+  ...
+# Subtest: wallet payment sends explicit consent and requires a verified matching receipt
+ok 166 - wallet payment sends explicit consent and requires a verified matching receipt
+  ---
+  duration_ms: 194.1909
+  type: 'test'
+  ...
+# Subtest: home resumes a pending or active session with a fresh provider reading
+ok 167 - home resumes a pending or active session with a fresh provider reading
+  ---
+  duration_ms: 261.8209
+  type: 'test'
+  ...
+# Subtest: home removes completed sessions and does not treat history as ongoing
+ok 168 - home removes completed sessions and does not treat history as ongoing
+  ---
+  duration_ms: 149.9975
+  type: 'test'
+  ...
+# Subtest: home receives provider outage warnings and never interprets network errors as no session
+ok 169 - home receives provider outage warnings and never interprets network errors as no session
+  ---
+  duration_ms: 124.9976
+  type: 'test'
+  ...
+# Subtest: saved-trip requests validate identity and road geometry instead of opening a different or empty route
+ok 170 - saved-trip requests validate identity and road geometry instead of opening a different or empty route
+  ---
+  duration_ms: 77.4013
+  type: 'test'
+  ...
+# Subtest: opening a saved trip prevents double taps and uses the app preview with the saved vehicle and zero battery value
+ok 171 - opening a saved trip prevents double taps and uses the app preview with the saved vehicle and zero battery value
+  ---
+  duration_ms: 83.8674
+  type: 'test'
+  ...
+# Subtest: late saved routes cannot open after blur, unmount or an account switch, and failures can be retried
+ok 172 - late saved routes cannot open after blur, unmount or an account switch, and failures can be retried
+  ---
+  duration_ms: 42.5235
+  type: 'test'
+  ...
+# Subtest: reopened routes preserve saved place names, hide unknown energy estimates and cannot be saved as duplicates
+ok 173 - reopened routes preserve saved place names, hide unknown energy estimates and cannot be saved as duplicates
+  ---
+  duration_ms: 195.3182
+  type: 'test'
+  ...
+# Subtest: local destinations and stops save local station IDs without becoming OCPI references
+ok 174 - local destinations and stops save local station IDs without becoming OCPI references
+  ---
+  duration_ms: 229.254
+  type: 'test'
+  ...
+# Subtest: failed provider refresh counts cannot be reported as success even when the HTTP request succeeds
+ok 175 - failed provider refresh counts cannot be reported as success even when the HTTP request succeeds
+  ---
+  duration_ms: 144.893
+  type: 'test'
+  ...
+# Subtest: demo prices are isolated from the network and support different connectors and missing tariffs
+ok 176 - demo prices are isolated from the network and support different connectors and missing tariffs
+  ---
+  duration_ms: 41.1066
+  type: 'test'
+  ...
+# Subtest: live requests encode the location identity and use only API prices
+ok 177 - live requests encode the location identity and use only API prices
+  ---
+  duration_ms: 63.0481
+  type: 'test'
+  ...
+# Subtest: missing, negative and non-numeric prices cannot appear as free charging
+ok 178 - missing, negative and non-numeric prices cannot appear as free charging
+  ---
+  duration_ms: 1.1366
+  type: 'test'
+  ...
+# Subtest: incomplete pricing and ambiguous connector identities are rejected
+ok 179 - incomplete pricing and ambiguous connector identities are rejected
+  ---
+  duration_ms: 0.9622
+  type: 'test'
+  ...
+# Subtest: live failures never silently fall back to the sample station
+ok 180 - live failures never silently fall back to the sample station
+  ---
+  duration_ms: 123.2932
+  type: 'test'
+  ...
+# Subtest: backend simulation and stale metadata, VAT and missing-power information are preserved
+ok 181 - backend simulation and stale metadata, VAT and missing-power information are preserved
+  ---
+  duration_ms: 1.0273
+  type: 'test'
+  ...
+# Subtest: station list rejects malformed metadata and duplicate identities
+ok 182 - station list rejects malformed metadata and duplicate identities
+  ---
+  duration_ms: 106.5854
+  type: 'test'
+  ...
+# Subtest: map partner filters require matching connector availability, power and type without inventing reviews
+ok 183 - map partner filters require matching connector availability, power and type without inventing reviews
+  ---
+  duration_ms: 102.7848
+  type: 'test'
+  ...
+# Subtest: top-up removes manual recheck/cancel buttons and page Back cancels before navigating
+ok 184 - top-up removes manual recheck/cancel buttons and page Back cancels before navigating
+  ---
+  duration_ms: 443.9949
+  type: 'test'
+  ...
+# Subtest: header and Android back share cancellation, and an unresolved payment stays on screen
+ok 185 - header and Android back share cancellation, and an unresolved payment stays on screen
+  ---
+  duration_ms: 94.2889
+  type: 'test'
+  ...
+# Subtest: late cancellation cannot navigate after leaving the account, and a direct link can return to Wallet
+ok 186 - late cancellation cannot navigate after leaving the account, and a direct link can return to Wallet
+  ---
+  duration_ms: 70.4269
+  type: 'test'
+  ...
+# Subtest: verified top-up resets amount to zero once without erasing the next entered amount
+ok 187 - verified top-up resets amount to zero once without erasing the next entered amount
+  ---
+  duration_ms: 140.7231
+  type: 'test'
+  ...
+# Subtest: destination catalog includes local and provider chargers with separate identities and exact coordinates
+ok 188 - destination catalog includes local and provider chargers with separate identities and exact coordinates
+  ---
+  duration_ms: 412.5764
+  type: 'test'
+  ...
+# Subtest: partial failures expose available chargers and retry warnings; total failures do not invent pins
+ok 189 - partial failures expose available chargers and retry warnings; total failures do not invent pins
+  ---
+  duration_ms: 287.82
+  type: 'test'
+  ...
+# Subtest: picker rejects late catalog results after closing or changing accounts and clears a removed selection on refresh
+ok 190 - picker rejects late catalog results after closing or changing accounts and clears a removed selection on refresh
+  ---
+  duration_ms: 121.0701
+  type: 'test'
+  ...
+# Subtest: tapping a map pin previews a charger; only Use as destination confirms and Cancel stays reversible
+ok 191 - tapping a map pin previews a charger; only Use as destination confirms and Cancel stays reversible
+  ---
+  duration_ms: 115.2791
+  type: 'test'
+  ...
+# Subtest: Plan Trip summary presents driving time, charging time, price and battery calculation together
+ok 192 - Plan Trip summary presents driving time, charging time, price and battery calculation together
+  ---
+  duration_ms: 2.5366
+  type: 'test'
+  ...
+# Subtest: missing prices and power remain unavailable while a route without charging has an explicit zero
+ok 193 - missing prices and power remain unavailable while a route without charging has an explicit zero
+  ---
+  duration_ms: 0.757
+  type: 'test'
+  ...
+# Subtest: Trip Planner asks for current and target battery levels before Plan trip
+ok 194 - Trip Planner asks for current and target battery levels before Plan trip
+  ---
+  duration_ms: 82.3197
+  type: 'test'
+  ...
+# Subtest: trip origin accepts fresh accurate GPS and rejects stale, inaccurate or invalid positions
+ok 195 - trip origin accepts fresh accurate GPS and rejects stale, inaccurate or invalid positions
+  ---
+  duration_ms: 392.275
+  type: 'test'
+  ...
+# Subtest: GPS timeout releases planning with a useful retry or manual-address message
+ok 196 - GPS timeout releases planning with a useful retry or manual-address message
+  ---
+  duration_ms: 37.2979
+  type: 'test'
+  ...
+# Subtest: vehicle dropdown displays only the car model and plate and selects the vehicle ID
+ok 197 - vehicle dropdown displays only the car model and plate and selects the vehicle ID
+  ---
+  duration_ms: 5.0114
+  type: 'test'
+  ...
+# Subtest: wallet reads reject invalid balances and top-up results require a verified reference
+ok 198 - wallet reads reject invalid balances and top-up results require a verified reference
+  ---
+  duration_ms: 308.9046
+  type: 'test'
+  ...
+# Subtest: legacy Active wallet status permits checkout while frozen status remains blocked
+ok 199 - legacy Active wallet status permits checkout while frozen status remains blocked
+  ---
+  duration_ms: 148.2537
+  type: 'test'
+  ...
+# Subtest: requests preserve top-up identity and cannot accept another amount or another receipt
+ok 200 - requests preserve top-up identity and cannot accept another amount or another receipt
+  ---
+  duration_ms: 32.8935
+  type: 'test'
+  ...
+# Subtest: saved-card context must include both the customer and its session secret
+ok 201 - saved-card context must include both the customer and its session secret
+  ---
+  duration_ms: 35.0332
+  type: 'test'
+  ...
+# Subtest: top-up waits for server verification despite native success and prevents double submission
+ok 202 - top-up waits for server verification despite native success and prevents double submission
+  ---
+  duration_ms: 110.9452
+  type: 'test'
+  ...
+# Subtest: reopening recovers an existing paid top-up instead of creating another payment
+ok 203 - reopening recovers an existing paid top-up instead of creating another payment
+  ---
+  duration_ms: 80.8553
+  type: 'test'
+  ...
+# Subtest: native payment sheet receives the verified saved-card customer context
+ok 204 - native payment sheet receives the verified saved-card customer context
+  ---
+  duration_ms: 57.641
+  type: 'test'
+  ...
+# Subtest: an interrupted request reuses its saved ID and cancellation cannot invent success
+ok 205 - an interrupted request reuses its saved ID and cancellation cannot invent success
+  ---
+  duration_ms: 41.1092
+  type: 'test'
+  ...
+# Subtest: missing configuration and stale callbacks cannot open Stripe or confirm another screen
+ok 206 - missing configuration and stale callbacks cannot open Stripe or confirm another screen
+  ---
+  duration_ms: 66.7308
+  type: 'test'
+  ...
+# Subtest: Back cancels the existing request, retains uncertain payments, and allows leaving only after resolution
+ok 207 - Back cancels the existing request, retains uncertain payments, and allows leaving only after resolution
+  ---
+  duration_ms: 61.2359
+  type: 'test'
+  ...
+# Subtest: Back preserves an already completed payment and clears a request that never reached the server
+ok 208 - Back preserves an already completed payment and clears a request that never reached the server
+  ---
+  duration_ms: 111.6804
+  type: 'test'
+  ...
+1..208
+# tests 208
+# suites 0
+# pass 208
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12852.1247

@@ -1,129 +1,62 @@
-import React, { useCallback, useRef, useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity, Keyboard } from 'react-native';
-import { useRouter, router } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Keyboard, Text, TouchableOpacity, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import Camera from '~/components/Camera';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  BottomSheetModalProvider,
-  BottomSheetTextInput,
-  BottomSheetBackdrop
-} from '@gorhom/bottom-sheet';
+import { useAuth } from '~/context/AuthContext';
+import { useChargerScanner } from '~/viewModels/useChargerScanner';
+import { BottomSheetModal, BottomSheetView, BottomSheetModalProvider, BottomSheetTextInput, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-const Qr = () => {
-  const router = useRouter();
-
-  const onCodeScanned = (data) => {
-    console.log("Scanned:", data);
-
-    // Extract ID if it's a URL, or use raw data
-    let chargerId = data;
-    if (data.includes('/')) {
-      const parts = data.split('/');
-      chargerId = parts[parts.length - 1];
-    }
-
-    // Navigate to Activate Screen
-    navigateToActivate(chargerId);
-  };
-
-  const bottomSheetModalRef = useRef(null);
+export default function Qr() {
+  const { token } = useAuth();
+  const focused = useIsFocused();
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', value => setForeground(value === 'active'));
+    return () => listener.remove();
+  }, []);
+  const scanner = useChargerScanner(token, focused && foreground);
+  const sheet = useRef<BottomSheetModal>(null);
   const [manualCode, setManualCode] = useState('');
-  const snapPoints = useMemo(() => ['50%'], []);
-  const handlePresentModalPress = useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
-  const handleSheetChanges = useCallback((index) => {
-    if (index === -1) {
-      Keyboard.dismiss();
-      setManualCode('');
-    }
-  }, []);
-
-  const navigateToActivate = (id) => {
-    bottomSheetModalRef.current?.dismiss();
-    router.push({
-      pathname: '/activate',
-      params: { chargerId: id }
-    });
+  const [manualOpen, setManualOpen] = useState(false);
+  const snapPoints = useMemo(() => ['55%'], []);
+  const backdrop = useCallback(props => <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} opacity={0.5} />, []);
+  const submit = () => {
+    Keyboard.dismiss();
+    sheet.current?.dismiss();
+    void scanner.open(manualCode);
   };
-  const handleInput = (text) => {
-    setManualCode(text);
-    if (text === 'CHARGER') {
-      navigateToActivate('12');
-      return;
-    }
-
-    // Handle this by code, currently is passing the charger id
-    if (text.length === 7) {
-      Keyboard.dismiss();
-      navigateToActivate(text);
-    }
-  };
-  const renderBackdrop = useCallback(
-    (props) => (
-      <BottomSheetBackdrop
-        {...props}
-        disappearsOnIndex={-1}
-        appearsOnIndex={0}
-        opacity={0.5}
-      />
-    ),
-    []
-  );
-
-
-  return (
-    <GestureHandlerRootView>
-      <BottomSheetModalProvider>
-        <View className="flex-1 items-center">
-          <Camera onReadCode={onCodeScanned} />
-          <TouchableOpacity
-            onPress={handlePresentModalPress}
-          >
-            <Text>Can't Scan QR?</Text>
-          </TouchableOpacity>
-
-          <BottomSheetModal
-            ref={bottomSheetModalRef}
-            index={0}
-            snapPoints={snapPoints}
-            onChange={handleSheetChanges}
-            backdropComponent={renderBackdrop}
-            keyboardBlurBehavior="restore"
-            android_keyboardInputMode="adjustResize"
-            enableDynamicSizing={false}
-          >
-            <BottomSheetView className="flex-1 p-6"  >
-              <Text className="text-2xl font-bold">Can't Scan QR?</Text>
-              <Text className="text-gray-500 mb-2">
-                Enter the code found on the charger.
-              </Text>
-
-              <BottomSheetTextInput
-                value={manualCode}
-                onChangeText={handleInput}
-                placeholderTextColor="#9CA3AF"
-                placeholder="e.g. ABC1234"
-                className="w-full border border-gray-300 rounded-lg p-4 mb-4 text-lg"
-                autoCapitalize="characters"
-              />
-
-              {/* <TouchableOpacity
-                onPress={handleManualSubmit}
-                style={{ backgroundColor: '#2563EB' }}
-                className="w-full p-4 rounded-lg items-center"
-              >
-                <Text className="text-white font-bold text-lg">Activate</Text>
-              </TouchableOpacity> */}
-
-            </BottomSheetView>
-          </BottomSheetModal>
-        </View>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
-  );
+  return <GestureHandlerRootView style={{ flex: 1 }}>
+    <BottomSheetModalProvider>
+      <View className="flex-1 items-center bg-white px-5">
+        <Camera enabled={focused && foreground && !manualOpen && !scanner.busy && !scanner.error} onReadCode={value => void scanner.open(value)} />
+        <Text className="text-center text-gray-600 mb-3">Scan a local charger or an FYP simulated partner charger.</Text>
+        {scanner.busy && <View accessibilityLiveRegion="polite" className="items-center mb-3"><ActivityIndicator color="#25632B" /><Text>Opening charger…</Text></View>}
+        {!!scanner.error && <Text accessibilityLiveRegion="polite" className="text-amber-800 mb-3 text-center">{scanner.error}</Text>}
+        {!!scanner.error && <TouchableOpacity accessibilityRole="button" onPress={scanner.reset} className="rounded-xl border border-gray-300 px-6 py-3 mb-3">
+          <Text>Scan again</Text>
+        </TouchableOpacity>}
+        <TouchableOpacity accessibilityRole="button" disabled={scanner.busy}
+          onPress={() => { setManualOpen(true); sheet.current?.present(); }} className="rounded-xl bg-green-100 px-6 py-3">
+          <Text className="text-green-900 font-semibold">Enter charger code</Text>
+        </TouchableOpacity>
+        <BottomSheetModal ref={sheet} index={0} snapPoints={snapPoints} backdropComponent={backdrop}
+          onChange={index => { if (index === -1) { Keyboard.dismiss(); setManualOpen(false); } }}
+          keyboardBlurBehavior="restore" android_keyboardInputMode="adjustResize" enableDynamicSizing={false}>
+          <BottomSheetView className="p-6">
+            <Text className="text-2xl font-bold mb-2">Enter charger code</Text>
+            <Text className="text-gray-600 mb-3">Use the local charger number or the full code printed below a simulated QR label.</Text>
+            <BottomSheetTextInput value={manualCode} onChangeText={setManualCode} maxLength={512}
+              autoCapitalize="none" autoCorrect={false} returnKeyType="go" onSubmitEditing={submit}
+              accessibilityLabel="Charger code" placeholder="Charger number or FYP-OCPI:…"
+              className="border border-gray-300 rounded-lg p-4 mb-4" />
+            <TouchableOpacity accessibilityRole="button" disabled={scanner.busy || !manualCode.trim()}
+              onPress={submit} className="rounded-xl bg-[#25632B] p-4 items-center">
+              <Text className="text-white font-bold">Open charger</Text>
+            </TouchableOpacity>
+          </BottomSheetView>
+        </BottomSheetModal>
+      </View>
+    </BottomSheetModalProvider>
+  </GestureHandlerRootView>;
 }
-
-export default Qr;

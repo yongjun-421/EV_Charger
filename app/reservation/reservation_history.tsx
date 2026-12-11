@@ -1,6 +1,7 @@
 import { View, Text, SafeAreaView, Pressable, FlatList, Image, ActivityIndicator, RefreshControl } from 'react-native';
 import { formatTime, formatDate } from '~/utils/timeFormatter';
 import { useReservationHistoryViewModel } from '~/viewModels/useReservationHistoryViewModel';
+import { router } from 'expo-router';
 
 const Reservation_History = () => {
     const { state, actions } = useReservationHistoryViewModel();
@@ -25,6 +26,9 @@ const Reservation_History = () => {
     return (
         <SafeAreaView className="flex-1 bg-white">
             <FlatList
+                ListHeaderComponent={<Pressable accessibilityRole="button" onPress={()=>router.push('/partnerReservations')} className="bg-green-100 p-4 rounded-xl mb-4">
+                    <Text className="text-green-900 font-semibold">View partner charger reservations →</Text>
+                </Pressable>}
                 data={reservations}
                 keyExtractor={(item) => item.id.toString()}
                 showsVerticalScrollIndicator={false}

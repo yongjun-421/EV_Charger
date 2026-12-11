@@ -1,0 +1,152 @@
+[
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-HUB",
+    "name": "Charger A",
+    "detail": "Choose a connector in the app",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-HUB"
+    ],
+    "file": "MY-SIM-DEMO-HUB.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-HUB:Bay-1:1",
+    "name": "Charger A",
+    "detail": "Bay-1 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-HUB",
+      "Bay-1",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-HUB-Bay-1-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-HUB:Bay-2:1",
+    "name": "Charger A",
+    "detail": "Bay-2 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-HUB",
+      "Bay-2",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-HUB-Bay-2-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-HUB:Bay-3:1",
+    "name": "Charger A",
+    "detail": "Bay-3 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-HUB",
+      "Bay-3",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-HUB-Bay-3-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-PARK",
+    "name": "Charger B",
+    "detail": "Choose a connector in the app",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-PARK"
+    ],
+    "file": "MY-SIM-DEMO-PARK.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-PARK:Bay-1:1",
+    "name": "Charger B",
+    "detail": "Bay-1 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-PARK",
+      "Bay-1",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-PARK-Bay-1-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-PARK:Bay-2:1",
+    "name": "Charger B",
+    "detail": "Bay-2 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-PARK",
+      "Bay-2",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-PARK-Bay-2-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-PARK:Bay-3:1",
+    "name": "Charger B",
+    "detail": "Bay-3 / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-PARK",
+      "Bay-3",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-PARK-Bay-3-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-ARRIVAL",
+    "name": "Charger C",
+    "detail": "Choose a connector in the app",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-ARRIVAL"
+    ],
+    "file": "MY-SIM-DEMO-ARRIVAL.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-ARRIVAL:Arrival-AC:1",
+    "name": "Charger C",
+    "detail": "Arrival-AC / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-ARRIVAL",
+      "Arrival-AC",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-ARRIVAL-Arrival-AC-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-ARRIVAL:Arrival-CCS:1",
+    "name": "Charger C",
+    "detail": "Arrival-CCS / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-ARRIVAL",
+      "Arrival-CCS",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-ARRIVAL-Arrival-CCS-1.png"
+  },
+  {
+    "code": "FYP-OCPI:MY:SIM:DEMO-ARRIVAL:Arrival-CHAdeMO:1",
+    "name": "Charger C",
+    "detail": "Arrival-CHAdeMO / 1",
+    "parts": [
+      "MY",
+      "SIM",
+      "DEMO-ARRIVAL",
+      "Arrival-CHAdeMO",
+      "1"
+    ],
+    "file": "MY-SIM-DEMO-ARRIVAL-Arrival-CHAdeMO-1.png"
+  }
+]

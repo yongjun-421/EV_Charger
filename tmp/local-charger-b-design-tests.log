@@ -1,0 +1,44 @@
+TAP version 13
+# Subtest: local and partner detail pages share the page frame, with working Back to map and preserved charger identity
+ok 1 - local and partner detail pages share the page frame, with working Back to map and preserved charger identity
+  ---
+  duration_ms: 476.0588
+  type: 'test'
+  ...
+# Subtest: the full-page partner bookmark button matches local actions and retains loading and error safeguards
+ok 2 - the full-page partner bookmark button matches local actions and retains loading and error safeguards
+  ---
+  duration_ms: 19.2923
+  type: 'test'
+  ...
+# Subtest: the shared bottom navigation works in both tab screens and partner detail pages
+ok 3 - the shared bottom navigation works in both tab screens and partner detail pages
+  ---
+  duration_ms: 33.2289
+  type: 'test'
+  ...
+# Subtest: local payment completion offers Back to Home without opening a review prompt
+not ok 4 - local payment completion offers Back to Home without opening a review prompt
+  ---
+  duration_ms: 169.8747
+  type: 'test'
+  location: 'C:\\EV_Charger\\tests\\charger-details-page.test.cjs:132:1'
+  failureType: 'testCodeFailure'
+  error: 'clearTimeout is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    evalmachine.<anonymous>:195:13
+    TestContext.<anonymous> (C:\EV_Charger\tests\charger-details-page.test.cjs:163:24)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1289.0269

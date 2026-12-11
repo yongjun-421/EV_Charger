@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import NewTrip from '~/components/Trip/NewTrip';
-import PreviousTrip from '~/components/Trip/PreviousTrip';
-import '../../global.css';
+import NewTrip from '~/components/trip/NewTrip';
+import PreviousTrip from '~/components/trip/PreviousTrip';
 
 const TripPlanner = () => {
   const [currentTab, setCurrentTab] = useState(0);

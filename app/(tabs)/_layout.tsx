@@ -5,7 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import BottomNavBar from '../../src/components/BottomNavBar';
 import { usePushNotifications } from '~/utils/usePushNotification';
 import '../../src/services/notificationsSetup';
-import { AuthProvider, useAuth } from '~/context/AuthContext';
+import { useAuth } from '~/context/AuthContext';
 const HeaderRightButtons = () => (
   <>
     <TouchableOpacity className="p-2"
@@ -22,8 +22,8 @@ const HeaderRightButtons = () => (
 );
 
 const TabsLayout = () => {
-  const { user, isLoading } = useAuth();
-  usePushNotifications(user?.id);
+  const { user, token, isLoading } = useAuth();
+  usePushNotifications(user?.id, isLoading ? null : token);
 
   if (isLoading) {
     return (
