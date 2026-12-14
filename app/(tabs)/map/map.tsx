@@ -274,6 +274,7 @@ export default function Map() {
           mapPadding={navigation.active ? { top: Math.round(insets.top + (showTopGuidance ? 24 + guidanceHeight : 72)), right: 24,
             bottom: showTopGuidance ? Math.round(insets.bottom + arrivalBarHeight + 24) : Math.round(height * 0.4), left: 24 } : undefined}
           showsUserLocation={false}
+          moveOnMarkerPress={false}
           showsMyLocationButton={false}
           onMapReady={navigation.onMapReady}
           onPanDrag={() => setFollowUser(false)}
@@ -291,13 +292,13 @@ export default function Map() {
             <ChargerMapMarker
               key={`local:${station.id}`}
               coordinate={{ latitude: parseFloat(station.latitude), longitude: parseFloat(station.longitude) }}
-              title={station.name}
+              title={station.name} userLocation={navigation.fix || locationData}
               onPress={() => handleMarkerPress(station)}/>
           ))}
 
           {visiblePartners.map(station => <ChargerMapMarker key={`partner:${station.id}`}
             coordinate={{ latitude: station.latitude, longitude: station.longitude }}
-            title={station.name} description={`${station.operator}${station.is_simulated ? ' · Simulated' : ''}`}
+            partner userLocation={navigation.fix || locationData} title={station.name} description={`${station.operator}${station.is_simulated ? ' · Simulated' : ''}`}
             onPress={() => handlePartnerPress(station)} />)}
 
           {/* Route Line */}

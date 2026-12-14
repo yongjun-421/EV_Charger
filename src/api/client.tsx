@@ -21,7 +21,7 @@ apiClient.interceptors.request.use(async (config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   const startedAt = Date.now();
-  if (['/roaming/sessions', '/charging-sessions/start'].includes(config.url ?? '') && config.method?.toLowerCase() === 'post'
+  if (['/roaming/sessions', '/roaming/rfid/sessions', '/charging-sessions/start'].includes(config.url ?? '') && config.method?.toLowerCase() === 'post'
     && config.data?.driver_location) {
     config.data = { ...config.data, driver_location: clock.chargingFix(config.data.driver_location, startedAt) };
   }

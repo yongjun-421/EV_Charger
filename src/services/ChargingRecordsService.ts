@@ -11,6 +11,7 @@ export type ChargingRecord = {
 };
 export type ChargingHistoryPage = { data: ChargingRecord[]; next_cursor: string | null };
 export type ChargingDashboard = {
+  monthly_budget?: { month: string; limit_cents: number | null; spent_cents: number; missing: number };
   currency: 'MYR'; completed_sessions: number; billed_sessions: number; pending_payments: number; pending_bills: number; unavailable_bills: number;
   pending_bill_session_ids: string[]; total_charging_seconds: number; total_energy_kwh: number; total_cost: number | null;
   simulated_sessions: number; simulated_cost: number | null; incomplete_sessions: number;
@@ -53,6 +54,9 @@ export function parseChargingHistory(value: unknown): ChargingHistoryPage {
 }
 export function parseChargingDashboard(value: unknown): ChargingDashboard {
   const d = value as ChargingDashboard;
+  const budget = d?.monthly_budget;
+  if (budget !== undefined && (!budget || !text(budget.month) || !integer(budget.spent_cents) || !integer(budget.missing)
+    || (budget.limit_cents !== null && (!integer(budget.limit_cents) || budget.limit_cents < 1)))) return fail();
   if (!d || d.currency !== 'MYR'
     || ![d.completed_sessions, d.billed_sessions, d.pending_payments, d.pending_bills, d.unavailable_bills, d.total_charging_seconds, d.simulated_sessions, d.incomplete_sessions].every(integer)
     || ![d.total_energy_kwh, d.estimated_co2_kg, d.co2_factor_kg_per_kwh].every(number)

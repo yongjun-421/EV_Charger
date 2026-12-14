@@ -64,6 +64,25 @@ export function useTariffViewModel(isDemo: boolean, locationId: string, refreshO
     return () => { current = false; };
   }, [isDemo, locationId, revision, focused, refreshOnFocus, requestedConnectorId]);
 
+  // Recheck bay occupancy without clearing the selection or interrupting battery entry.
+  useEffect(() => {
+    if (!focused || !refreshOnFocus || isDemo || loading || isRefreshing || !location?.is_simulated || location.id !== locationId) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      try {
+        const data = await fetchTariffLocation({ mode: 'api', locationId });
+        if (active && data.id === locationId) setLocation(data);
+      } catch {
+        if (active) setLocation(old => old && { ...old, stale: true });
+      } finally {
+        if (active) timer = setTimeout(check, 5000);
+      }
+    };
+    timer = setTimeout(check, 5000);
+    return () => { active = false; clearTimeout(timer); };
+  }, [focused, refreshOnFocus, isDemo, locationId, location?.id, location?.is_simulated, loading, isRefreshing, revision, selectedId]);
+
   return {
     location, loading, error, notice, isRefreshing,
     connector: location?.connectors.find(c => c.id === selectedId),

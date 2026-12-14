@@ -2,6 +2,9 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
+import MonthlyBudget from '~/components/MonthlyBudget';
+import ChargingQueueCard from '~/components/ChargingQueueCard';
+import { useAuth } from '~/context/AuthContext';
 import ChargingDashboardCard from '~/components/ChargingDashboardCard';
 import BookmarkList from '~/components/List/BookmarkIndexList';
 import HomeReservationList from '~/components/List/HomeReservationList';
@@ -12,6 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const App = () => {
   const vm = useHomeViewModel();
+  const { user } = useAuth();
+  const budget = vm.chargingDashboard.data?.monthly_budget;
   const insets = useSafeAreaInsets();
 
   return (
@@ -20,10 +25,13 @@ const App = () => {
         className="flex-1 p-4" 
         showsVerticalScrollIndicator={false} 
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 + insets.bottom }}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.onRefresh} />} 
       >
+        <ChargingQueueCard />
         <ChargingDashboardCard summary={vm.chargingDashboard} onViewSessions={vm.navigateChargingHistory} />
 
+        {budget && <MonthlyBudget key={user?.id} data={budget} refresh={vm.onRefresh} />}
         {/* Bookmarks Section */}
         <View className='w-full flex-row justify-between items-center mb-3'>
           <Text className='text-2xl font-semibold'>Bookmarks</Text>

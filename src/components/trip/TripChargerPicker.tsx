@@ -68,7 +68,7 @@ export default function TripChargerPicker({ token, onClose, onSelect }: {
           onMapReady={() => { setReady(true); location.onMapReady(); }} showsUserLocation={false} showsMyLocationButton={false}>
           {location.fix && <NavigationUserMarker coordinate={location.fix} heading={null} active={false} path={[]} />}
           {matches.map(charger => <ChargerMapMarker key={`${charger.source}:${charger.id}`} coordinate={charger}
-            title={charger.name} description={charger.operator}
+            partner={charger.source === 'ocpi'} userLocation={location.fix} title={charger.name} description={charger.operator}
             onPress={() => select(charger)} />)}
         </MapView>}
         <TouchableOpacity style={styles.fit} onPress={() => { setQuery(''); Keyboard.dismiss(); fitChargers(); }} accessibilityRole="button" disabled={!vm.chargers.length}>

@@ -56,7 +56,7 @@ export async function getOngoingDemoSession(): Promise<DemoSession | null> {
   const current = await getDemoSession(open.id);
   return current.status === 'failed' ? null : current;
 }
-export async function startDemoSession(locationId: string, connectorId: string, vehicleId: number, driverLocation: ChargingFix, initialSoc?: number, targetSoc = 100): Promise<DemoSession> {
+export async function startDemoSession(locationId: string, connectorId: string, vehicleId: number, driverLocation: ChargingFix, initialSoc?: number, targetSoc = 100, cardUid?: string, queueTicketId?: number): Promise<DemoSession> {
   if (!Number.isSafeInteger(vehicleId) || vehicleId <= 0) throw new Error('Please select a vehicle before starting charging.');
   const error = chargingFixError(driverLocation);
   if (error) throw Error(error);
@@ -64,9 +64,11 @@ export async function startDemoSession(locationId: string, connectorId: string, 
     throw Error('Set a current battery level below 100% before starting charging.');
   }
   if (!Number.isFinite(targetSoc) || targetSoc > 100 || targetSoc <= (initialSoc ?? 50)) throw Error('The target battery level must be above the current level and no more than 100%.');
-  const response = await apiClient.post('/roaming/sessions', { location_id: locationId, connector_id: connectorId, vehicle_id: vehicleId, driver_location: driverLocation,
+  const response = await apiClient.post(cardUid === undefined ? '/roaming/sessions' : '/roaming/rfid/sessions', {
+    ...(cardUid === undefined ? {} : { card_uid: cardUid }), location_id: locationId, connector_id: connectorId, vehicle_id: vehicleId, driver_location: driverLocation,
     ...(initialSoc !== undefined ? { initial_soc: initialSoc } : {}),
     target_soc: targetSoc,
+    ...(queueTicketId === undefined ? {} : { queue_ticket_id: queueTicketId }),
   }, { timeout: 25000 });
   return parseDemoSession(response.data.data);
 }

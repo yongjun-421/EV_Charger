@@ -4,6 +4,7 @@ import { TouchableOpacity, Text } from 'react-native';
 import { router } from 'expo-router';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { QueueProvider } from '~/context/QueueContext';
 import { AuthProvider } from '~/context/AuthContext';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { stripeTestKey } from '~/services/WalletPaymentService';
@@ -13,6 +14,7 @@ const RootLayout = () => {
     return (
         <StripeProvider publishableKey={stripeTestKey.startsWith('pk_test_') ? stripeTestKey : ''} urlScheme="EVCharger">
             <AuthProvider>
+                <QueueProvider>
                 <Stack>
                     <Stack.Screen name='(tabs)' options={{ headerShown: false, }} />
                     <Stack.Screen name='bookmarks' options={{ headerTitle: 'Bookmarks' }} />
@@ -71,6 +73,7 @@ const RootLayout = () => {
                     }} />
                     <Stack.Screen name='maproute' options={{ headerShown: false }} />
                 </Stack>
+                </QueueProvider>
             </AuthProvider>
         </StripeProvider>
     );

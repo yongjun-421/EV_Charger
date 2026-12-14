@@ -37,6 +37,11 @@ export interface TariffLocation {
     power_kw: number | null;
     availability: 'available' | 'occupied' | 'unavailable' | 'unknown';
     tariffs: ChargingTariff[];
+    queue_open?: boolean;
+    charging_mine?: boolean;
+    turn_active?: boolean;
+    turn_mine?: boolean;
+    waiting_count?: number;
     pricing_warning?: string | null;
     booking?: { mine: boolean; ends_at: string } | null;
   }[];
@@ -63,6 +68,11 @@ export function parseTariffLocation(value: unknown): TariffLocation {
     const c = object(raw);
     return {
       id: text(c.id), label: text(c.label), standard: text(c.standard), power_kw: c.power_kw === null ? null : number(c.power_kw),
+      ...(c.queue_open === true ? { queue_open: true } : {}),
+      ...(c.waiting_count != null ? { waiting_count: number(c.waiting_count) } : {}),
+      ...(c.charging_mine === true ? { charging_mine: true } : {}),
+      ...(c.turn_active === true ? { turn_active: true } : {}),
+      ...(c.turn_mine === true ? { turn_mine: true } : {}),
       booking: c.booking == null ? null : (() => {
         const booking = object(c.booking);
         if (typeof booking.mine !== 'boolean') return fail();

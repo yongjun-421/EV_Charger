@@ -41,6 +41,14 @@ test('start and stop use backend identities and never invent successful charging
   await api.stopDemoSession('session/A');
   assert.equal(calls[1][0], '/roaming/sessions/session%2FA/stop');
 });
+test('simulated taps send the presented card and selected target to the RFID endpoint', async () => {
+  const calls = [];
+  const api = service({ post: async (...args) => { calls.push(args); return { data: { data: fixture() } }; } });
+  await api.startDemoSession('location-A', 'connector-B', 12, driverLocation(), 79, 80, 'DEMO-BLOCKED-7');
+  assert.equal(calls[0][0], '/roaming/rfid/sessions');
+  assert.equal(calls[0][1].card_uid, 'DEMO-BLOCKED-7');
+  assert.equal(calls[0][1].target_soc, 80);
+});
 test('network failures propagate and advise checking saved sessions before retrying', async () => {
   const api = service({ post: async () => { throw Error('Network Error'); } });
   await assert.rejects(api.startDemoSession('location', 'connector', 12, driverLocation()), /Network Error/);

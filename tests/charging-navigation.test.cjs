@@ -39,10 +39,16 @@ for (const scenario of [
     } }; } },
     '../viewModels/useChargingVehicles': { useChargingVehicles: () => ({ rows: [], selected: { id: 12 }, blockReason: '' }) },
     '../viewModels/useReservationAvailability': { useReservationAvailability: () => ({ loading: false, error: '', isReserved: () => !!scenario.reserved }) },
+    '../context/QueueContext': { useQueue: () => ({ ticket: null, busy: false }) },
     '../context/AuthContext': { useAuth: () => ({ user: { id: 1 }, token: 'test' }) },
     '@react-navigation/native': { useIsFocused: () => true }, './PartnerBookmarkButton': 'Bookmark', './VehicleDropdown': 'VehicleDropdown',
     '../services/RoamingSessionService': { startDemoSession: async (...args) => { starts.push(args); return { id: 'session-1' }; }, sessionError: () => 'Failed' },
   };
+  const model = { exports: {} };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/models/DemoChargingAvailability.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText, { module: model, exports: model.exports });
+  mocks['../models/DemoChargingAvailability'] = model.exports;
   const cardModule = { exports: {} };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/components/ChargerDetailsCard.tsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, jsx: ts.JsxEmit.React },
@@ -76,9 +82,19 @@ for (const scenario of [
   const text = value => value == null || value === false ? '' : typeof value !== 'object' ? String(value) : Array.isArray(value) ? value.map(text).join('') : text(value.children);
   const render = () => { stateIndex = 0; return expand(outer); };
   let tree = render();
+  if (!scenario.fullPage && scenario.initialSoc == null && !(scenario.mode === 'reserve' && scenario.block)) {
+    station.connectors.push({ ...station.connectors[0], id: 'other', label: 'Bay 3', availability: 'occupied', waiting_count: 2, queue_open: true });
+    tree = render();
+    assert.doesNotMatch(text(tree), /Join queue/);
+    assert.match(text(tree), /In use by another driver · 2 waiting/);
+    nodes(tree).find(n => n.type === 'Button' && text(n) === 'Charge now · Bay 1').props.onPress();
+    station.connectors.pop();
+    tree = render();
+  }
+  const startLabel = scenario.fullPage || scenario.initialSoc != null ? 'Charge now' : 'Start charging';
   const fields = () => nodes(tree).find(node => node.type === 'BatteryFields');
   if (fields()) {
-    const blankStart = nodes(tree).find(node => node.type === 'Button' && text(node) === 'Start charging');
+    const blankStart = nodes(tree).find(node => node.type === 'Button' && text(node) === startLabel);
     assert.equal(blankStart.props.disabled, true, 'both battery levels are required');
     fields().props.onCurrentChange('50'); tree = render();
     fields().props.onTargetChange('80'); tree = render();
@@ -87,7 +103,7 @@ for (const scenario of [
     'charging estimates belong in Trip Planner, not the map charger card');
   assert.doesNotMatch(text(tree), /Simulated provider · No real charging or payment|Partner information refreshed|Refresh provider information/);
   assert.match(text(tree), /Connectors \(1\)/, 'all charger cards show the connector list, including distant partner chargers');
-  assert.match(text(tree), /Bay 1 · 50 kW/);
+  assert.match(text(tree), scenario.fullPage ? /Arrival-CCS \/ 1 · 50 kW/ : /Bay 1 · 50 kW/);
   assert.match(text(tree), /MYR 0.50 \/ kWh \+ MYR 1.00 \/ session/);
   assert.match(text(tree), /Prices exclude VAT/);
   assert.ok(nodes(tree).some(node => node.type === 'Icon' && node.props.name === 'ev-station'));
@@ -96,7 +112,7 @@ for (const scenario of [
     assert.doesNotMatch(text(tree), /Choose a connector|Start charging|Check my location/);
     assert.equal(locationWatches, 1);
   }
-  const action=nodes(tree).find(node => node.type === 'Button' && text(node) === (reservationOnly ? 'Reserve for later' : 'Start charging'));
+  const action=nodes(tree).find(node => node.type === 'Button' && text(node) === (reservationOnly ? 'Reserve for later' : startLabel));
   if(scenario.reserved){assert.equal(action.props.disabled,true);assert.match(text(tree),/All chargers are reserved/);}
   action.props.onPress();
   await new Promise(resolve => setImmediate(resolve));

@@ -27,3 +27,13 @@ android
 
 # Local Android catalog verification export
 /tmp/ocpi-catalog-export/
+
+# Generated outputs, recovery archives and local verification files
+/tmp/
+/output/
+*.log
+
+# Keep environment templates, not installation-specific values
+/.env.*
+!/.env.example
+*.pem

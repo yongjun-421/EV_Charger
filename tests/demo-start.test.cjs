@@ -6,11 +6,13 @@ const ts = require('typescript');
 function load(file, mocks) {
   const module = { exports: {} };
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-  vm.runInNewContext(code, { module, exports: module.exports, require(name) {
+  vm.runInNewContext(code, { module, exports: module.exports, setTimeout: fn => { scheduled = fn; return fn; },
+    clearTimeout: fn => { if (scheduled === fn) scheduled = null; }, require(name) {
     if (!(name in mocks)) throw Error(name); return mocks[name];
   } });
   return module.exports;
 }
+let scheduled;
 const rules = load('src/models/DemoChargingAvailability.ts', {});
 const fixture = () => ({ id: 'station', is_simulated: true, stale: false, connectors: [
   { id: 'occupied', availability: 'occupied', tariffs: [{ status: 'active' }] },
@@ -24,6 +26,28 @@ test('start eligibility explains stale, occupied and missing-price connectors an
   assert.match(rules.demoStartBlockReason({ ...l, stale: true }, l.connectors[1]), /out of date/);
   assert.match(rules.demoStartBlockReason(l, l.connectors[0]), /already in use/);
   assert.match(rules.demoStartBlockReason(l, { ...l.connectors[1], tariffs: [] }), /prices are unavailable/);
+});
+test('availability distinguishes another driver, an active turn and a free bay', () => {
+  const [busy, free] = fixture().connectors;
+  assert.equal(rules.bayStatus(free), 'Available');
+  assert.equal(rules.bayStatus(busy), 'In use by another driver · 0 waiting');
+  assert.match(rules.bayStatus({ ...busy, waiting_count: 2 }), /2 waiting/);
+  assert.match(rules.bayStatus({ ...busy, turn_active: true, waiting_count: 1 }), /countdown.*1 waiting/);
+  assert.match(rules.demoStartBlockReason(fixture(), { ...free, turn_active: true }), /held/);
+  assert.match(rules.demoStartBlockReason(fixture(), { ...free, waiting_count: 2 }), /held/);
+});
+test('live updates preserve the selected bay while its queue changes', async () => {
+  const data = fixture();
+  const h = harness(async () => structuredClone(data), async () => '');
+  h.render(); await flush();
+  h.render().selectConnector('occupied');
+  h.render();
+  data.connectors[0].waiting_count = 3;
+  await scheduled();
+  assert.equal(h.render().connector.id, 'occupied');
+  assert.equal(h.render().connector.waiting_count, 3);
+  h.render().selectConnector('available');
+  assert.equal(rules.bayStatus(h.render().connector), 'Available');
 });
 function harness(fetch, refresh, requestedConnectorId = '') {
   let cursor, effectCursor, focused = true;
